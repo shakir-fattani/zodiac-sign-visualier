@@ -130,3 +130,43 @@ that day.
 - `transitsOverNatal(momentUtc, natal, nodeType)`: Western and Vedic positions at the moment, with Western house (natal cusps) and Vedic house from both the Lagna and the Moon.
 - `momentChart(momentUtc, place, nodeType)`: reuses `westernChartAt` / `vedicChartAt`.
 - `signLanes(body, startUtc, endUtc, samples, system)`: a list of `{ start, end, signIndex }` segments for the lanes.
+
+## Amendment 2 (2026-11-26): Rotating compass (sky compass + astrolabe dial)
+
+**Outcome:** the user sees their birth sky as a rotating compass, in one of two switchable views. It turns as time moves
+and can line up with the real sky on a phone.
+
+### Views (switchable)
+
+1. **Sky compass** (horizon view at the birth place):
+   - N/E/S/W rose, with the zenith at the centre and the horizon as the circle. Uses an azimuthal-equidistant projection: r = R·(90° − alt)/90°.
+   - The planets, Sun, Moon and Rahu/Ketu are plotted by apparent azimuth and altitude (refraction included). So are about 20 bright named stars and the 27 nakshatra yogataras.
+   - The ecliptic is drawn as an arc, with sign boundaries marked in the chosen zodiac (tropical or sidereal). The rising point (ASC) on the horizon is highlighted.
+   - Objects below the horizon go in a dimmed outer annulus at their azimuth (alt −90°…0° compressed into the outer 15% of the radius). A "show below horizon" toggle turns this on or off.
+   - The Sun's altitude tints the background (day, civil/nautical/astronomical twilight, night). Moon phase is shown on the Moon glyph.
+2. **Astrolabe dial** (zodiac view):
+   - A brass-style dial, with the zodiac ring (rete) rotated so the ascendant sits at the fixed east pointer (9 o'clock, matching the chart wheel) and the MC at the top pointer.
+   - Planets ride on the ring at their longitudes. Bright stars appear as rete pointers at their ecliptic longitudes.
+   - There is a tropical/sidereal ring toggle (sidereal = Lahiri). As time moves, the rete turns once per sidereal day and planets creep along it.
+
+### Rotation and time
+
+- **Follow the time scale:** both views render the shared *selected moment* (the same state the Amendment 1 time scale controls). Scrubbing the scale turns the compass.
+- **Play/animate:** play/pause with speeds of 1 min/s, 1 h/s, 1 d/s and 1 mo/s, plus reverse. It advances the shared moment once per animation frame and stops at the lifetime bounds. Under `prefers-reduced-motion`, play advances in discrete steps of one per second, without tweening.
+- **Phone orientation:** an opt-in button uses `DeviceOrientationEvent`. That means `webkitCompassHeading` on iOS after `requestPermission()`, and `deviceorientationabsolute` `alpha` on Android, so the sky compass's north points to true north (adjusted for screen orientation). In the astrolabe it rotates the whole dial. If permission is denied or there's no sensor, it falls back to manual rotation, with a message.
+- **Drag to rotate:** the user can drag the dial (pointer or touch) or press `[` / `]` to rotate the view by hand. This never changes the time. A reset button returns it to north-up / ASC-left.
+- View rotation and time are separate pieces of state: rotation is purely visual.
+
+### Data
+
+- `src/data/stars.json`: about 20 bright stars plus the 27 yogataras (deduplicated). Fields: name, Bayer designation, J2000 RA (h) and Dec (°), V magnitude, and the nakshatra index for yogataras. Coordinates come from the HYG database (CC BY-SA 4.0), with attribution in the README. Yogatara identifications follow the common modern list; where scholarly identifications differ, the alternatives are noted in the data.
+
+### Calculation additions (`src/astro/sky.ts`, pure, tested)
+
+- `horizontalPlanets(moment, observer)`: azimuth and altitude for the Sun through Pluto. It uses astronomy-engine `Equator(of date)` and `Horizon(..., 'normal')`.
+- `horizontalStars(moment, observer, stars)`: J2000 vectors rotated with `Rotation_EQJ_HOR`, so precession and nutation are included, plus refraction.
+- `eclipticOnHorizon(moment, observer, system)`: altitude and azimuth points along the ecliptic, sign-boundary points, and the ASC/DSC points.
+- `starEclipticLongitude(star, moment, system)`: for the astrolabe rete pointers.
+- `twilightPhase(sunAltitude)` and `moonPhaseAngle(moment)`.
+
+**Verification:** the Sun's azimuth and altitude at known instants are checked against astronomy-engine's own `Horizon`. The ASC point from `eclipticOnHorizon` must lie at altitude 0° (±0.1° without refraction) and match `houses.ascendant`. Star altitudes are checked for Sirius, Polaris (altitude ≈ latitude ± 1°) and Regulus at Fixture A.

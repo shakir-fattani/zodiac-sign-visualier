@@ -57,6 +57,19 @@ Commit: `feat: western wheel and north/south indian charts`.
 
 Commit: `feat: lifetime time scale with zoom and transit overlay`.
 
+## Stage 4c — Rotating compass (spec Amendment 2)
+
+| Task | Files | Tests / acceptance |
+|---|---|---|
+| 4c.1 Star data | `src/data/stars.json`, `scripts/build-stars.mjs` | HYG-sourced, about 45 entries; schema validated at load |
+| 4c.2 Sky math | `src/astro/sky.ts` | Sun alt/az vs `Horizon`; ASC point at altitude 0 and equal to `houses.ascendant`; Polaris altitude ≈ latitude |
+| 4c.3 Shared moment + playback | `src/state/moment.tsx` (context + reducer), `src/hooks/usePlayback.ts` | play/pause/speeds/reverse; clamps to the lifetime; reduced-motion stepping |
+| 4c.4 Sky compass view | `src/components/sky/SkyCompass.tsx` | projection, below-horizon annulus, ecliptic arc with signs, twilight tint, tooltips, ARIA and a table alternative |
+| 4c.5 Astrolabe view | `src/components/sky/AstrolabeDial.tsx` | rete rotation to the ASC, star pointers, tropical/sidereal ring |
+| 4c.6 Rotation input | `src/hooks/useDeviceHeading.ts`, `src/hooks/useDragRotate.ts` | permission flow, fallbacks, keyboard `[` `]`, reset |
+
+Commit(s): `feat: sky math and star catalogue`, `feat: rotating sky compass and astrolabe`.
+
 ## Stage 5 — Transit timeline + interpretations
 
 Interpretation JSON (en), timeline with tone colour + pattern, detail panel, combined Lagna/Moon lines.
