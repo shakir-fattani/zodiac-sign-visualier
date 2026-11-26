@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>The Hundred-Year Sky · Team Claude</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/timeline.css">
+</head>
+<body>
+  <a class="skip-link" href="#timeline-track">Skip to the timeline</a>
+
+  <!-- ───────────────────────── Pitch panel (hackathon) ───────────────────────── -->
+  <details class="pitch">
+    <summary class="pitch__summary">
+      <span class="pitch__team">Team Claude</span>
+      <span class="pitch__name">The Hundred-Year Sky</span>
+      <span class="pitch__tag">Your life as a timeline. The sky as its clock face.</span>
+      <span class="pitch__toggle" aria-hidden="true"></span>
+    </summary>
+    <div class="pitch__body">
+      <ul class="pitch__bullets">
+        <li><strong>It opens on today, with your future one drag away.</strong> A gold knob sits on "You are here" and says "Drag me into your future →". Grab it, or flick the tape, and the compass turns live. The hatched part of the timeline is your future.</li>
+        <li><strong>One timeline at three depths.</strong> A 100-year bar marked in ages, a calendar track, and twelve lanes coloured by sign. You always know where you are in your life.</li>
+        <li><strong>One tap to the moments that matter.</strong> Today, this time next year, your next birthday, ages 30, 40 and 50, and a date picker. Milestones like Saturn returns sit just below. Scrubbing snaps to whole days at the same hour, so the sky reads as a clean time-lapse, and a flick coasts on with momentum.</li><li><strong>One big Play.</strong> It sits next to the 100-year life bar (pinned to the bottom of the screen on phones), with speeds of 1 min, 1 h, 1 d and 1 mo per second, and reverse.</li>
+        <li><strong>The compass shows the real sky.</strong> The sky colour follows the twilight stage, the Moon shows its true phase, and the ecliptic shows the signs with your birth Sun and Moon degrees marked on tonight's sky.</li>
+        <li><strong>The astrolabe shows the same moment as a dial.</strong> ASC is at 9 o'clock, and your birth chart sits inside as ghosts, so you can see where today's planets are compared with where they were.</li>
+        <li><strong>Everything is in plain words.</strong> For example: "Low in the south-west, 29° up · setting". Western and Vedic sit side by side, and each term is explained where it appears.</li>
+        <li><strong>Inclusive by default.</strong> The timeline is a real slider with date and age text. Arrow keys move through sky objects. Every colour comes with a glyph and text. Light and dark themes, and reduced motion is respected.</li>
+      </ul>
+      <dl class="pitch__criteria">
+        <div><dt>10-second clarity · 25</dt><dd>The opening sentence is personal, a three-step hint shows what to do, and the date and age readout is the biggest type on the page.</dd></div>
+        <div><dt>Delight &amp; craft · 25</dt><dd>An editorial almanac look: Instrument Serif with Sans, brass on ink and paper, twilight gradients, a glowing Sun, a real Moon phase, and time travel that eases between dates.</dd></div>
+        <div><dt>Timeline UX · 20</dt><dd>A gold knob to drag, a tape you can flick with momentum, and scrubbing that snaps to days (or to 15 minutes and minutes when zoomed in). The 100-year life bar is marked in ages. Pinch and Ctrl/⌘-wheel zoom around the pointer. One-tap future moments, a date picker, lanes that mark your birth signs, and a reason shown when a lane is hidden.</dd></div>
+        <div><dt>Compass clarity · 15</dt><dd>Planets get glyph discs that push apart with leader lines when they crowd. Only the brightest stars are named, yogataras are numbered 1–27, and below-horizon objects go in a separate "earth" band. You can drag to rotate or turn on the phone compass.</dd></div>
+        <div><dt>Access &amp; responsive · 10</dt><dd>The timeline has <code>role="slider"</code> with <code>aria-valuetext</code>, there is a skip link, focus rings are visible, the layout works at 375 px with no sideways scroll, and both themes have tuned contrast.</dd></div>
+        <div><dt>Code · 5</dt><dd>Plain JS split into modules: state store, sky, astrolabe, timeline and panels. It computes one <code>frame()</code> per animation frame, caches lanes per window within a time budget, and logs no console errors.</dd></div>
+      </dl>
+    </div>
+  </details>
+
+  <!-- ───────────────────────── App ───────────────────────── -->
+  <header class="app-head">
+    <div class="app-head__titles">
+      <p class="eyebrow">Your sky, from birth to age 100</p>
+      <h1 class="app-title">The Hundred-Year <em>Sky</em></h1>
+      <p class="app-lede" id="lede">Born <span data-bind="birthText"></span> in Karachi. This is your sky right now. Drag time forward to see the sky of your future.</p>
+    </div>
+    <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Theme: automatic">
+      <span class="theme-btn__icon" aria-hidden="true"></span><span class="theme-btn__label">Auto</span>
+    </button>
+  </header>
+
+  <ol class="coach" id="coach" aria-label="How to use">
+    <li><span class="coach__n">1</span>Drag the gold knob into your future</li>
+    <li><span class="coach__n">2</span>Or press <strong>Play</strong> and watch the sky turn</li>
+    <li><span class="coach__n">3</span>Tap any planet to see where it will be</li>
+    <li><button type="button" class="coach__close" id="coach-close" aria-label="Dismiss tips">×</button></li>
+  </ol>
+
+  <main class="app" id="app">
+    <!-- Compass column -->
+    <section class="stage" aria-labelledby="stage-title">
+      <h2 class="visually-hidden" id="stage-title">Compass</h2>
+      <div class="stage__bar">
+        <div class="seg" role="radiogroup" aria-label="Compass view">
+          <button type="button" role="radio" class="seg__btn" data-view="sky" aria-checked="true">Sky</button>
+          <button type="button" role="radio" class="seg__btn" data-view="astrolabe" aria-checked="false">Astrolabe</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Zodiac">
+          <button type="button" role="radio" class="seg__btn" data-zodiac="sidereal" aria-checked="true" title="Vedic zodiac, Lahiri ayanamsa">Sidereal <small>Vedic</small></button>
+          <button type="button" role="radio" class="seg__btn" data-zodiac="tropical" aria-checked="false" title="Western zodiac">Tropical <small>Western</small></button>
+        </div>
+      </div>
+
+      <div class="dial-wrap" id="dial-wrap">
+        <div class="dial-caption" aria-live="off">
+          <span class="dial-caption__when" data-bind="shortWhen"></span>
+          <span class="sky-chip" data-bind="skyState"></span>
+        </div>
+        <div class="dial" id="dial"></div>
+        <aside class="card" id="card" hidden aria-live="polite" aria-labelledby="card-title">
+          <button type="button" class="card__close" id="card-close" aria-label="Close details">×</button>
+          <div class="card__head">
+            <span class="card__glyph" id="card-glyph" aria-hidden="true"></span>
+            <div>
+              <p class="card__kind" id="card-kind"></p>
+              <h3 class="card__title" id="card-title"></h3>
+            </div>
+          </div>
+          <p class="card__when" id="card-when"></p>
+          <p class="card__where" id="card-where"></p>
+          <dl class="card__facts" id="card-facts"></dl>
+          <p class="card__blurb" id="card-blurb"></p>
+        </aside>
+      </div>
+
+      <div class="stage__tools">
+        <label class="switch" id="below-wrap">
+          <input type="checkbox" id="below-toggle" checked>
+          <span class="switch__track" aria-hidden="true"></span>
+          <span>Show below horizon</span>
+        </label>
+        <div class="rotate-tools" role="group" aria-label="Rotate compass">
+          <button type="button" class="icon-btn" id="rot-left" aria-label="Rotate left 15 degrees">⟲</button>
+          <button type="button" class="chip-btn" id="rot-reset" aria-label="Reset rotation">
+            <span class="facing-needle" aria-hidden="true"></span><span data-bind="facing">Facing N</span>
+          </button>
+          <button type="button" class="icon-btn" id="rot-right" aria-label="Rotate right 15 degrees">⟳</button>
+        </div>
+        <button type="button" class="chip-btn chip-btn--accent" id="sensor-btn" aria-pressed="false">
+          <span aria-hidden="true">◎</span> <span id="sensor-label">Use phone compass</span>
+        </button>
+      </div>
+      <p class="stage__hint">Drag the dial to turn it (time stays put). Use the arrow keys to move between objects.</p>
+    </section>
+
+    <!-- Timeline column -->
+    <section class="timeline" aria-labelledby="tl-title">
+      <h2 class="visually-hidden" id="tl-title">Lifetime timeline</h2>
+
+      <div class="readout">
+        <p class="readout__caption" data-bind="caption">Today · you are here</p>
+        <p class="readout__date"><span data-bind="dateText"></span> <span class="readout__time" data-bind="timeText"></span></p>
+        <p class="readout__rel" data-bind="relative">Right now</p>
+        <p class="readout__age">
+          <span class="readout__age-k">Your age then</span>
+          <span class="age-num" data-bind="ageY">0</span><span class="age-u"> y</span>
+          <span class="age-num" data-bind="ageM">0</span><span class="age-u"> m</span>
+          <span class="age-num" data-bind="ageD">0</span><span class="age-u"> d</span>
+          <span class="readout__total">day <span data-bind="ageTotal">0</span> of your life</span>
+        </p>
+        <p class="readout__note" data-bind="note" aria-live="polite"></p>
+      </div>
+
+      <div class="player">
+      <div class="dock" id="dock">
+          <button type="button" class="play-big" id="play-fwd" aria-pressed="false" aria-label="Play forward in time">
+            <span class="play-big__icon" aria-hidden="true">▶</span><span class="play-big__label">Play</span>
+          </button>
+          <div class="dock__main">
+            <p class="dock__when"><span data-bind="shortWhen"></span> · <strong data-bind="relShort"></strong></p>
+            <div class="overview" aria-hidden="true">
+              <canvas id="overview-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport" role="group" aria-label="Playback">
+          <button type="button" class="tbtn" id="step-back" aria-label="Step back one day"><span aria-hidden="true">‹</span></button>
+          <button type="button" class="tbtn" id="play-back" aria-pressed="false" aria-label="Play backward"><span aria-hidden="true">◀</span></button>
+          <button type="button" class="tbtn" id="step-fwd" aria-label="Step forward one day"><span aria-hidden="true">›</span></button>
+          <span class="transport__k" id="speed-label">Speed</span>
+          <div class="speeds seg" role="radiogroup" aria-labelledby="speed-label" id="speeds"></div>
+        </div>
+
+</div>
+
+      <div class="jump">
+        <p class="jump__k" id="jump-k">Jump to</p>
+        <div class="moments" role="group" aria-labelledby="jump-k" id="moments"></div>
+        <form class="goto" id="goto" aria-label="Go to a date and time" hidden>
+          <label class="goto__f"><span>Date</span><input type="date" id="goto-date" required></label>
+          <label class="goto__f"><span>Time <small>(Karachi)</small></span><input type="time" id="goto-time" step="60"></label>
+          <button type="submit" class="chip-btn chip-btn--solid">Go there</button>
+          <p class="goto__err" id="goto-err" role="alert"></p>
+        </form>
+      </div>
+
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" class="icon-btn" id="zoom-out" aria-label="Zoom out">−</button>
+        <div class="zoom__ladder seg" role="radiogroup" aria-label="Zoom level" id="zoom-ladder"></div>
+        <button type="button" class="icon-btn" id="zoom-in" aria-label="Zoom in">+</button>
+      </div>
+
+      <div class="track-wrap">
+        <div class="lane-labels" id="lane-labels" aria-hidden="true"></div>
+        <div class="track" id="timeline-track" tabindex="0" role="slider"
+             aria-label="Your lifetime. Arrow keys move a day, or an hour when zoomed in.">
+          <canvas id="track-canvas"></canvas>
+          <div class="nudge" id="nudge" aria-hidden="true">Drag me into your future →</div>
+          <div class="lane-tip" id="lane-tip" hidden></div>
+        </div>
+      </div>
+      <p class="lanes-note" id="lanes-note"></p>
+      <p class="tl-keys"><kbd>←</kbd><kbd>→</kbd> one day (one hour when zoomed in) · <kbd>Space</kbd> play · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>T</kbd> today · <kbd>Home</kbd> birth · Ctrl/⌘ + wheel zooms at the pointer · flick the tape to coast</p>
+
+      <div class="more-moments">
+        <p class="jump__k" id="more-k">Milestones in your sky</p>
+        <div class="moments moments--more" role="group" aria-labelledby="more-k" id="moments-more"></div>
+      </div>
+
+      <section class="signature" aria-labelledby="sig-title">
+        <h2 class="sig-title" id="sig-title">Your sky signature</h2>
+        <p class="sig-lede">Three placements from the moment you were born, in each tradition. Tap one to find it in the sky now.</p>
+        <div class="sig-cols" id="sig-cols"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="sheet-backdrop" id="sensor-dialog" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sensor-title" aria-describedby="sensor-desc">
+      <p class="sheet__icon" aria-hidden="true">◎</p>
+      <h2 id="sensor-title">Point your phone at the sky?</h2>
+      <p id="sensor-desc">Your browser will ask to use the motion and orientation sensors. We only use them to turn the compass toward the way you are facing. Nothing leaves your device.</p>
+      <div class="sheet__actions">
+        <button type="button" class="chip-btn" id="sensor-cancel">Not now</button>
+        <button type="button" class="chip-btn chip-btn--solid" id="sensor-allow">Allow compass</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="visually-hidden" id="sr-status" aria-live="polite"></p>
+
+  <script src="../sky-engine.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/astrolabe.js"></script>
+  <script src="js/lanes.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/panels.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+/* Design tokens: "night almanac". Paper and ink by day, ink and brass by night. */
+:root {
+  color-scheme: light;
+  --paper: #f3ede1;
+  --surface: #fbf8f1;
+  --surface-2: #ebe4d4;
+  --ink: #1a1d30;
+  --muted: #5a5d70;
+  --hairline: rgba(26, 29, 48, 0.16);
+  --accent: #8a5a12;          /* brass, text-safe on paper */
+  --accent-soft: #e2c48d;
+  --accent-2: #3b4aa0;        /* indigo for moments */
+  --today: #b8452c;           /* vermilion "today" marker */
+  --lived: rgba(138, 90, 18, 0.10);
+  --out-of-life: rgba(26, 29, 48, 0.06);
+  --rim: #e7dfcd;
+  --rim-ink: #4a4c5e;
+  --earth: #c9bea6;
+  --earth-ink: #5c5340;
+  --focus: #2f55d4;
+  --knob: #c98a1b;
+  --knob-ink: #2a1a00;
+  --future: rgba(59, 74, 160, 0.10);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 40px -24px rgba(26, 29, 48, 0.45);
+  --grain-opacity: 0.35;
+
+  --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-ui: "Instrument Sans", "Avenir Next", system-ui, sans-serif;
+  --font-glyph: "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  --text-lg: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
+  --text-readout: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
+  --text-hero: clamp(2.1rem, 1.5rem + 2.2vw, 3.6rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0a0d19;
+    --surface: #121729;
+    --surface-2: #1b2138;
+    --ink: #efe8d8;
+    --muted: #a3a7bd;
+    --hairline: rgba(239, 232, 216, 0.14);
+    --accent: #e5b863;
+    --accent-soft: #6b5426;
+    --accent-2: #9fb2ff;
+    --today: #ff8a6b;
+    --lived: rgba(229, 184, 99, 0.12);
+    --out-of-life: rgba(0, 0, 0, 0.35);
+    --rim: #161c31;
+    --rim-ink: #c9c3b2;
+    --earth: #1e1a14;
+    --earth-ink: #b4a688;
+    --focus: #9fb8ff;
+    --knob: #f0bf5a;
+    --knob-ink: #2a1a00;
+    --future: rgba(159, 178, 255, 0.10);
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+    --grain-opacity: 0.18;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0a0d19;
+  --surface: #121729;
+  --surface-2: #1b2138;
+  --ink: #efe8d8;
+  --muted: #a3a7bd;
+  --hairline: rgba(239, 232, 216, 0.14);
+  --accent: #e5b863;
+  --accent-soft: #6b5426;
+  --accent-2: #9fb2ff;
+  --today: #ff8a6b;
+  --lived: rgba(229, 184, 99, 0.12);
+  --out-of-life: rgba(0, 0, 0, 0.35);
+  --rim: #161c31;
+  --rim-ink: #c9c3b2;
+  --earth: #1e1a14;
+  --earth-ink: #b4a688;
+  --focus: #9fb8ff;
+  --knob: #f0bf5a;
+  --knob-ink: #2a1a00;
+  --future: rgba(159, 178, 255, 0.10);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+  --grain-opacity: 0.18;
+}
