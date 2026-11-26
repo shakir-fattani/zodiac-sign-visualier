@@ -33,6 +33,8 @@ src/astro/        pure, framework-free calculations (no `any`, JSDoc on every ex
   zone.ts           IANA zone lookup + historical wall-time resolution (luxon/tz-lookup only; safe for first paint)
   time.ts           local time + IANA zone → UTC → JD(UT/TT), sidereal time
   limits.ts         forecast length limits
+  moment.ts         age, transits over natal, moment chart, sign lanes (time scale)
+  sky.ts            horizon (alt/az) positions of planets, stars, nodes and the ecliptic (sky compass)
   planets.ts        tropical longitudes, speed, retrograde
   ayanamsa.ts       Lahiri ayanamsa
   nodes.ts          mean / true lunar node, Ketu
@@ -41,7 +43,7 @@ src/astro/        pure, framework-free calculations (no `any`, JSDoc on every ex
   chart.ts          assembles the natal chart (both systems)
   sensitivity.ts    boundary sensitivity, time-range ascendant table
   transits.ts       half-month windows, ingresses, eclipses, Sade Sati, tone
-src/data/         interpretations.rules.json (tone rules), cities.json (offline city search)
+src/data/         interpretations.rules.json (tone rules), cities.json (offline city search), stars.json (bright stars + yogataras)
 src/components/   UI only (birth-form, summary, ui); no astronomy math
 src/hooks/        containers: chart session, city search, place resolution, theme
 src/lib/          UI-side pure helpers (form parsing, formatting, Nominatim parsing, rate limiting)
@@ -125,3 +127,6 @@ mode). It is used only as an independent oracle; it is not a dependency of the a
 - City search: OpenStreetMap Nominatim, with an offline [`src/data/cities.json`](src/data/cities.json) fallback (top 5,000
   cities from [GeoNames `cities15000`](https://download.geonames.org/export/dump/cities15000.zip), CC BY 4.0). Regenerate
   with `node scripts/build-cities.mjs`.
+- Stars: [HYG database v4.0](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0): J2000 positions of 21 bright
+  stars and the 27 nakshatra yogataras (common modern identifications; alternatives noted in the data). Regenerate with
+  `node scripts/build-stars.mjs path/to/hygdata_v40.csv`.

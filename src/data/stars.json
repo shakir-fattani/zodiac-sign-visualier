@@ -1,0 +1,398 @@
+{
+ "source": "HYG database v4.0 (astronexus), https://github.com/astronexus/HYG-Database",
+ "license": "CC BY-SA 4.0",
+ "epoch": "J2000",
+ "stars": [
+  {
+   "id": "alp-cma",
+   "name": "Sirius",
+   "designation": "Alp CMa",
+   "raHours": 6.752481,
+   "decDeg": -16.71612,
+   "mag": -1.44,
+   "bright": true
+  },
+  {
+   "id": "alp-car",
+   "name": "Canopus",
+   "designation": "Alp Car",
+   "raHours": 6.399195,
+   "decDeg": -52.69566,
+   "mag": -0.62,
+   "bright": true
+  },
+  {
+   "id": "alp-cen",
+   "name": "Rigil Kentaurus",
+   "designation": "Alp Cen",
+   "raHours": 14.660765,
+   "decDeg": -60.83398,
+   "mag": -0.01,
+   "bright": true
+  },
+  {
+   "id": "alp-boo",
+   "name": "Arcturus",
+   "designation": "Alp Boo",
+   "raHours": 14.26103,
+   "decDeg": 19.18241,
+   "mag": -0.05,
+   "bright": true,
+   "yogataraOf": 14
+  },
+  {
+   "id": "alp-lyr",
+   "name": "Vega",
+   "designation": "Alp Lyr",
+   "raHours": 18.61564,
+   "decDeg": 38.78369,
+   "mag": 0.03,
+   "bright": true
+  },
+  {
+   "id": "alp-aur",
+   "name": "Capella",
+   "designation": "Alp Aur",
+   "raHours": 5.27815,
+   "decDeg": 45.99799,
+   "mag": 0.08,
+   "bright": true
+  },
+  {
+   "id": "bet-ori",
+   "name": "Rigel",
+   "designation": "Bet Ori",
+   "raHours": 5.242298,
+   "decDeg": -8.20164,
+   "mag": 0.18,
+   "bright": true
+  },
+  {
+   "id": "alp-cmi",
+   "name": "Procyon",
+   "designation": "Alp CMi",
+   "raHours": 7.655033,
+   "decDeg": 5.22499,
+   "mag": 0.4,
+   "bright": true
+  },
+  {
+   "id": "alp-eri",
+   "name": "Achernar",
+   "designation": "Alp Eri",
+   "raHours": 1.628556,
+   "decDeg": -57.23676,
+   "mag": 0.45,
+   "bright": true
+  },
+  {
+   "id": "alp-ori",
+   "name": "Betelgeuse",
+   "designation": "Alp Ori",
+   "raHours": 5.919529,
+   "decDeg": 7.40706,
+   "mag": 0.45,
+   "bright": true,
+   "yogataraOf": 5
+  },
+  {
+   "id": "alp-aql",
+   "name": "Altair",
+   "designation": "Alp Aql",
+   "raHours": 19.846388,
+   "decDeg": 8.86832,
+   "mag": 0.76,
+   "bright": true,
+   "yogataraOf": 21
+  },
+  {
+   "id": "alp-cru",
+   "name": "Acrux",
+   "designation": "Alp Cru",
+   "raHours": 12.443311,
+   "decDeg": -63.09909,
+   "mag": 0.77,
+   "bright": true
+  },
+  {
+   "id": "alp-tau",
+   "name": "Aldebaran",
+   "designation": "Alp Tau",
+   "raHours": 4.598677,
+   "decDeg": 16.5093,
+   "mag": 0.87,
+   "bright": true,
+   "yogataraOf": 3
+  },
+  {
+   "id": "alp-sco",
+   "name": "Antares",
+   "designation": "Alp Sco",
+   "raHours": 16.490128,
+   "decDeg": -26.432,
+   "mag": 1.06,
+   "bright": true,
+   "yogataraOf": 17
+  },
+  {
+   "id": "alp-vir",
+   "name": "Spica",
+   "designation": "Alp Vir",
+   "raHours": 13.419883,
+   "decDeg": -11.16132,
+   "mag": 0.98,
+   "bright": true,
+   "yogataraOf": 13
+  },
+  {
+   "id": "bet-gem",
+   "name": "Pollux",
+   "designation": "Bet Gem",
+   "raHours": 7.755277,
+   "decDeg": 28.0262,
+   "mag": 1.16,
+   "bright": true,
+   "yogataraOf": 6
+  },
+  {
+   "id": "alp-psa",
+   "name": "Fomalhaut",
+   "designation": "Alp PsA",
+   "raHours": 22.960838,
+   "decDeg": -29.62224,
+   "mag": 1.17,
+   "bright": true
+  },
+  {
+   "id": "alp-cyg",
+   "name": "Deneb",
+   "designation": "Alp Cyg",
+   "raHours": 20.690532,
+   "decDeg": 45.28034,
+   "mag": 1.25,
+   "bright": true
+  },
+  {
+   "id": "alp-leo",
+   "name": "Regulus",
+   "designation": "Alp Leo",
+   "raHours": 10.139532,
+   "decDeg": 11.96721,
+   "mag": 1.36,
+   "bright": true,
+   "yogataraOf": 9
+  },
+  {
+   "id": "alp-gem",
+   "name": "Castor",
+   "designation": "Alp Gem",
+   "raHours": 7.576634,
+   "decDeg": 31.88828,
+   "mag": 1.58,
+   "bright": true
+  },
+  {
+   "id": "alp-umi",
+   "name": "Polaris",
+   "designation": "Alp UMi",
+   "raHours": 2.52975,
+   "decDeg": 89.26411,
+   "mag": 1.97,
+   "bright": true
+  },
+  {
+   "id": "bet-ari",
+   "name": "Sheratan",
+   "designation": "Bet Ari",
+   "raHours": 1.910668,
+   "decDeg": 20.80804,
+   "mag": 2.64,
+   "bright": false,
+   "yogataraOf": 0
+  },
+  {
+   "id": "41-ari",
+   "name": "41 Arietis",
+   "designation": "41 Ari",
+   "raHours": 2.833063,
+   "decDeg": 27.26051,
+   "mag": 3.61,
+   "bright": false,
+   "yogataraOf": 1,
+   "alternatives": "35 Ari also cited"
+  },
+  {
+   "id": "eta-tau",
+   "name": "Alcyone",
+   "designation": "Eta Tau",
+   "raHours": 3.79141,
+   "decDeg": 24.10514,
+   "mag": 2.85,
+   "bright": false,
+   "yogataraOf": 2
+  },
+  {
+   "id": "lam-ori",
+   "name": "Meissa",
+   "designation": "Lam Ori",
+   "raHours": 5.585633,
+   "decDeg": 9.93416,
+   "mag": 3.39,
+   "bright": false,
+   "yogataraOf": 4
+  },
+  {
+   "id": "del-cnc",
+   "name": "Asellus Australis",
+   "designation": "Del Cnc",
+   "raHours": 8.74475,
+   "decDeg": 18.15431,
+   "mag": 3.94,
+   "bright": false,
+   "yogataraOf": 7
+  },
+  {
+   "id": "eps-hya",
+   "name": "Eps Hydrae",
+   "designation": "Eps Hya",
+   "raHours": 8.779587,
+   "decDeg": 6.41881,
+   "mag": 3.38,
+   "bright": false,
+   "yogataraOf": 8,
+   "alternatives": "Zet Hya also cited"
+  },
+  {
+   "id": "del-leo",
+   "name": "Zosma",
+   "designation": "Del Leo",
+   "raHours": 11.235138,
+   "decDeg": 20.52372,
+   "mag": 2.56,
+   "bright": false,
+   "yogataraOf": 10
+  },
+  {
+   "id": "bet-leo",
+   "name": "Denebola",
+   "designation": "Bet Leo",
+   "raHours": 11.817663,
+   "decDeg": 14.57206,
+   "mag": 2.14,
+   "bright": false,
+   "yogataraOf": 11
+  },
+  {
+   "id": "del-crv",
+   "name": "Algorab",
+   "designation": "Del Crv",
+   "raHours": 12.497739,
+   "decDeg": -16.51543,
+   "mag": 2.94,
+   "bright": false,
+   "yogataraOf": 12
+  },
+  {
+   "id": "alp-lib",
+   "name": "Zubenelgenubi",
+   "designation": "Alp Lib",
+   "raHours": 14.847977,
+   "decDeg": -16.04178,
+   "mag": 2.75,
+   "bright": false,
+   "yogataraOf": 15,
+   "alternatives": "Iot Lib also cited"
+  },
+  {
+   "id": "del-sco",
+   "name": "Dschubba",
+   "designation": "Del Sco",
+   "raHours": 16.005557,
+   "decDeg": -22.62171,
+   "mag": 2.29,
+   "bright": false,
+   "yogataraOf": 16
+  },
+  {
+   "id": "lam-sco",
+   "name": "Shaula",
+   "designation": "Lam Sco",
+   "raHours": 17.560145,
+   "decDeg": -37.10382,
+   "mag": 1.62,
+   "bright": false,
+   "yogataraOf": 18
+  },
+  {
+   "id": "del-sgr",
+   "name": "Kaus Media",
+   "designation": "Del Sgr",
+   "raHours": 18.3499,
+   "decDeg": -29.8281,
+   "mag": 2.72,
+   "bright": false,
+   "yogataraOf": 19
+  },
+  {
+   "id": "sig-sgr",
+   "name": "Nunki",
+   "designation": "Sig Sgr",
+   "raHours": 18.92109,
+   "decDeg": -26.29672,
+   "mag": 2.05,
+   "bright": false,
+   "yogataraOf": 20
+  },
+  {
+   "id": "bet-del",
+   "name": "Rotanev",
+   "designation": "Bet Del",
+   "raHours": 20.625816,
+   "decDeg": 14.59509,
+   "mag": 3.64,
+   "bright": false,
+   "yogataraOf": 22
+  },
+  {
+   "id": "lam-aqr",
+   "name": "Lambda Aquarii",
+   "designation": "Lam Aqr",
+   "raHours": 22.87691,
+   "decDeg": -7.5796,
+   "mag": 3.73,
+   "bright": false,
+   "yogataraOf": 23
+  },
+  {
+   "id": "alp-peg",
+   "name": "Markab",
+   "designation": "Alp Peg",
+   "raHours": 23.079348,
+   "decDeg": 15.20526,
+   "mag": 2.49,
+   "bright": false,
+   "yogataraOf": 24
+  },
+  {
+   "id": "gam-peg",
+   "name": "Algenib",
+   "designation": "Gam Peg",
+   "raHours": 0.220598,
+   "decDeg": 15.1836,
+   "mag": 2.83,
+   "bright": false,
+   "yogataraOf": 25,
+   "alternatives": "Alp And also cited"
+  },
+  {
+   "id": "zet-psc",
+   "name": "Zeta Piscium",
+   "designation": "Zet Psc",
+   "raHours": 1.228857,
+   "decDeg": 7.57535,
+   "mag": 5.21,
+   "bright": false,
+   "yogataraOf": 26
+  }
+ ]
+}
