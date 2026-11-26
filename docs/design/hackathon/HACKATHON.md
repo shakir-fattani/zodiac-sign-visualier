@@ -48,7 +48,17 @@ They should get it in 10 seconds, enjoy playing with it, and leave knowing more 
    - Respects `prefers-reduced-motion`.
    - Smooth playback: compute at most one `SkyEngine.frame()` per animation frame (it takes about 1–2 ms). Memoise lanes per visible window.
 
+7. **Play to see your future** (added by the product owner mid-hackathon). A static picture scores zero.
+   - A first-time user can play by intuition, with no instructions.
+   - Scrubbing or dragging the timeline into the future turns the compass live. The timeline knob is a large,
+     direct-manipulation control with momentum, snaps to days, and clearly separates "you are here" from "future".
+   - One-tap jumps: Today, my next birthday, age 30/40/50, "this time next year", and a date picker.
+   - One big Play button, with speed controls.
+   - Tapping a planet shows where it will be on that future date.
+
 ## Judging (100 points)
+"Understandable in 10 seconds" and "Timeline UX" are judged primarily on must-have 7.
+
 | Criterion | Points |
 |---|---|
 | Understandable in 10 seconds (onboarding, hierarchy, plain language) | 25 |
