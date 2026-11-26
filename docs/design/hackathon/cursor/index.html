@@ -21,7 +21,7 @@
         <ul>
           <li>Opens on <strong>today</strong>; drag the knob or press Play to explore the future.</li>
           <li>One-tap jumps: birthdays, ages 30/40/50, next year, date picker.</li>
-          <li>Compass + timeline fit above the fold at 1280px.</li>
+          <li>Round 3: sign focus, Vedic + Western aspects, live “how your sign is affected” card.</li>
         </ul>
       </details>
     </header>
@@ -45,6 +45,11 @@
             <button type="button" class="speed-pill" data-speed="hour">1 hour/sec</button>
           </div>
         </div>
+        <div class="sign-bar" aria-label="Zodiac sign in focus">
+          <p class="sign-bar__label" id="in-sign-now">In Pisces now: —</p>
+          <div class="sign-picker" id="sign-picker" role="radiogroup" aria-label="Pick a zodiac sign"></div>
+        </div>
+        <article class="sign-affect" id="sign-affect" aria-live="polite"></article>
         <div class="jump-row" aria-label="Jump to a moment">
           <button type="button" class="jump-btn jump-btn--now" id="jump-today">Today</button>
           <button type="button" class="jump-btn" id="jump-birthday">Next birthday</button>
@@ -52,6 +57,7 @@
           <button type="button" class="jump-btn" id="jump-40">Age 40</button>
           <button type="button" class="jump-btn" id="jump-50">Age 50</button>
           <button type="button" class="jump-btn" id="jump-next-year">This time next year</button>
+          <button type="button" class="jump-btn" id="jump-jupiter-sign">Next Jupiter in my sign</button>
           <label class="jump-date">
             <span class="sr-only">Pick a date</span>
             <input type="date" id="jump-date" class="jump-date__input" />
@@ -127,6 +133,7 @@
     </main>
 
     <script src="../sky-engine.js"></script>
+    <script src="sign-focus.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

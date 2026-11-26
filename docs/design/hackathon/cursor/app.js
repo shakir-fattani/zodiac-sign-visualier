@@ -1,11 +1,13 @@
-/* Horizon Thread — Team Cursor (Round 2) */
+/* Horizon Thread — Round 3 */
 (function () {
   const E = window.SkyEngine;
+  const SF = window.SignFocus;
   const bounds = E.bounds;
   const MS = E.MS;
   const ZOOM = E.zoomLevels;
   const FE = '\uFE0E';
   const GFONT = '"Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", sans-serif';
+  const SIGN_NAMES = SF.SIGN_NAMES;
 
   const signRaw = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
   const SIGN_GLYPH = signRaw.map((g) => g + FE);
@@ -17,9 +19,7 @@
     Sun: '☉', Moon: '☽', Mercury: '☿', Venus: '♀', Mars: '♂', Jupiter: '♃',
     Saturn: '♄', Uranus: '♅', Neptune: '♆', Pluto: '♇', Rahu: '☊', Ketu: '☋',
   };
-  const PLANET_GLYPH = Object.fromEntries(
-    Object.entries(planetRaw).map(([k, v]) => [k, v + FE]),
-  );
+  const PLANET_GLYPH = Object.fromEntries(Object.entries(planetRaw).map(([k, v]) => [k, v + FE]));
   const LANE_BODIES = [
     'Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn',
     'Uranus', 'Neptune', 'Pluto', 'Rahu', 'Ketu',
@@ -28,14 +28,18 @@
   const TODAY = Math.min(Math.max(Date.now(), bounds.minMs), bounds.maxMs);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const natal = {
+    sunTropical: SF.parseSignIndex(E.person.western.sun),
+    moonSidereal: SF.parseSignIndex(E.person.vedic.rashi),
+    risingTropical: SF.parseSignIndex(E.person.western.rising),
+    lagnaSidereal: SF.parseSignIndex(E.person.vedic.lagna),
+  };
+
   const fiveY = ZOOM.find((z) => z.id === '5y') || ZOOM[2];
 
   const state = {
     ms: TODAY,
-    view: clampView({
-      startMs: TODAY - fiveY.spanMs * 0.35,
-      spanMs: fiveY.spanMs,
-    }),
+    view: clampView({ startMs: TODAY - fiveY.spanMs * 0.35, spanMs: fiveY.spanMs }),
     zodiac: 'sidereal',
     viewMode: 'sky',
     showBelow: true,
@@ -43,9 +47,13 @@
     playing: 0,
     speedKey: 'day',
     selected: null,
+    focusOverride: null,
   };
 
   const laneCache = new Map();
+  let lanesBuiltKey = '';
+  let lanesJob = 0;
+  let tickKey = '';
   let rafPending = false;
   let pendingMs = null;
   let lastFrame = null;
@@ -92,29 +100,50 @@
   }
 
   function steppedLevel(spanMs, dir) {
-    const idx = clamp(nearestLevelIndex(spanMs) + dir, 0, ZOOM.length - 1);
-    return ZOOM[idx];
+    return ZOOM[clamp(nearestLevelIndex(spanMs) + dir, 0, ZOOM.length - 1)];
+  }
+
+  function invalidateLanes() {
+    lanesBuiltKey = '';
+    tickKey = '';
   }
 
   function zoomAround(spanMs, anchorMs) {
     const fraction = (anchorMs - state.view.startMs) / state.view.spanMs;
-    const span = clampSpan(spanMs);
-    state.view = clampView({ spanMs: span, startMs: anchorMs - fraction * span });
-    laneCache.clear();
+    state.view = clampView({ spanMs: clampSpan(spanMs), startMs: anchorMs - fraction * clampSpan(spanMs) });
+    invalidateLanes();
   }
 
   function panBy(delta) {
     state.view = clampView({ ...state.view, startMs: state.view.startMs + delta });
-    laneCache.clear();
+    invalidateLanes();
   }
 
   function snapToDay(ms) {
-    const snapped = E.birthMs + Math.round((ms - E.birthMs) / MS.day) * MS.day;
-    return clamp(snapped, bounds.minMs, bounds.maxMs);
+    return clamp(E.birthMs + Math.round((ms - E.birthMs) / MS.day) * MS.day, bounds.minMs, bounds.maxMs);
   }
 
   function norm360(d) {
     return ((d % 360) + 360) % 360;
+  }
+
+  function defaultFocus() {
+    return state.zodiac === 'sidereal' ? natal.moonSidereal : natal.sunTropical;
+  }
+
+  function focusSignIndex() {
+    return state.focusOverride ?? defaultFocus();
+  }
+
+  function natalSignIndex() {
+    return state.zodiac === 'sidereal' ? natal.lagnaSidereal : natal.risingTropical;
+  }
+
+  function lagnaSignNow(frame) {
+    const asc = state.zodiac === 'sidereal'
+      ? frame.ascendant.tropical - frame.ayanamsa
+      : frame.ascendant.tropical;
+    return Math.floor(norm360(asc) / 30) % 12;
   }
 
   function azToXY(azDeg, altDeg, R) {
@@ -132,13 +161,14 @@
     return { x: cx + rad * Math.cos(a), y: cy - rad * Math.sin(a) };
   }
 
+  function lonSignIdx(lon) {
+    return Math.floor(norm360(lon) / 30) % 12;
+  }
+
   function skyColors(twilight) {
     const m = {
-      day: ['#5eb0e8', '#a8d4f0'],
-      civil: ['#4a7aa8', '#d48a5c'],
-      nautical: ['#2a4a78', '#5a3a68'],
-      astronomical: ['#141c30', '#1a2840'],
-      night: ['#0a0e18', '#121820'],
+      day: ['#5eb0e8', '#a8d4f0'], civil: ['#4a7aa8', '#d48a5c'], nautical: ['#2a4a78', '#5a3a68'],
+      astronomical: ['#141c30', '#1a2840'], night: ['#0a0e18', '#121820'],
     };
     return m[twilight] || m.night;
   }
@@ -183,21 +213,22 @@
   }
 
   function formatDate(ms) {
-    const fine = state.view.spanMs <= MS.day;
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: E.zone,
       dateStyle: 'medium',
-      timeStyle: fine ? 'short' : undefined,
+      timeStyle: state.view.spanMs <= MS.day ? 'short' : undefined,
     }).format(ms);
   }
 
   function msAtAge(years) {
     let lo = E.birthMs;
     let hi = bounds.maxMs;
-    while (hi - lo > MS.hour) {
+    let steps = 0;
+    while (hi - lo > MS.hour && steps < 64) {
       const mid = (lo + hi) >> 1;
       if (E.age(mid).years < years) lo = mid;
       else hi = mid;
+      steps += 1;
     }
     return snapToDay(hi);
   }
@@ -206,8 +237,8 @@
     const birth = new Date(E.birthMs);
     const cur = new Date(fromMs);
     let y = cur.getUTCFullYear();
-    let cand = Date.UTC(y, birth.getUTCMonth(), birth.getUTCDate(), birth.getUTCHours(), birth.getUTCMinutes());
-    if (cand <= fromMs) cand = Date.UTC(y + 1, birth.getUTCMonth(), birth.getUTCDate(), birth.getUTCHours(), birth.getUTCMinutes());
+    let cand = Date.UTC(y, birth.getUTCMonth(), birth.getUTCDate());
+    if (cand <= fromMs) cand = Date.UTC(y + 1, birth.getUTCMonth(), birth.getUTCDate());
     return clamp(snapToDay(cand), bounds.minMs, bounds.maxMs);
   }
 
@@ -217,24 +248,63 @@
     if (center) {
       const span = state.view.spanMs;
       state.view = clampView({ spanMs: span, startMs: ms - span * 0.5 });
-      laneCache.clear();
+      invalidateLanes();
     }
     scheduleRender(snapToDay(ms));
   }
 
+  function jupiterSignAt(ms) {
+    const b = E.frame(ms, { zodiac: state.zodiac }).bodies.find((x) => x.id === 'Jupiter');
+    return SIGN_NAMES.indexOf(b?.sign ?? '');
+  }
+
+  function jumpNextJupiterInSign() {
+    const btn = $('jump-jupiter-sign');
+    const target = focusSignIndex();
+    const btnLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Searching…';
+    const from = state.ms + MS.day;
+    let coarse = null;
+    for (let t = from; t < bounds.maxMs; t += 14 * MS.day) {
+      if (jupiterSignAt(t) === target) {
+        coarse = t;
+        break;
+      }
+    }
+    const done = (found) => {
+      btn.disabled = false;
+      btn.textContent = btnLabel;
+      if (found != null) jumpTo(snapToDay(found), true);
+    };
+    if (!coarse) {
+      done(null);
+      return;
+    }
+    requestAnimationFrame(() => {
+      let lo = coarse - 14 * MS.day;
+      let hi = coarse;
+      for (let i = 0; i < 24; i += 1) {
+        const mid = (lo + hi) >> 1;
+        if (jupiterSignAt(mid) === target) hi = mid;
+        else lo = mid + MS.day;
+      }
+      done(hi);
+    });
+  }
+
   function fillIdentity() {
+    $('identity-plain').textContent = 'Drag the knob forward — watch your sign and its aspects change.';
     const p = E.person;
-    $('identity-plain').textContent = `Your sky from birth to age 100 — drag the green knob into the future.`;
     $('identity-western').innerHTML = [
       chip('Sun', p.western.sun),
-      chip('Moon', p.western.moon),
+      chip('Rashi', p.vedic.rashi),
       chip('Rising', p.western.rising),
     ].join('');
-    const b = new Date(E.birthMs);
     const inp = $('jump-date');
-    const maxD = new Date(bounds.maxMs);
+    const b = new Date(E.birthMs);
     inp.min = b.toISOString().slice(0, 10);
-    inp.max = maxD.toISOString().slice(0, 10);
+    inp.max = new Date(bounds.maxMs).toISOString().slice(0, 10);
     inp.value = new Date(TODAY).toISOString().slice(0, 10);
   }
 
@@ -247,7 +317,7 @@
     if (laneCache.has(key)) return laneCache.get(key);
     const data = E.lanes(body, start, end, samples, state.zodiac);
     laneCache.set(key, data);
-    if (laneCache.size > 180) laneCache.clear();
+    if (laneCache.size > 160) laneCache.clear();
     return data;
   }
 
@@ -258,25 +328,93 @@
     rafPending = true;
     requestAnimationFrame(() => {
       rafPending = false;
-      const t = pendingMs ?? state.ms;
+      state.ms = pendingMs ?? state.ms;
       pendingMs = null;
-      state.ms = t;
       const frame = E.frame(state.ms, { zodiac: state.zodiac, eclipticStepDeg: 5 });
       lastFrame = frame;
       drawCompass(frame);
-      drawTimeline();
+      drawTimelineFast();
+      queueLanesBuild();
       updateChrome(frame);
     });
   }
 
-  function drawCompass(frame) {
-    const w = compass.width;
-    const cx = w / 2;
-    const cy = w / 2;
-    const R = w * 0.44;
-    cctx.clearRect(0, 0, w, w);
-    if (state.viewMode === 'sky') drawSky(cctx, frame, cx, cy, R);
-    else drawAstrolabe(cctx, frame, cx, cy, R);
+  function drawInfluenceLines(ctx, frame, cx, cy, R, mode) {
+    const focus = focusSignIndex();
+    const data = SF.analyseInfluences(frame.bodies, focus);
+    if (!data.all.length) return;
+
+    let tx;
+    let ty;
+    if (mode === 'sky') {
+      const pts = frame.ecliptic.points.filter((pt) => lonSignIdx(pt.longitude) === focus);
+      if (!pts.length) return;
+      const acc = pts.reduce((a, pt) => {
+        const p = azToXY(pt.position.azimuth, pt.position.altitude, R);
+        return { x: a.x + p.x, y: a.y + p.y, n: a.n + 1 };
+      }, { x: 0, y: 0, n: 0 });
+      tx = cx + acc.x / acc.n;
+      ty = cy + acc.y / acc.n;
+    } else {
+      const ascLon = state.zodiac === 'sidereal'
+        ? frame.ascendant.tropical - frame.ayanamsa
+        : frame.ascendant.tropical;
+      const p = polar(cx, cy, R * 0.62, wheelAngle(focus * 30 + 15, ascLon));
+      tx = p.x;
+      ty = p.y;
+    }
+
+    data.all.forEach((inf) => {
+      const b = frame.bodies.find((x) => x.id === inf.id);
+      if (!b) return;
+      let fx;
+      let fy;
+      if (mode === 'sky') {
+        if (b.altitude < 0 && !state.showBelow) return;
+        const p = azToXY(b.azimuth, b.altitude, R);
+        fx = cx + p.x;
+        fy = cy + p.y;
+      } else {
+        const ascLon = state.zodiac === 'sidereal' ? frame.ascendant.tropical - frame.ayanamsa : frame.ascendant.tropical;
+        const lon = state.zodiac === 'sidereal' ? b.sidereal : b.tropical;
+        const p = polar(cx, cy, R * 0.52, wheelAngle(lon, ascLon));
+        fx = p.x;
+        fy = p.y;
+      }
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(tx, ty);
+      ctx.strokeStyle = inf.tone === 'supportive' ? '#1d6b4d' : inf.tone === 'challenging' ? '#8b3a3a' : '#5a5a20';
+      ctx.lineWidth = inf.kind === 'occupy' ? 2.5 : 1.5;
+      ctx.setLineDash(inf.kind === 'occupy' ? [] : [5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+
+  function drawSkyFocus(ctx, frame, cx, cy, R) {
+    const focus = focusSignIndex();
+    const tw = frame.twilight;
+    const focusPts = frame.ecliptic.points
+      .filter((pt) => (pt.position.altitude >= 0 || state.showBelow) && lonSignIdx(pt.longitude) === focus)
+      .map((pt) => ({ ...azToXY(pt.position.azimuth, pt.position.altitude, R), lon: pt.longitude }));
+    if (focusPts.length > 1) {
+      ctx.strokeStyle = isDaySky(tw) ? 'rgb(29 107 77 / 85%)' : 'rgb(120 255 180 / 75%)';
+      ctx.lineWidth = 5;
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      focusPts.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(cx + p.x, cy + p.y);
+        else ctx.lineTo(cx + p.x, cy + p.y);
+      });
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      const mid = focusPts[Math.floor(focusPts.length / 2)];
+      ctx.font = '600 11px sans-serif';
+      setLabelStyle(ctx, tw);
+      labelText(ctx, SIGN_NAMES[focus], cx + mid.x, cy + mid.y - 10);
+    }
   }
 
   function drawSky(ctx, frame, cx, cy, R) {
@@ -291,12 +429,10 @@
 
     ctx.strokeStyle = isDaySky(frame.twilight) ? 'rgb(20 40 60 / 20%)' : 'rgb(255 255 255 / 30%)';
     for (let alt = 30; alt < 90; alt += 30) {
-      const r = R * ((90 - alt) / 90);
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.arc(cx, cy, R * ((90 - alt) / 90), 0, Math.PI * 2);
       ctx.stroke();
     }
-
     ctx.strokeStyle = '#c9a04a';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -320,60 +456,38 @@
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       eclipticPts.forEach((p, i) => {
-        const x = cx + p.x;
-        const y = cy + p.y;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(cx + p.x, cy + p.y);
+        else ctx.lineTo(cx + p.x, cy + p.y);
       });
       ctx.stroke();
     }
 
-    const signNames = [
-      'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-      'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces',
-    ];
+    drawSkyFocus(ctx, frame, cx, cy, R);
+
     ctx.font = `11px ${GFONT}`;
     setLabelStyle(ctx, frame.twilight);
     frame.ecliptic.boundaries.forEach((b) => {
       if (b.position.altitude < 0 && !state.showBelow) return;
       const p = azToXY(b.position.azimuth, b.position.altitude, R);
-      const idx = signNames.indexOf(b.sign);
+      const idx = SIGN_NAMES.indexOf(b.sign);
       labelText(ctx, SIGN_GLYPH[idx >= 0 ? idx : 0], cx + p.x, cy + p.y);
     });
-
-    const ap = azToXY(frame.ascendant.horizon.azimuth, frame.ascendant.horizon.altitude, R);
-    ctx.strokeStyle = isDaySky(frame.twilight) ? '#1a5f8c' : '#7ec8ff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + ap.x * 1.08, cy + ap.y * 1.08);
-    ctx.stroke();
-    ctx.font = '600 11px sans-serif';
-    setLabelStyle(ctx, frame.twilight);
-    labelText(ctx, 'ASC', cx + ap.x * 1.15, cy + ap.y * 1.15);
 
     const hits = [];
     frame.stars.forEach((s) => {
       if (s.altitude < 0 && !state.showBelow) return;
       const p = azToXY(s.azimuth, s.altitude, R);
-      const size = s.bright ? 3.5 : Math.max(1, 2.2 - s.mag * 0.35);
       ctx.fillStyle = s.bright ? (isDaySky(frame.twilight) ? '#1a2030' : '#fff') : 'rgb(60 80 100 / 40%)';
       ctx.beginPath();
-      ctx.arc(cx + p.x, cy + p.y, size, 0, Math.PI * 2);
+      ctx.arc(cx + p.x, cy + p.y, s.bright ? 3.5 : 2, 0, Math.PI * 2);
       ctx.fill();
-      if (s.bright) {
-        ctx.font = '9px sans-serif';
-        setLabelStyle(ctx, frame.twilight);
-        ctx.textAlign = 'left';
-        labelText(ctx, s.yogataraOf ? `${s.name}·${s.yogataraOf}` : s.name, cx + p.x + 5, cy + p.y + 3);
-      }
       hits.push({ id: s.id, type: 'star', x: cx + p.x, y: cy + p.y, data: s });
     });
 
     frame.bodies.forEach((b) => {
       if (b.altitude < 0 && !state.showBelow) return;
       const p = azToXY(b.azimuth, b.altitude, R);
-      ctx.fillStyle = b.altitude < 0 ? 'rgb(255 255 255 / 30%)' : '#fffdf9';
+      ctx.fillStyle = '#fffdf9';
       ctx.strokeStyle = '#1a1612';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -384,25 +498,21 @@
       ctx.font = `14px ${GFONT}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(PLANET_GLYPH[b.id] || b.id.slice(0, 2), cx + p.x, cy + p.y);
+      ctx.fillText(PLANET_GLYPH[b.id] || '?', cx + p.x, cy + p.y);
       hits.push({ id: b.id, type: 'body', x: cx + p.x, y: cy + p.y, data: b });
     });
     compass._hits = hits;
 
-    const illum = frame.moon.illuminated;
-    const mx = cx - R * 0.8;
-    const my = cy - R * 0.8;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(mx, my, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = `rgb(30 30 50 / ${1 - illum})`;
-    ctx.beginPath();
-    ctx.arc(mx - (1 - illum) * 7, my, 9, 0, Math.PI * 2);
-    ctx.fill();
+    drawInfluenceLines(ctx, frame, cx, cy, R, 'sky');
   }
 
   function drawAstrolabe(ctx, frame, cx, cy, R) {
+    const ascLon = state.zodiac === 'sidereal' ? frame.ascendant.tropical - frame.ayanamsa : frame.ascendant.tropical;
+    const mcLon = state.zodiac === 'sidereal' ? frame.midheaven.tropical - frame.ayanamsa : frame.midheaven.tropical;
+    const focus = focusSignIndex();
+    const lagnaNow = lagnaSignNow(frame);
+    const natalRising = natalSignIndex();
+
     ctx.fillStyle = '#e8dfd2';
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -411,35 +521,35 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    const ascLon =
-      state.zodiac === 'sidereal' ? frame.ascendant.tropical - frame.ayanamsa : frame.ascendant.tropical;
-    const mcLon =
-      state.zodiac === 'sidereal' ? frame.midheaven.tropical - frame.ayanamsa : frame.midheaven.tropical;
-
     for (let i = 0; i < 12; i++) {
-      const lon = i * 30;
-      const a0 = wheelAngle(lon, ascLon);
-      const a1 = wheelAngle(lon + 30, ascLon);
-      ctx.fillStyle = SIGN_COLOR[i] + '55';
+      const a0 = wheelAngle(i * 30, ascLon);
+      const a1 = wheelAngle(i * 30 + 30, ascLon);
+      const isFocus = i === focus;
+      const isLagna = i === lagnaNow || i === natalRising;
+      ctx.fillStyle = (isFocus ? SIGN_COLOR[i] + 'cc' : SIGN_COLOR[i] + '44');
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, R * 0.92, (-a0 * Math.PI) / 180, (-a1 * Math.PI) / 180, true);
       ctx.closePath();
       ctx.fill();
-      const lp = polar(cx, cy, R * 0.78, wheelAngle(lon + 15, ascLon));
+      if (isLagna && !isFocus) {
+        ctx.strokeStyle = '#1a5f8c';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const lp = polar(cx, cy, R * 0.78, wheelAngle(i * 30 + 15, ascLon));
       ctx.fillStyle = '#3a3228';
       ctx.font = `15px ${GFONT}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(SIGN_GLYPH[i], lp.x, lp.y);
+      if (isFocus) {
+        ctx.font = '600 9px sans-serif';
+        ctx.fillText(SIGN_NAMES[i].slice(0, 3), lp.x, lp.y + 14);
+      }
     }
-
-    const ascPt = polar(cx, cy, R * 1.02, 180);
-    ctx.font = '600 12px sans-serif';
-    ctx.fillStyle = '#2a6b8f';
-    ctx.fillText('ASC', ascPt.x - 18, ascPt.y);
-    const mcPt = polar(cx, cy, R * 1.02, 90);
-    ctx.fillText('MC', mcPt.x, mcPt.y - 12);
 
     const hits = [];
     frame.bodies.forEach((b) => {
@@ -458,19 +568,24 @@
       ctx.fillText(PLANET_GLYPH[b.id] || '?', p.x, p.y);
       hits.push({ id: b.id, type: 'body', x: p.x, y: p.y, data: b });
     });
-    const mp = polar(cx, cy, R * 0.95, wheelAngle(mcLon, ascLon));
-    ctx.fillStyle = '#2a6b8f';
-    ctx.beginPath();
-    ctx.arc(mp.x, mp.y, 4, 0, Math.PI * 2);
-    ctx.fill();
     compass._hits = hits;
+    drawInfluenceLines(ctx, frame, cx, cy, R, 'astro');
   }
 
-  function drawTimeline() {
-    const wrap = $('timeline');
-    const w = Math.max(280, Math.floor(wrap.clientWidth));
-    if (ticksCanvas.width !== w) ticksCanvas.width = w;
+  function drawCompass(frame) {
+    const w = compass.width;
+    const cx = w / 2;
+    const R = w * 0.44;
+    cctx.clearRect(0, 0, w, w);
+    if (state.viewMode === 'sky') drawSky(cctx, frame, cx, cx, R);
+    else drawAstrolabe(cctx, frame, cx, cx, R);
+  }
 
+  function drawTimelineTicks(w) {
+    if (ticksCanvas.width !== w) ticksCanvas.width = w;
+    const key = `${w}|${state.view.startMs}|${state.view.spanMs}`;
+    if (key === tickKey) return;
+    tickKey = key;
     tctx.clearRect(0, 0, w, 56);
     const ticks = E.ticks(state.view, w);
     tctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#888';
@@ -492,42 +607,21 @@
       tctx.textAlign = 'center';
       tctx.fillText(m.label, x, 18);
     });
+  }
 
-    const pastW = clamp(timeToX(TODAY, w), 0, w);
-    $('timeline-past').style.width = `${pastW}px`;
-
+  function drawTimelineFast() {
+    const w = Math.max(280, Math.floor($('timeline').clientWidth));
+    drawTimelineTicks(w);
+    $('timeline-past').style.width = `${clamp(timeToX(TODAY, w), 0, w)}px`;
     const cursorX = timeToX(state.ms, w);
     $('time-knob').style.left = `${cursorX - 14}px`;
     $('marker-you').style.left = `${cursorX}px`;
-
     if (TODAY >= state.view.startMs && TODAY <= state.view.startMs + state.view.spanMs) {
-      const tx = timeToX(TODAY, w);
       $('marker-today').hidden = false;
-      $('marker-today').style.left = `${tx}px`;
-    } else {
-      $('marker-today').hidden = true;
-    }
+      $('marker-today').style.left = `${timeToX(TODAY, w)}px`;
+    } else $('marker-today').hidden = true;
 
-    const samples = Math.min(400, Math.max(80, Math.floor(w / 2)));
-    const msPer = state.view.spanMs / samples;
-    lanesRoot.innerHTML = '';
-    LANE_BODIES.forEach((body) => {
-      if (!E.laneResolvable(body, msPer)) return;
-      const row = document.createElement('div');
-      row.className = 'lane-row';
-      row.innerHTML = `<span class="lane-label" title="${body}">${PLANET_GLYPH[body] || body.slice(0, 2)}</span><div class="lane-track"><canvas width="${w}" height="10"></canvas></div>`;
-      const lctx = row.querySelector('canvas').getContext('2d');
-      lanes(body, state.view.startMs, state.view.startMs + state.view.spanMs, samples).forEach((s) => {
-        const x0 = timeToX(s.startMs, w);
-        const x1 = timeToX(s.endMs, w);
-        lctx.fillStyle = SIGN_COLOR[s.signIndex % 12];
-        lctx.fillRect(x0, 0, Math.max(1, x1 - x0), 10);
-      });
-      const mx = timeToX(state.ms, w);
-      lctx.fillStyle = '#1d6b4d';
-      lctx.fillRect(mx - 1, 0, 2, 10);
-      lanesRoot.appendChild(row);
-    });
+    lanesRoot.querySelectorAll('.lane-row').forEach((row) => redrawLaneRow(row, focusSignIndex()));
 
     const age = E.age(state.ms);
     $('age-readout').textContent = `${age.years}y ${age.months}mo ${age.days}d · day ${age.totalDays}`;
@@ -537,26 +631,119 @@
     $('zoom-label').textContent = ZOOM[nearestLevelIndex(state.view.spanMs)].id;
   }
 
+  function lanesKey(w) {
+    return `${state.view.startMs}|${state.view.spanMs}|${state.zodiac}|${focusSignIndex()}|${w}`;
+  }
+
+  function redrawLaneRow(row, focus) {
+    const segs = row._laneSegs;
+    const cvs = row.querySelector('canvas');
+    if (!cvs || !segs) return;
+    const w = row._laneW || cvs.width;
+    const lctx = cvs.getContext('2d');
+    lctx.clearRect(0, 0, w, cvs.height);
+    segs.forEach((s) => {
+      const x0 = timeToX(s.startMs, w);
+      const x1 = timeToX(s.endMs, w);
+      if (s.signIndex === focus) {
+        for (let stripe = x0; stripe < x1; stripe += 4) lctx.fillRect(stripe, 0, 2, cvs.height);
+      } else {
+        lctx.fillStyle = SIGN_COLOR[s.signIndex % 12];
+        lctx.fillRect(x0, 0, Math.max(1, x1 - x0), cvs.height);
+      }
+    });
+    const x = timeToX(state.ms, w);
+    lctx.fillStyle = '#1a1612';
+    lctx.fillRect(x - 1, 0, 2, cvs.height);
+  }
+
+  function queueLanesBuild() {
+    const w = Math.max(280, Math.floor($('timeline').clientWidth));
+    const key = lanesKey(w);
+    if (key === lanesBuiltKey) return;
+    lanesBuiltKey = key;
+    const job = ++lanesJob;
+    lanesRoot.innerHTML = '<p class="lane-loading">Loading lanes…</p>';
+    const samples = Math.min(120, Math.max(60, Math.floor(w / 4)));
+    const msPer = state.view.spanMs / samples;
+    const bodies = LANE_BODIES.filter((body) => E.laneResolvable(body, msPer));
+    let i = 0;
+
+    const step = () => {
+      if (job !== lanesJob) return;
+      if (i === 0) lanesRoot.innerHTML = '';
+      if (i >= bodies.length) {
+        drawTimelineFast();
+        return;
+      }
+      const body = bodies[i];
+      const row = document.createElement('div');
+      row.className = 'lane-row';
+      row.innerHTML = `<span class="lane-label" title="${body}">${PLANET_GLYPH[body] || body.slice(0, 2)}</span><div class="lane-track"><canvas class="lane-canvas" width="${w}" height="10"></canvas></div>`;
+      const cvs = row.querySelector('canvas');
+      const lctx = cvs.getContext('2d');
+      const focus = focusSignIndex();
+      const segs = lanes(body, state.view.startMs, state.view.startMs + state.view.spanMs, samples);
+      row._laneSegs = segs;
+      row._laneW = w;
+      redrawLaneRow(row, focus);
+      lanesRoot.appendChild(row);
+      i += 1;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function updateSignPicker() {
+    const focus = focusSignIndex();
+    document.querySelectorAll('.sign-pick').forEach((btn) => {
+      const idx = Number(btn.dataset.sign);
+      btn.setAttribute('aria-pressed', String(idx === focus));
+    });
+  }
+
+  function buildSignPicker() {
+    const root = $('sign-picker');
+    root.innerHTML = SIGN_NAMES.map((name, i) => {
+      const natalMark = i === natal.sunTropical || i === natal.moonSidereal || i === natal.risingTropical || i === natal.lagnaSidereal;
+      return `<button type="button" class="sign-pick${natalMark ? ' sign-pick--natal' : ''}" data-sign="${i}" aria-pressed="false" title="${name}">${SIGN_GLYPH[i]}</button>`;
+    }).join('');
+    root.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.sign-pick');
+      if (!btn) return;
+      state.focusOverride = Number(btn.dataset.sign);
+      invalidateLanes();
+      scheduleRender(state.ms);
+      updateSignPicker();
+    });
+  }
+
   function updateChrome(frame) {
+    const focus = focusSignIndex();
+    const signName = SIGN_NAMES[focus];
+    const inSign = frame.bodies.filter((b) => SIGN_NAMES.indexOf(b.sign) === focus).map((b) => b.id);
+    $('in-sign-now').textContent = inSign.length
+      ? `In ${signName} now: ${inSign.join(', ')}`
+      : `In ${signName} now: (empty)`;
+
+    const data = SF.analyseInfluences(frame.bodies, focus);
+    const copy = SF.copyForSign(signName, data);
+    $('sign-affect').innerHTML = `<h3>How ${signName} is affected right now</h3>
+      <span class="sign-affect__tone sign-affect__tone--${copy.overall}">${copy.toneWord}</span>
+      <ul>${copy.lines.map((l) => `<li>${l}</li>`).join('') || '<li>No strong aspects — a quiet spell.</li>'}</ul>`;
+
     $('meta-moon').textContent = `${Math.round(frame.moon.illuminated * 100)}% lit`;
-    const asc = state.zodiac === 'sidereal'
-      ? frame.ascendant.tropical - frame.ayanamsa
-      : frame.ascendant.tropical;
-    const signs = [
-      'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-      'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces',
-    ];
-    $('meta-asc').textContent = `${signs[Math.floor(asc / 30) % 12]} ${Math.floor(asc % 30)}°`;
+    const asc = state.zodiac === 'sidereal' ? frame.ascendant.tropical - frame.ayanamsa : frame.ascendant.tropical;
+    $('meta-asc').textContent = `${SIGN_NAMES[Math.floor(norm360(asc) / 30) % 12]} ${Math.floor(asc % 30)}°`;
 
     const future = state.ms > TODAY + MS.hour / 2;
     const past = state.ms < TODAY - MS.hour / 2;
     $('when-readout').textContent = future
       ? `Your future sky · ${formatDate(state.ms)}`
-      : past
-        ? `Your past sky · ${formatDate(state.ms)}`
-        : `Your sky now · ${formatDate(state.ms)}`;
+      : past ? `Your past sky · ${formatDate(state.ms)}` : `Your sky now · ${formatDate(state.ms)}`;
 
-    if (state.selected) showCard(state.selected, frame);
+    updateSignPicker();
+    if (state.selected) showCard(state.selected);
   }
 
   function showCard(hit) {
@@ -569,17 +756,12 @@
     let html = `<p class="card-when">On ${when}</p>`;
     if (hit.type === 'body') {
       const b = hit.data;
-      const status =
-        b.altitude < 0 ? 'below the horizon' : b.altitude > 45 ? 'high in the sky' : 'above the horizon';
       html += `<h3>${b.id}</h3>
-        <p>${b.id === 'Sun' ? 'Your daylight star on this day.' : b.id === 'Moon' ? 'The Moon’s face and mood on this day.' : `Where ${b.id} sits in your sky.`}</p>
-        <p>${altPhrase(b.altitude, b.azimuth)} (${status}).</p>
+        <p>${altPhrase(b.altitude, b.azimuth)}</p>
         <p>${b.sign} ${Math.floor(b.degreeInSign)}° · ${b.nakshatra}</p>`;
     } else {
       const s = hit.data;
-      html += `<h3>${s.name}</h3>
-        <p>A ${s.bright ? 'bright' : 'faint'} star${s.yogataraOf ? ` (nakshatra ${s.yogataraOf})` : ''}.</p>
-        <p>${Math.round(s.altitude)}° up, toward the ${cardinal(s.azimuth)}.</p>`;
+      html += `<h3>${s.name}</h3><p>${Math.round(s.altitude)}° up · ${cardinal(s.azimuth)}</p>`;
     }
     card.innerHTML = html;
     card.hidden = false;
@@ -590,7 +772,6 @@
     $('play-pause').classList.toggle('is-playing', playing);
     $('play-icon').textContent = playing ? '❚❚' : '▶';
     $('play-label').textContent = playing ? 'Playing forward…' : 'Play into the future';
-    $('play-pause').setAttribute('aria-label', playing ? 'Pause' : 'Play time forward');
   }
 
   function stopInertia() {
@@ -611,7 +792,6 @@
         stopInertia();
         return;
       }
-      const w = Math.max(280, $('timeline').clientWidth);
       inertiaVel *= 0.93;
       scheduleRender(state.ms + inertiaVel * state.view.spanMs);
       inertiaId = requestAnimationFrame(step);
@@ -629,7 +809,6 @@
       ev.currentTarget.setAttribute('aria-pressed', String(state.showBelow));
       scheduleRender(state.ms);
     });
-
     $('zoom-in').addEventListener('click', () => {
       zoomAround(steppedLevel(state.view.spanMs, 1).spanMs, state.ms);
       scheduleRender(state.ms);
@@ -638,18 +817,14 @@
       zoomAround(steppedLevel(state.view.spanMs, -1).spanMs, state.ms);
       scheduleRender(state.ms);
     });
-
     $('play-pause').addEventListener('click', () => {
       state.playing = state.playing ? 0 : 1;
       updatePlayUi();
     });
-
     document.querySelectorAll('.speed-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.speedKey = btn.dataset.speed;
-        document.querySelectorAll('.speed-pill').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b === btn));
-        });
+        document.querySelectorAll('.speed-pill').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       });
     });
 
@@ -659,36 +834,23 @@
     $('jump-40').addEventListener('click', () => jumpTo(msAtAge(40), true));
     $('jump-50').addEventListener('click', () => jumpTo(msAtAge(50), true));
     $('jump-next-year').addEventListener('click', () => jumpTo(snapToDay(TODAY + MS.year), true));
+    $('jump-jupiter-sign').addEventListener('click', () => jumpNextJupiterInSign());
     $('jump-date').addEventListener('change', (ev) => {
-      const d = new Date(ev.target.value + 'T12:00:00Z');
+      const d = new Date(`${ev.target.value}T12:00:00Z`);
       if (!Number.isNaN(d.getTime())) jumpTo(d.getTime(), true);
     });
 
     const tl = $('timeline');
     const knob = $('time-knob');
     let dragging = false;
-    let lastDragX = 0;
     let lastDragAt = 0;
-    let pinchDist = 0;
-
-    function setTimeFromClientX(clientX, snap) {
-      const rect = tl.getBoundingClientRect();
-      const x = clamp(clientX - rect.left, 0, rect.width);
-      let ms = xToTime(x, rect.width);
-      if (snap) ms = snapToDay(ms);
-      scheduleRender(ms);
-    }
 
     const onDrag = (ev) => {
       const now = performance.now();
       const rect = tl.getBoundingClientRect();
       const x = clamp(ev.clientX - rect.left, 0, rect.width);
       const ms = xToTime(x, rect.width);
-      if (dragging && lastDragAt) {
-        const dt = Math.max(1, now - lastDragAt);
-        inertiaVel = (ms - state.ms) / state.view.spanMs / dt * 16;
-      }
-      lastDragX = x;
+      if (dragging && lastDragAt) inertiaVel = (ms - state.ms) / state.view.spanMs / Math.max(1, now - lastDragAt) * 16;
       lastDragAt = now;
       scheduleRender(ms);
     };
@@ -698,11 +860,9 @@
       state.playing = 0;
       updatePlayUi();
       dragging = true;
-      const target = ev.currentTarget;
-      if (target.setPointerCapture) target.setPointerCapture(ev.pointerId);
+      ev.currentTarget.setPointerCapture?.(ev.pointerId);
       onDrag(ev);
     };
-
     const endDrag = () => {
       if (!dragging) return;
       dragging = false;
@@ -712,85 +872,36 @@
 
     tl.addEventListener('pointerdown', beginDrag);
     knob.addEventListener('pointerdown', beginDrag);
-    tl.addEventListener('pointermove', (ev) => {
-      if (!dragging) return;
-      onDrag(ev);
-    });
+    tl.addEventListener('pointermove', (ev) => { if (dragging) onDrag(ev); });
     tl.addEventListener('pointerup', endDrag);
     tl.addEventListener('pointercancel', endDrag);
-
     tl.addEventListener('keydown', (ev) => {
-      if (ev.key === 'ArrowRight') {
-        ev.preventDefault();
-        scheduleRender(state.ms + MS.day);
-      } else if (ev.key === 'ArrowLeft') {
-        ev.preventDefault();
-        scheduleRender(state.ms - MS.day);
-      }
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); scheduleRender(state.ms + MS.day); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); scheduleRender(state.ms - MS.day); }
     });
-
-    tl.addEventListener(
-      'wheel',
-      (ev) => {
-        ev.preventDefault();
-        const rect = tl.getBoundingClientRect();
-        const anchor = xToTime(ev.clientX - rect.left, rect.width);
-        if (ev.ctrlKey || ev.metaKey) {
-          const dir = ev.deltaY > 0 ? -1 : 1;
-          zoomAround(steppedLevel(state.view.spanMs, dir).spanMs, anchor);
-        } else {
-          panBy(ev.deltaY * (state.view.spanMs / rect.width) * 0.35);
-        }
-        scheduleRender(state.ms);
-      },
-      { passive: false },
-    );
-
-    tl.addEventListener('touchstart', (ev) => {
-      if (ev.touches.length === 2) {
-        pinchDist = Math.hypot(
-          ev.touches[0].pageX - ev.touches[1].pageX,
-          ev.touches[0].pageY - ev.touches[1].pageY,
-        );
-      }
-    });
-    tl.addEventListener('touchmove', (ev) => {
-      if (ev.touches.length !== 2) return;
-      const d = Math.hypot(
-        ev.touches[0].pageX - ev.touches[1].pageX,
-        ev.touches[0].pageY - ev.touches[1].pageY,
-      );
+    tl.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
       const rect = tl.getBoundingClientRect();
-      const midX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2 - rect.left;
-      if (pinchDist > 0) zoomAround(state.view.spanMs * (pinchDist / d), xToTime(midX, rect.width));
-      pinchDist = d;
+      const anchor = xToTime(ev.clientX - rect.left, rect.width);
+      if (ev.ctrlKey || ev.metaKey) zoomAround(steppedLevel(state.view.spanMs, ev.deltaY > 0 ? -1 : 1).spanMs, anchor);
+      else panBy(ev.deltaY * (state.view.spanMs / rect.width) * 0.35);
       scheduleRender(state.ms);
-    });
+    }, { passive: false });
 
     $('compass-wrap').addEventListener('pointerdown', (ev) => {
       if (ev.target.closest('#detail-card')) return;
       const hit = pickHit(ev);
-      if (hit) {
-        state.selected = hit;
-        showCard(hit);
-        return;
-      }
+      if (hit) { state.selected = hit; showCard(hit); return; }
       const el = $('compass-wrap');
-      if (el.setPointerCapture) el.setPointerCapture(ev.pointerId);
+      el.setPointerCapture?.(ev.pointerId);
       let lx = ev.clientX;
-      const move = (e) => {
-        state.dragHeading += (e.clientX - lx) * 0.35;
-        lx = e.clientX;
-        scheduleRender(state.ms);
-      };
-      const up = () => {
-        el.removeEventListener('pointermove', move);
-      };
+      const move = (e) => { state.dragHeading += (e.clientX - lx) * 0.35; lx = e.clientX; scheduleRender(state.ms); };
+      const up = () => el.removeEventListener('pointermove', move);
       el.addEventListener('pointermove', move);
       el.addEventListener('pointerup', up, { once: true });
     });
 
-    window.addEventListener('resize', () => scheduleRender(state.ms));
+    window.addEventListener('resize', () => { invalidateLanes(); scheduleRender(state.ms); });
   }
 
   function pickHit(ev) {
@@ -801,10 +912,7 @@
     let bestD = 22;
     (compass._hits || []).forEach((h) => {
       const d = Math.hypot(h.x - sx, h.y - sy);
-      if (d < bestD) {
-        bestD = d;
-        best = h;
-      }
+      if (d < bestD) { bestD = d; best = h; }
     });
     return best;
   }
@@ -818,20 +926,19 @@
 
   function setZodiac(z) {
     state.zodiac = z;
+    state.focusOverride = null;
     $('zod-sidereal').setAttribute('aria-pressed', String(z === 'sidereal'));
     $('zod-tropical').setAttribute('aria-pressed', String(z === 'tropical'));
-    laneCache.clear();
+    invalidateLanes();
     scheduleRender(state.ms);
   }
 
   function tickPlay() {
-    if (state.playing) {
-      const speed = SPEED_MS[state.speedKey] || MS.day;
-      scheduleRender(state.ms + speed / 60);
-    }
+    if (state.playing) scheduleRender(state.ms + (SPEED_MS[state.speedKey] || MS.day) / 60);
     requestAnimationFrame(tickPlay);
   }
 
+  buildSignPicker();
   fillIdentity();
   bindUI();
   updatePlayUi();

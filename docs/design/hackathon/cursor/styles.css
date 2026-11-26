@@ -229,6 +229,89 @@ details.pitch-toggle summary::-webkit-details-marker {
   border-color: var(--accent);
 }
 
+.sign-bar {
+  margin-bottom: 0.5rem;
+}
+
+.sign-bar__label {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.sign-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.sign-pick {
+  font-family: var(--font-glyph);
+  font-size: 1rem;
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+  appearance: none;
+}
+
+.sign-pick[aria-pressed="true"] {
+  border-color: var(--future);
+  background: var(--future-soft);
+  box-shadow: inset 0 0 0 2px var(--future);
+}
+
+.sign-pick--natal {
+  outline: 2px dashed var(--accent);
+  outline-offset: 1px;
+}
+
+.sign-affect {
+  margin: 0 0 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.85rem;
+}
+
+.sign-affect h3 {
+  font-family: var(--font);
+  font-size: 0.95rem;
+  margin: 0 0 0.35rem;
+}
+
+.sign-affect__tone {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  margin-bottom: 0.35rem;
+}
+
+.sign-affect__tone--supportive {
+  border-style: solid;
+}
+
+.sign-affect__tone--challenging {
+  border-style: double;
+}
+
+.sign-affect__tone--mixed {
+  border-style: dashed;
+}
+
+.sign-affect ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+}
+
 .jump-row {
   display: flex;
   flex-wrap: wrap;
