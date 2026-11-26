@@ -232,7 +232,7 @@
   const initialZoomObj = Engine.zoomLevels.find(z => z.id === '1y') || Engine.zoomLevels[3];
 
   const state = {
-    currentMs: Engine.birthMs,
+    currentMs: TODAY_MS,
     zodiac: 'sidereal',       // 'sidereal' | 'tropical'
     compassView: 'compass',   // 'compass' | 'astrolabe'
     themeMode: 'auto',        // 'auto' | 'dark' | 'light'
@@ -251,8 +251,8 @@
     // Selected celestial object ('Sun'..'Pluto', 'Rahu', 'Ketu', 'ASC', 'MC', or 'star:<id>')
     selectedObjectId: 'Sun',
 
-    // Timeline viewport window
-    viewStartMs: MIN_MS,
+    // Timeline viewport window: start with Today at ~18% from left so 82% of the visible window is YOUR FUTURE
+    viewStartMs: Math.max(MIN_MS, Math.min(MAX_MS - initialZoomObj.spanMs, TODAY_MS - initialZoomObj.spanMs * 0.18)),
     viewSpanMs: initialZoomObj.spanMs,
     activeZoomId: initialZoomObj.id,
 

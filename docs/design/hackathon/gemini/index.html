@@ -27,13 +27,13 @@
         <div class="pitch-rationale">
           <h2 class="pitch-section-title">Concept Rationale (Why This Replaces the Legacy Prototype)</h2>
           <ul class="pitch-bullets">
-            <li><strong>“See My Future” First-Screen Joy:</strong> Built around tactile future time-travel—grab the direct-manipulation timeline knob (with momentum &amp; day-snapping), press one big <em>Play Future Sky</em> button, or tap 1-click future milestones (<em>Today</em>, <em>My Next Birthday</em>, <em>This Time Next Year</em>, <em>Age 30 / 40 / 50</em>).</li>
-            <li><strong>Instant 10-Second Mental Model:</strong> Greets the user with a plain-English birthplace story and side-by-side <em>Western Big Three</em> (Sun, Moon, Rising) + <em>Vedic Pillars</em> (Lagna, Rashi, Nakshatra) that highlight directly on the sky dome when tapped.</li>
-            <li><strong>Zero-Overlap Celestial Cartography:</strong> Replaces legacy colliding text with a 2D force-relaxation label engine and 1px leader lines—even tight 4-planet conjunctions remain 100% legible while marking exact coordinates.</li>
-            <li><strong>Living Atmospheric Sky Dome:</strong> Dynamically renders all 5 astronomical twilight states (<code>day</code>, <code>civil</code>, <code>nautical</code>, <code>astronomical</code>, <code>night</code>) with directional solar horizon bloom and a geometric SVG Moon phase disc.</li>
-            <li><strong>Distinct Underfoot Nadir Halo:</strong> Separates below-horizon objects (<code>alt &lt; 0°</code>) into an outer annular nadir ring with dashed telemetry, keeping the visible horizon circle pure and uncluttered.</li>
-            <li><strong>Clear “You Are Here” vs “Your Future” Timeline Split:</strong> Visually divides the 100-year life span at <em>Today</em> into lived past and luminous future, paired with 10 zoom levels and memoised planetary sign lanes.</li>
-            <li><strong>Tactile Rotation &amp; Magnetometer UX:</strong> Supports hand-drag heading rotation (visual only, time unchanged) plus a realistic device orientation permission dialog with live simulated compass heading.</li>
+            <li><strong>“See My Future” First-Screen Joy:</strong> Places the Sky Compass and Future Timeline side-by-side above the fold—grab the direct-manipulation knob (with momentum &amp; day-snapping), press one big <em>Play Future Sky</em> button, or tap <em>Today</em>, <em>My Next Birthday</em>, <em>This Time Next Year</em>, or <em>Age 30/40/50</em>.</li>
+            <li><strong>Instant 10-Second Mental Model:</strong> Greets the user with their Karachi birthplace story and a 6-card <em>Western Big Three</em> + <em>Vedic Pillars</em> bar explained in plain words.</li>
+            <li><strong>Zero-Overlap Celestial Cartography:</strong> Replaces legacy colliding labels with a 2D force-relaxation engine and 1px leader lines—even tight 4-planet conjunctions remain 100% legible.</li>
+            <li><strong>Living Atmospheric Sky Dome:</strong> Dynamically shades all 5 astronomical twilight states (<code>day</code> to <code>night</code>) with directional solar horizon bloom and a geometric SVG Moon phase disc.</li>
+            <li><strong>Distinct Underfoot Nadir Halo:</strong> Separates below-horizon objects (<code>alt &lt; 0°</code>) into an outer annular nadir ring so the visible horizon circle stays pure.</li>
+            <li><strong>Clear “You Are Here” vs “Your Future” Split:</strong> Visually divides the timeline at <em>Today</em> into lived past and luminous future across all 10 zoom scales and memoised planetary sign lanes.</li>
+            <li><strong>Tactile Rotation &amp; Magnetometer UX:</strong> Supports hand-drag heading rotation (time unchanged) plus a device orientation permission flow with live simulated heading.</li>
           </ul>
         </div>
         <div class="pitch-criteria">
@@ -76,12 +76,10 @@
         <div class="hero-title-group">
           <div class="eyebrow-row">
             <span class="fixture-pill" id="birth-place-pill">📍 Karachi (24.86°N, 67.00°E) · Born 5 Oct 1998, 16:00 PKT</span>
-            <span class="fixture-pill" id="ayanamsa-pill">Lahiri Ayanamsa: 23°50′</span>
+            <span class="fixture-pill" id="ayanamsa-pill">Lahiri Ayanamsa: 24°14′</span>
+            <span class="hero-inline-guide">Drag the <strong>Future Knob</strong> or tap a milestone to watch your sky turn live.</span>
           </div>
-          <h1 class="hero-headline">My Sky, My Life — Drag Into Your Future &amp; Watch Your Sky Turn</h1>
-          <p class="hero-onboarding">
-            Grab the <strong>Future Timeline Knob</strong>, tap a future milestone (<em>My Next Birthday</em>, <em>Age 30/40/50</em>), or press <strong>Play Sky</strong>. Tap any planet or star on the <strong>Sky Compass</strong> or <strong>Astrolabe Dial</strong> to see where it will shine on that future date.
-          </p>
+          <h1 class="hero-headline">My Sky, My Life — Explore Your Future Sky Across 100 Years</h1>
         </div>
 
         <div class="global-controls" aria-label="Zodiac and theme controls">
@@ -101,48 +99,48 @@
       <div class="person-grid" aria-label="Your Birth Sky Signature">
         <div class="tradition-box" id="tradition-box-vedic">
           <div class="tradition-header">
-            <span class="tradition-title">✦ Your Vedic Natal Pillars (Sidereal · Jyotish)</span>
-            <span class="tradition-sub">Fixed-star constellations at birth</span>
+            <span class="tradition-title">✦ Vedic Natal Pillars (Sidereal · Jyotish)</span>
+            <span class="tradition-sub">Fixed-star birth sky</span>
           </div>
           <div class="pillars-row">
             <button type="button" class="pillar-card" data-select-object="ASC" data-prefer-zodiac="sidereal">
               <span class="pillar-role">↑ Lagna (Rising)</span>
               <span class="pillar-value" id="person-vedic-lagna">Aquarius 4°11′</span>
-              <span class="pillar-explain">Eastern horizon constellation at birth—your life path &amp; physical self.</span>
+              <span class="pillar-explain">Eastern horizon sign at birth—your life path.</span>
             </button>
             <button type="button" class="pillar-card" data-select-object="Moon" data-prefer-zodiac="sidereal">
-              <span class="pillar-role">☽ Rashi (Moon Sign)</span>
+              <span class="pillar-role">☽ Rashi (Moon)</span>
               <span class="pillar-value" id="person-vedic-rashi">Pisces</span>
-              <span class="pillar-explain">Where the Moon stood against the fixed stars—your emotional nature.</span>
+              <span class="pillar-explain">Fixed-star Moon sign—your emotional lens.</span>
             </button>
             <button type="button" class="pillar-card" data-select-object="Moon" data-prefer-zodiac="sidereal">
-              <span class="pillar-role">❖ Janma Nakshatra</span>
+              <span class="pillar-role">❖ Nakshatra</span>
               <span class="pillar-value" id="person-vedic-nakshatra">Uttara Bhadrapada pada 3</span>
-              <span class="pillar-explain">Your birth lunar mansion (#26 of 27 star-mansions along the Moon’s orbit).</span>
+              <span class="pillar-explain">Birth lunar mansion (#26 of 27 star-mansions).</span>
             </button>
           </div>
         </div>
 
         <div class="tradition-box" id="tradition-box-western">
           <div class="tradition-header">
-            <span class="tradition-title">☉ Your Western Big Three (Tropical · Seasonal)</span>
-            <span class="tradition-sub">Equinox seasonal zodiac at birth</span>
+            <span class="tradition-title">☉ Western Big Three (Tropical · Seasonal)</span>
+            <span class="tradition-sub">Equinox birth sky</span>
           </div>
           <div class="pillars-row">
             <button type="button" class="pillar-card" data-select-object="Sun" data-prefer-zodiac="tropical">
               <span class="pillar-role">☉ Sun Sign</span>
               <span class="pillar-value" id="person-western-sun">Libra 12°00′</span>
-              <span class="pillar-explain">Your core vitality &amp; day-star—shining in the autumn afternoon sky.</span>
+              <span class="pillar-explain">Core vitality &amp; day-star at birth.</span>
             </button>
             <button type="button" class="pillar-card" data-select-object="Moon" data-prefer-zodiac="tropical">
               <span class="pillar-role">☽ Moon Sign</span>
               <span class="pillar-value" id="person-western-moon">Aries 6°34′</span>
-              <span class="pillar-explain">Your instinctive inner tide—full Moon rising as the Sun descended.</span>
+              <span class="pillar-explain">Inner tide—full Moon rising at birth.</span>
             </button>
             <button type="button" class="pillar-card" data-select-object="ASC" data-prefer-zodiac="tropical">
-              <span class="pillar-role">↑ Rising (Ascendant)</span>
+              <span class="pillar-role">↑ Rising (ASC)</span>
               <span class="pillar-value" id="person-western-rising">Aquarius 28°01′</span>
-              <span class="pillar-explain">The zodiac degree crossing the Eastern horizon in Karachi at 16:00 PKT.</span>
+              <span class="pillar-explain">Degree rising in East Karachi at 16:00.</span>
             </button>
           </div>
         </div>
@@ -150,11 +148,13 @@
     </header>
 
     <!-- ====================================================================
-         3. MAIN OBSERVATORY WORKSPACE (Compass + Object Detail Inspector)
+         3. FIRST-SCREEN COCKPIT:
+            LEFT = SKY COMPASS / ASTROLABE DIAL
+            RIGHT = FUTURE TIMELINE TIME-MACHINE + PLANET DETAIL INSPECTOR
          ==================================================================== -->
     <main class="observatory-grid">
 
-      <!-- LEFT: DUAL-VIEW CELESTIAL COMPASS / ASTROLABE -->
+      <!-- LEFT COLUMN: DUAL-VIEW CELESTIAL COMPASS / ASTROLABE -->
       <section class="compass-panel" aria-label="Celestial Compass and Astrolabe">
         <div class="compass-toolbar">
           <div class="segmented-control" role="group" aria-label="Compass view mode">
@@ -173,7 +173,7 @@
               <span>Bright Stars</span>
             </button>
             <button type="button" class="chip-btn" id="btn-phone-compass" aria-pressed="false" title="Align compass heading with device orientation sensor">
-              <span>📱 Use Phone Compass</span>
+              <span>📱 Phone Compass</span>
             </button>
           </div>
         </div>
@@ -201,13 +201,11 @@
           <div class="celestial-svg-container" id="svg-stage-container">
             <svg id="celestial-svg" viewBox="0 0 680 680" role="img" aria-label="Interactive sky compass and astrolabe dial. Drag to rotate view, or tap any planet or star to inspect.">
               <defs>
-                <!-- Dynamic Sky Dome Radial Gradient (updated live by twilight & sun altitude) -->
                 <radialGradient id="skyDomeGrad" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" id="sky-grad-zenith" stop-color="#0b1736" />
                   <stop offset="68%" id="sky-grad-mid" stop-color="#142852" />
                   <stop offset="100%" id="sky-grad-horizon" stop-color="#2c4470" />
                 </radialGradient>
-                <!-- Directional Solar Horizon Glow -->
                 <radialGradient id="sunGlowGrad" cx="50%" cy="50%" r="55%">
                   <stop offset="0%" id="sun-glow-core" stop-color="rgba(255, 198, 105, 0.36)" />
                   <stop offset="60%" id="sun-glow-mid" stop-color="rgba(255, 150, 70, 0.10)" />
@@ -221,7 +219,7 @@
           <!-- Quick Celestial Selector Roster (Keyboard & Touch Friendly) -->
           <div class="quick-roster">
             <div class="roster-label-row">
-              <span><strong>Tap Any Planet or Star:</strong> See where it shines on this date (dashed = below horizon)</span>
+              <span><strong>Tap Any Planet or Star:</strong> Inspect on selected date (dashed = below horizon)</span>
               <span id="drag-hint-label">✋ Drag dial to rotate heading</span>
             </div>
             <div class="roster-pills" id="quick-roster-pills" role="group" aria-label="Select celestial object to inspect"></div>
@@ -229,205 +227,208 @@
         </div>
       </section>
 
-      <!-- RIGHT: OBJECT DETAIL CARD & LIVE TRANSIT MATRIX -->
-      <aside class="detail-panel" aria-label="Selected Celestial Object Details" aria-live="polite">
-        <div class="detail-card-header">
-          <div class="detail-identity">
-            <div class="detail-glyph-orb" id="detail-glyph">☉</div>
-            <div class="detail-title-wrap">
-              <h2 id="detail-name">Sun (Sūrya)</h2>
-              <span class="detail-category-badge" id="detail-category">Luminary · Day Star</span>
+      <!-- RIGHT COLUMN: (A) FUTURE TIMELINE TIME-MACHINE + (B) OBJECT DETAIL CARD -->
+      <div class="right-cockpit-stack">
+
+        <!-- (A) LIFETIME TIMELINE SCALE ("SEE MY FUTURE" Touch-First Time Machine) -->
+        <section class="timeline-panel" aria-label="100-Year Lifetime Sky Timeline">
+
+          <!-- Row 1: One Big Play Button + Speeds + "You Are Here vs Future" Age & Date Readout -->
+          <div class="timeline-top-bar">
+            <div class="transport-cluster" role="group" aria-label="Playback and step controls">
+              <button type="button" class="play-btn" id="btn-play-toggle" aria-pressed="false">
+                <span id="play-icon">▶</span>
+                <span id="play-label">Play Future Sky</span>
+              </button>
+              <button type="button" class="dir-btn" id="btn-play-dir" aria-pressed="false" title="Toggle Forward or Reverse playback">
+                Fwd ▶
+              </button>
+
+              <div class="segmented-control" role="group" aria-label="Playback speed per second">
+                <button type="button" class="seg-btn speed-btn" data-speed="minute" aria-pressed="false">1m/s</button>
+                <button type="button" class="seg-btn speed-btn" data-speed="hour" aria-pressed="false">1h/s</button>
+                <button type="button" class="seg-btn speed-btn" data-speed="day" aria-pressed="true">1d/s</button>
+                <button type="button" class="seg-btn speed-btn" data-speed="month" aria-pressed="false">1mo/s</button>
+              </div>
+
+              <button type="button" class="step-btn" id="btn-step-prev-day" title="Step back 1 day">−1d</button>
+              <button type="button" class="step-btn" id="btn-step-prev-hour" title="Step back 1 hour">−1h</button>
+              <button type="button" class="step-btn" id="btn-step-next-hour" title="Step forward 1 hour">+1h</button>
+              <button type="button" class="step-btn" id="btn-step-next-day" title="Step forward 1 day">+1d</button>
+            </div>
+
+            <!-- Age, Date & Past/Today/Future Era Readout (SkyEngine.age) -->
+            <div class="chronometer-readout" aria-live="off">
+              <span class="era-status-pill era-today" id="era-status-pill">📍 You Are Here · Today</span>
+              <div class="readout-date-block">
+                <span class="readout-moment" id="readout-datetime">Thu, 26 Nov 2026 · 16:00</span>
+                <span class="readout-zone">Asia/Karachi (PKT · UTC+5)</span>
+              </div>
+              <div class="readout-divider" aria-hidden="true"></div>
+              <div class="readout-age-block">
+                <span class="readout-age-ymd" id="readout-age-ymd">Age: 28y 1m 21d</span>
+                <span class="readout-age-days" id="readout-age-days">10,279 total days</span>
+              </div>
             </div>
           </div>
-          <span class="horizon-state-badge state-setting" id="detail-horizon-badge">Setting in the West</span>
-        </div>
 
-        <!-- Natural-language Sky Location ("low in the south-west, 29° up") -->
-        <div class="detail-where-box">
-          <div class="detail-where-label" id="detail-where-header">Where to look in the Karachi sky</div>
-          <p class="detail-where-phrase" id="detail-where-phrase">Low in the west-southwest, 29° up</p>
-          <p class="detail-where-coords" id="detail-where-coords">Azimuth 248.8° WSW · Altitude +29.1° · Above Horizon</p>
-        </div>
+          <!-- Row 2: One-Tap Meaningful Future Moments & Date Picker (Judge's Note Requirement #2) -->
+          <div class="future-jumps-bar" role="group" aria-label="Jump to meaningful future moments">
+            <div class="bookmarks-strip">
+              <span class="jumps-title">✨ Jump to:</span>
+              <button type="button" class="bookmark-btn is-today-jump" id="btn-jump-today">📍 Today</button>
+              <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-next-bday">🎂 My Next Birthday</button>
+              <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-next-year">⏩ This Time Next Year</button>
+              <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-30y">✦ Age 30</button>
+              <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-40y">✦ Age 40</button>
+              <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-50y">✦ Age 50</button>
+              <button type="button" class="bookmark-btn" id="btn-jump-birth">★ Birth ('98)</button>
+              <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-100y">Age 100</button>
+            </div>
+            <div class="date-picker-wrap">
+              <label for="exact-date-input">📅 Date:</label>
+              <input type="datetime-local" id="exact-date-input" class="exact-datetime-input" min="1998-10-05T16:00" max="2098-10-05T16:00" title="Pick any exact day and hour between Birth (1998) and Age 100 (2098)" />
+            </div>
+          </div>
 
-        <!-- Zodiac Sign, Degree, Nakshatra & Natal Comparison Grid -->
-        <div class="detail-stats-grid">
-          <div class="stat-tile">
-            <div class="stat-label" id="detail-sign-system-label">Sidereal Sign (Lahiri)</div>
-            <div class="stat-val" id="detail-sign-primary">♍ Virgo 18°10′</div>
-            <div class="stat-sub" id="detail-sign-secondary">Tropical: ♎ Libra 12°00′</div>
+          <!-- Row 3: Direct-Manipulation 100-Year Life Scrubber Bar (with Past vs Future split) -->
+          <div class="century-minimap-wrap">
+            <span class="minimap-title">100-Yr Future Scrubber</span>
+            <div class="century-minimap" id="century-minimap" title="Drag knob across your entire 100-year life span (1998–2098) to explore your future sky">
+              <div class="minimap-past-zone" id="minimap-past-zone"></div>
+              <div class="minimap-future-zone" id="minimap-future-zone"></div>
+              <div class="minimap-window" id="minimap-window"></div>
+              <span class="minimap-marker" style="left: 4%;">★ '98</span>
+              <span class="minimap-marker marker-today" id="minimap-today-pin" style="left: 28%;">📍 TODAY</span>
+              <span class="minimap-marker marker-future-label" id="minimap-future-banner" style="left: 65%;">✨ DRAG INTO YOUR FUTURE ▶</span>
+              <span class="minimap-marker" style="left: 96%;">2098</span>
+              <div class="minimap-playhead" id="minimap-playhead">
+                <div class="minimap-thumb-pill" id="minimap-thumb-pill">◀ DRAG ▶</div>
+              </div>
+            </div>
           </div>
-          <div class="stat-tile">
-            <div class="stat-label">Lunar Mansion (Nakshatra)</div>
-            <div class="stat-val" id="detail-nakshatra">Hasta (#13)</div>
-            <div class="stat-sub" id="detail-nakshatra-sub">Yogatara: Algorab</div>
-          </div>
-          <div class="stat-tile">
-            <div class="stat-label">House Transit (Selected Date)</div>
-            <div class="stat-val" id="detail-house-primary">8th House from Lagna</div>
-            <div class="stat-sub" id="detail-house-secondary">7th from Moon · Western H8</div>
-          </div>
-          <div class="stat-tile">
-            <div class="stat-label">Compared to Birth (5 Oct 1998)</div>
-            <div class="stat-val" id="detail-birth-pos">Virgo 18°10′</div>
-            <div class="stat-sub" id="detail-birth-delta">At exact natal degree</div>
-          </div>
-        </div>
 
-        <!-- Plain-Language Explanation -->
-        <div class="detail-story-box" id="detail-story">
-          <strong>What it is:</strong> The Sun is the anchor of our solar system and the primary giver of vitality (<em>Ātman</em> in Vedic Jyotish, core identity in Western astrology).
-        </div>
-
-        <!-- All 12 Bodies Live Positions & House Transits Table -->
-        <div class="transit-summary-box">
-          <div class="transit-box-title">
-            <span>All Planets &amp; Nodes on Selected Date (Tap to Inspect)</span>
-            <span id="transit-system-tag">Sidereal · Lahiri</span>
+          <!-- Row 4: Zoom Window Scale Buttons (100y down to 1h) -->
+          <div class="timeline-controls-row">
+            <div class="zoom-strip" role="group" aria-label="Timeline zoom span">
+              <span class="zoom-label">Zoom:</span>
+              <button type="button" class="zoom-btn" id="btn-zoom-out" title="Zoom out (wider time span)">−</button>
+              <div id="zoom-level-buttons" style="display:inline-flex;flex-wrap:wrap;gap:3px;"></div>
+              <button type="button" class="zoom-btn" id="btn-zoom-in" title="Zoom in (finer time span)">+</button>
+            </div>
+            <div style="font-size:0.71rem;color:var(--text-accent);font-weight:700;">
+              ✋ Drag cyan knob or flick lanes (momentum + day-snap)
+            </div>
           </div>
-          <div class="transit-mini-table" id="transit-mini-table"></div>
-        </div>
-      </aside>
+
+          <!-- Row 5: Main Interactive Timeline Slider (role="slider") & Planet Sign Lanes -->
+          <div
+            class="timeline-slider-viewport"
+            id="timeline-slider"
+            role="slider"
+            tabindex="0"
+            aria-label="Lifetime sky timeline from birth to age 100. Use Left and Right arrow keys to step by 1 day (or 1 hour when zoomed below 1 day), drag knob to scrub into the future, flick lanes with momentum to pan, Ctrl+Wheel or pinch to zoom."
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="28"
+            aria-valuetext="November 26, 2026, 16:00 PKT — Age 28 years, 1 month, 21 days"
+          >
+            <!-- Calendar Ticks Ruler -->
+            <div class="timeline-ruler-row">
+              <div class="lane-label-gutter">
+                <span>Calendar</span>
+                <span id="step-unit-badge" title="Current keyboard arrow step size">±1d</span>
+              </div>
+              <div class="ruler-track-area" id="ruler-track-area"></div>
+            </div>
+
+            <!-- Planet Sign Lanes Stack -->
+            <div class="lanes-stack" id="lanes-stack"></div>
+
+            <!-- Direct-Manipulation Vertical Playhead Line & Draggable Knob across Ruler & Lanes -->
+            <div class="playhead-overlay-track" aria-hidden="true">
+              <div class="playhead-line" id="playhead-line" style="left: 0%;">
+                <div class="playhead-knob" id="playhead-knob" title="Drag directly to scrub through time">◀ DRAG ▶</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lanes Resolution & Keyboard Hint Footer -->
+          <div class="lanes-footer-bar">
+            <div class="hidden-lanes-notice" id="hidden-lanes-notice"></div>
+            <div>
+              <span>⌨️ <strong>←/→</strong> step <span id="footer-step-text">1 day</span> · <strong>Ctrl/⌘+Wheel</strong> zoom</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- (B) OBJECT DETAIL CARD & LIVE TRANSIT MATRIX -->
+        <aside class="detail-panel" aria-label="Selected Celestial Object Details" aria-live="polite">
+          <div class="detail-card-header">
+            <div class="detail-identity">
+              <div class="detail-glyph-orb" id="detail-glyph">☉</div>
+              <div class="detail-title-wrap">
+                <h2 id="detail-name">Sun (Sūrya)</h2>
+                <span class="detail-category-badge" id="detail-category">Luminary · Day Star</span>
+              </div>
+            </div>
+            <span class="horizon-state-badge state-setting" id="detail-horizon-badge">Setting in the West</span>
+          </div>
+
+          <!-- Natural-language Sky Location ("low in the south-west, 29° up") -->
+          <div class="detail-where-box">
+            <div class="detail-where-label" id="detail-where-header">Where to look in the Karachi sky</div>
+            <p class="detail-where-phrase" id="detail-where-phrase">Low in the south-west, 20° up</p>
+            <p class="detail-where-coords" id="detail-where-coords">Azimuth 234.8° SW · Altitude +20.4° · Above Horizon</p>
+          </div>
+
+          <!-- Zodiac Sign, Degree, Nakshatra & Natal Comparison Grid -->
+          <div class="detail-stats-grid">
+            <div class="stat-tile">
+              <div class="stat-label" id="detail-sign-system-label">Sidereal Sign (Lahiri)</div>
+              <div class="stat-val" id="detail-sign-primary">♏ Scorpio 10°14′</div>
+              <div class="stat-sub" id="detail-sign-secondary">Tropical: ♐ Sagittarius 4°28′</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Lunar Mansion (Nakshatra)</div>
+              <div class="stat-val" id="detail-nakshatra">Anuradha (#17)</div>
+              <div class="stat-sub" id="detail-nakshatra-sub">Yogatara: Dschubba</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">House Transit (Selected Date)</div>
+              <div class="stat-val" id="detail-house-primary">10th House from Lagna</div>
+              <div class="stat-sub" id="detail-house-secondary">9th from Moon · Western H10</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Compared to Birth (5 Oct 1998)</div>
+              <div class="stat-val" id="detail-birth-pos">Virgo 18°10′</div>
+              <div class="stat-sub" id="detail-birth-delta">52° ahead of birth position</div>
+            </div>
+          </div>
+
+          <!-- Plain-Language Explanation -->
+          <div class="detail-story-box" id="detail-story">
+            <strong>What it is:</strong> The Sun is the anchor of our solar system and the primary giver of vitality (<em>Ātman</em> in Vedic Jyotish, core identity in Western astrology).
+          </div>
+
+          <!-- All 12 Bodies Live Positions & House Transits Table -->
+          <div class="transit-summary-box">
+            <div class="transit-box-title">
+              <span>All 12 Planets &amp; Nodes on This Date (Tap Any to Inspect)</span>
+              <span id="transit-system-tag">Sidereal · Lahiri</span>
+            </div>
+            <div class="transit-mini-table" id="transit-mini-table"></div>
+          </div>
+        </aside>
+
+      </div>
 
     </main>
-
-    <!-- ====================================================================
-         4. LIFETIME TIMELINE SCALE ("SEE MY FUTURE" Touch-First Time Machine)
-         ==================================================================== -->
-    <section class="timeline-panel" aria-label="100-Year Lifetime Sky Timeline">
-
-      <!-- Row 1: One Big Play Button + Speeds + "You Are Here vs Future" Age & Date Readout -->
-      <div class="timeline-top-bar">
-        <div class="transport-cluster" role="group" aria-label="Playback and step controls">
-          <button type="button" class="play-btn" id="btn-play-toggle" aria-pressed="false">
-            <span id="play-icon">▶</span>
-            <span id="play-label">Play Future Sky</span>
-          </button>
-          <button type="button" class="dir-btn" id="btn-play-dir" aria-pressed="false" title="Toggle Forward or Reverse playback">
-            Fwd ▶
-          </button>
-
-          <div class="segmented-control" role="group" aria-label="Playback speed per second">
-            <button type="button" class="seg-btn speed-btn" data-speed="minute" aria-pressed="false">1 min/s</button>
-            <button type="button" class="seg-btn speed-btn" data-speed="hour" aria-pressed="false">1 h/s</button>
-            <button type="button" class="seg-btn speed-btn" data-speed="day" aria-pressed="true">1 d/s</button>
-            <button type="button" class="seg-btn speed-btn" data-speed="month" aria-pressed="false">1 mo/s</button>
-          </div>
-
-          <button type="button" class="step-btn" id="btn-step-prev-day" title="Step back 1 day">−1d</button>
-          <button type="button" class="step-btn" id="btn-step-prev-hour" title="Step back 1 hour">−1h</button>
-          <button type="button" class="step-btn" id="btn-step-next-hour" title="Step forward 1 hour">+1h</button>
-          <button type="button" class="step-btn" id="btn-step-next-day" title="Step forward 1 day">+1d</button>
-        </div>
-
-        <!-- Age, Date & Past/Today/Future Era Readout (SkyEngine.age) -->
-        <div class="chronometer-readout" aria-live="off">
-          <span class="era-status-pill era-birth" id="era-status-pill">★ Birth Moment</span>
-          <div class="readout-date-block">
-            <span class="readout-moment" id="readout-datetime">Mon, 5 Oct 1998 · 16:00</span>
-            <span class="readout-zone">Asia/Karachi (PKT · UTC+5)</span>
-          </div>
-          <div class="readout-divider" aria-hidden="true"></div>
-          <div class="readout-age-block">
-            <span class="readout-age-ymd" id="readout-age-ymd">Age: 0y 0m 0d</span>
-            <span class="readout-age-days" id="readout-age-days">0 total days</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 2: One-Tap Meaningful Future Moments & Date Picker (Judge's Note Requirement #2) -->
-      <div class="future-jumps-bar" role="group" aria-label="Jump to meaningful future moments">
-        <div class="bookmarks-strip">
-          <span class="jumps-title">✨ Jump to Moment:</span>
-          <button type="button" class="bookmark-btn is-today-jump" id="btn-jump-today">📍 Today (You Are Here)</button>
-          <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-next-bday">🎂 My Next Birthday</button>
-          <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-next-year">⏩ This Time Next Year</button>
-          <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-30y">✦ Age 30 (Saturn Return)</button>
-          <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-40y">✦ Age 40</button>
-          <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-50y">✦ Age 50</button>
-          <button type="button" class="bookmark-btn" id="btn-jump-birth">★ Birth ('98)</button>
-          <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-100y">Age 100 (2098)</button>
-        </div>
-        <div class="date-picker-wrap">
-          <label for="exact-date-input">📅 Pick Date &amp; Hour:</label>
-          <input type="datetime-local" id="exact-date-input" class="exact-datetime-input" min="1998-10-05T16:00" max="2098-10-05T16:00" title="Pick any exact day and hour between Birth (1998) and Age 100 (2098)" />
-        </div>
-      </div>
-
-      <!-- Row 3: Direct-Manipulation 100-Year Life Scrubber Bar (with Past vs Future split) -->
-      <div class="century-minimap-wrap">
-        <span class="minimap-title">100-Yr Life Scrubber</span>
-        <div class="century-minimap" id="century-minimap" title="Drag knob across your entire 100-year life span (1998–2098) to explore your future sky">
-          <div class="minimap-past-zone" id="minimap-past-zone"></div>
-          <div class="minimap-future-zone" id="minimap-future-zone"></div>
-          <div class="minimap-window" id="minimap-window"></div>
-          <span class="minimap-marker" style="left: 4%;">★ Birth '98</span>
-          <span class="minimap-marker marker-today" id="minimap-today-pin" style="left: 28%;">📍 YOU ARE HERE</span>
-          <span class="minimap-marker marker-future-label" id="minimap-future-banner" style="left: 65%;">✨ YOUR FUTURE SKY (DRAG HERE ▶)</span>
-          <span class="minimap-marker" style="left: 96%;">2098</span>
-          <div class="minimap-playhead" id="minimap-playhead">
-            <div class="minimap-thumb-pill" id="minimap-thumb-pill">◀ DRAG ▶</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 4: Zoom Window Scale Buttons (100y down to 1h) -->
-      <div class="timeline-controls-row">
-        <div class="zoom-strip" role="group" aria-label="Timeline zoom span">
-          <span class="zoom-label">Zoom Scale:</span>
-          <button type="button" class="zoom-btn" id="btn-zoom-out" title="Zoom out (wider time span)">−</button>
-          <div id="zoom-level-buttons" style="display:inline-flex;flex-wrap:wrap;gap:4px;"></div>
-          <button type="button" class="zoom-btn" id="btn-zoom-in" title="Zoom in (finer time span)">+</button>
-        </div>
-        <div style="font-size:0.73rem;color:var(--text-accent);font-weight:700;">
-          ✋ Grab the glowing cyan knob or flick-drag lanes with momentum (snaps to days)
-        </div>
-      </div>
-
-      <!-- Row 5: Main Interactive Timeline Slider (role="slider") & Planet Sign Lanes -->
-      <div
-        class="timeline-slider-viewport"
-        id="timeline-slider"
-        role="slider"
-        tabindex="0"
-        aria-label="Lifetime sky timeline from birth to age 100. Use Left and Right arrow keys to step by 1 day (or 1 hour when zoomed below 1 day), drag knob to scrub into the future, flick lanes with momentum to pan, Ctrl+Wheel or pinch to zoom."
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-        aria-valuetext="October 5, 1998, 16:00 PKT — Age 0 years, 0 months, 0 days"
-      >
-        <!-- Calendar Ticks Ruler -->
-        <div class="timeline-ruler-row">
-          <div class="lane-label-gutter">
-            <span>Calendar</span>
-            <span id="step-unit-badge" title="Current keyboard arrow step size">±1d</span>
-          </div>
-          <div class="ruler-track-area" id="ruler-track-area"></div>
-        </div>
-
-        <!-- Planet Sign Lanes Stack -->
-        <div class="lanes-stack" id="lanes-stack"></div>
-
-        <!-- Direct-Manipulation Vertical Playhead Line & Draggable Knob across Ruler & Lanes -->
-        <div class="playhead-overlay-track" aria-hidden="true">
-          <div class="playhead-line" id="playhead-line" style="left: 0%;">
-            <div class="playhead-knob" id="playhead-knob" title="Drag directly to scrub through time">◀ DRAG ▶</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lanes Resolution & Keyboard Hint Footer -->
-      <div class="lanes-footer-bar">
-        <div class="hidden-lanes-notice" id="hidden-lanes-notice"></div>
-        <div>
-          <span>⌨️ <strong>←/→</strong> step <span id="footer-step-text">1 day</span> · <strong>Drag knob/ruler</strong> scrub live · <strong>Flick lanes</strong> momentum pan + day snap · <strong>Ctrl/⌘+Wheel</strong> zoom</span>
-        </div>
-      </div>
-    </section>
 
   </div>
 
   <!-- ======================================================================
-       5. PHONE COMPASS PERMISSION & SENSOR SIMULATION MODAL (Must-Have #3)
+       4. PHONE COMPASS PERMISSION & SENSOR SIMULATION MODAL (Must-Have #3)
        ====================================================================== -->
   <div class="modal-backdrop" id="compass-modal" role="dialog" aria-modal="true" aria-labelledby="compass-modal-title" hidden>
     <div class="permission-dialog">

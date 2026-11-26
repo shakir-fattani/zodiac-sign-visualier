@@ -453,14 +453,19 @@ button {
 .hero-headline {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.08rem, 2vw, 1.38rem);
+  font-size: clamp(1.05rem, 1.85vw, 1.32rem);
   font-weight: 700;
   color: var(--text-primary);
 }
 
+.hero-inline-guide {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+}
+
 .hero-onboarding {
   margin: 2px 0 0;
-  font-size: 0.81rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
@@ -603,13 +608,20 @@ button {
 }
 
 /* ==========================================================================
-   3. MAIN OBSERVATORY WORKSPACE (Compass/Astrolabe + Object Detail Card)
+   3. MAIN OBSERVATORY WORKSPACE (Compass Left + Timeline & Detail Right)
    ========================================================================== */
 .observatory-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(310px, 0.92fr);
+  grid-template-columns: minmax(420px, 0.96fr) minmax(0, 1.24fr);
   gap: 12px;
   align-items: start;
+}
+
+.right-cockpit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .compass-panel,
