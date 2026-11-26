@@ -65,7 +65,7 @@ docs/superpowers/ spec and implementation plan
 
 ## Verification
 
-`npm test` runs 81 tests. The main fixtures:
+`npm test` runs 97 tests. The main fixtures:
 
 | Fixture | Checks |
 |---|---|

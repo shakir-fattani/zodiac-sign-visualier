@@ -18,6 +18,8 @@ export const DEFAULT_FORECAST_MONTHS = 4;
 /** Day of month on which the second half begins. */
 export const SECOND_HALF_START_DAY = 16;
 
+/** Safety cap on eclipses per type in one search (a 12-month forecast has at most ~5 of each). */
+const MAX_ECLIPSES_PER_TYPE = 50;
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -108,10 +110,16 @@ function eclipseEvent(type: 'solar' | 'lunar', kind: string, peak: Date): Eclips
 /** All solar and lunar eclipses with peaks in [start, end), sorted by time. */
 export function eclipsesBetween(start: Date, end: Date): EclipseEvent[] {
   const events: EclipseEvent[] = [];
-  for (let e = SearchGlobalSolarEclipse(start); e.peak.date < end; e = NextGlobalSolarEclipse(e.peak)) {
+  let last = -Infinity;
+  for (let e = SearchGlobalSolarEclipse(start), n = 0; e.peak.date < end && n < MAX_ECLIPSES_PER_TYPE; e = NextGlobalSolarEclipse(e.peak), n += 1) {
+    if (e.peak.date.getTime() <= last) break; // guard against a stuck search
+    last = e.peak.date.getTime();
     events.push(eclipseEvent('solar', e.kind, e.peak.date));
   }
-  for (let e = SearchLunarEclipse(start); e.peak.date < end; e = NextLunarEclipse(e.peak)) {
+  last = -Infinity;
+  for (let e = SearchLunarEclipse(start), n = 0; e.peak.date < end && n < MAX_ECLIPSES_PER_TYPE; e = NextLunarEclipse(e.peak), n += 1) {
+    if (e.peak.date.getTime() <= last) break;
+    last = e.peak.date.getTime();
     events.push(eclipseEvent('lunar', e.kind, e.peak.date));
   }
   return events.sort((a, b) => a.peak.getTime() - b.peak.getTime());
@@ -148,8 +156,11 @@ export interface ToneRules {
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
-function isNumberArray(v: unknown): v is number[] {
-  return Array.isArray(v) && v.every((n) => typeof n === 'number');
+function isHouseList(v: unknown): v is number[] {
+  return Array.isArray(v) && v.every((n) => Number.isInteger(n) && n >= 1 && n <= 12);
+}
+function isFiniteNumber(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v);
 }
 function bodyMap<T>(v: unknown, check: (x: unknown) => x is T, name: string): Record<TransitBody, T> {
   if (!isRecord(v)) throw new TypeError(`toneRules.${name} must be an object`);
@@ -172,17 +183,24 @@ export function parseToneRules(raw: unknown): ToneRules {
   const sade = raw.sadeSatiPenalty;
   const thr = raw.thresholds;
   if (!isRecord(sade) || !isRecord(thr)) throw new TypeError('toneRules.sadeSatiPenalty/thresholds must be objects');
-  if (!isNumberArray(raw.eclipseSensitiveHouses)) throw new TypeError('toneRules.eclipseSensitiveHouses is invalid');
+  if (!isHouseList(raw.eclipseSensitiveHouses)) throw new TypeError('toneRules.eclipseSensitiveHouses is invalid');
+  const favourable = bodyMap(raw.favourable, isHouseList, 'favourable');
+  const unfavourable = bodyMap(raw.unfavourable, isHouseList, 'unfavourable');
+  TRANSIT_BODIES.forEach((b) => {
+    if (favourable[b].some((h) => unfavourable[b].includes(h))) throw new TypeError(`toneRules: ${b} has a house that is both favourable and unfavourable`);
+  });
+  const thresholds = { supportive: num(thr.supportive, 'thresholds.supportive'), challenging: num(thr.challenging, 'thresholds.challenging') };
+  if (thresholds.supportive <= thresholds.challenging) throw new TypeError('toneRules.thresholds.supportive must exceed challenging');
   return {
     lagnaWeight: num(raw.lagnaWeight, 'lagnaWeight'),
     moonWeight: num(raw.moonWeight, 'moonWeight'),
-    favourable: bodyMap(raw.favourable, isNumberArray, 'favourable'),
-    unfavourable: bodyMap(raw.unfavourable, isNumberArray, 'unfavourable'),
-    slowPlanetMultiplier: bodyMap(raw.slowPlanetMultiplier, (x): x is number => typeof x === 'number', 'slowPlanetMultiplier'),
+    favourable,
+    unfavourable,
+    slowPlanetMultiplier: bodyMap(raw.slowPlanetMultiplier, isFiniteNumber, 'slowPlanetMultiplier'),
     eclipsePenalty: num(raw.eclipsePenalty, 'eclipsePenalty'),
     eclipseSensitiveHouses: raw.eclipseSensitiveHouses,
     sadeSatiPenalty: { rising: num(sade.rising, 'sadeSatiPenalty.rising'), peak: num(sade.peak, 'sadeSatiPenalty.peak'), setting: num(sade.setting, 'sadeSatiPenalty.setting') },
-    thresholds: { supportive: num(thr.supportive, 'thresholds.supportive'), challenging: num(thr.challenging, 'thresholds.challenging') },
+    thresholds,
   };
 }
 

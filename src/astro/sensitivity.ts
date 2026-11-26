@@ -30,7 +30,7 @@ export interface BoundaryNote {
   direction: 'earlier' | 'later';
   /** Label of the current division (sign or nakshatra name). */
   current: string;
-  /** Label of the neighbouring division. */
+  /** Label of the division the point moves into at `changeAt` (may not be adjacent at polar latitudes). */
   next: string;
   /** Birth instant at which the point would change, or null if not found within the search limit. */
   changeAt: Date | null;
@@ -63,23 +63,34 @@ function pointSpecs(lat: number, lon: number): PointSpec[] {
   ];
 }
 
+/** The nearest-in-time division change of a point around a birth instant. */
+interface DivisionChange {
+  at: Date;
+  direction: 'earlier' | 'later';
+  nextDivision: number;
+}
+
 /**
- * Searches from `birth` in `direction` for the first instant at which the point leaves its current division,
- * bisecting to the minute. Returns null when nothing changes within the search limit.
+ * Searches outward from `birth` in both directions at once for the nearest instant at which the point leaves its
+ * current division, then bisects to the minute. Searching both ways matters because the ascendant can move backwards
+ * in longitude at polar latitudes. Returns null when nothing changes within the search limit.
  */
-function findDivisionChange(spec: PointSpec, birth: Date, direction: 1 | -1): Date | null {
+function findDivisionChange(spec: PointSpec, birth: Date): DivisionChange | null {
   const division = (t: number): number => Math.floor(spec.longitudeAt(new Date(t)) / spec.span);
   const start = birth.getTime();
   const original = division(start);
   for (let offset = spec.search.stepMs; offset <= spec.search.limitMs; offset += spec.search.stepMs) {
-    const t = start + direction * offset;
-    if (division(t) === original) continue;
-    const prev = start + direction * (offset - spec.search.stepMs);
-    const lo = Math.min(prev, t);
-    const hi = Math.max(prev, t);
-    const changed = (x: number): boolean => (direction === 1 ? division(x) !== original : division(x) === original);
-    const edge = bisectTime(lo, hi, changed, MINUTE_MS / 2);
-    return new Date(direction === 1 ? edge : edge - MINUTE_MS / 2);
+    const later = start + offset;
+    if (division(later) !== original) {
+      const edge = bisectTime(later - spec.search.stepMs, later, (x) => division(x) !== original, MINUTE_MS / 2);
+      return { at: new Date(edge), direction: 'later', nextDivision: division(edge) };
+    }
+    const earlier = start - offset;
+    if (division(earlier) !== original) {
+      const edge = bisectTime(earlier, earlier + spec.search.stepMs, (x) => division(x) === original, MINUTE_MS / 2);
+      const at = edge - MINUTE_MS / 2;
+      return { at: new Date(at), direction: 'earlier', nextDivision: division(at) };
+    }
   }
   return null;
 }
@@ -91,21 +102,21 @@ export function boundarySensitivity(input: BirthInput): BoundaryNote[] {
   return pointSpecs(input.latitude, input.longitude).flatMap((spec): BoundaryNote[] => {
     const lon = spec.longitudeAt(utc);
     const within = lon % spec.span;
-    const toEnd = spec.span - within;
-    const distance = Math.min(within, toEnd);
+    const distance = Math.min(within, spec.span - within);
     if (distance >= spec.threshold) return [];
     const idx = Math.floor(lon / spec.span);
-    const direction = toEnd < within ? 'later' : 'earlier';
-    const changeAt = findDivisionChange(spec, utc, direction === 'later' ? 1 : -1);
+    const change = findDivisionChange(spec, utc);
+    // Without a found change, fall back to the geometrically nearest boundary (assumes forward motion).
+    const nearerEnd = spec.span - within < within;
     return [
       {
         point: spec.point,
         distanceDeg: distance,
-        direction,
+        direction: change?.direction ?? (nearerEnd ? 'later' : 'earlier'),
         current: spec.label(idx),
-        next: spec.label(direction === 'later' ? idx + 1 : idx - 1),
-        changeAt,
-        changeAtLocal: changeAt ? formatLocal(changeAt, input.zone) : null,
+        next: spec.label(change?.nextDivision ?? (nearerEnd ? idx + 1 : idx - 1)),
+        changeAt: change?.at ?? null,
+        changeAtLocal: change ? formatLocal(change.at, input.zone) : null,
       },
     ];
   });
@@ -129,18 +140,26 @@ export interface TimeOfDay {
   minute: number;
 }
 
-/** Samples ascendant, Lagna and Moon across a local time range on the birth date (inclusive), every `stepMinutes`. */
+/**
+ * Samples ascendant, Lagna and Moon across a local time range on the birth date, every `stepMinutes`, always
+ * including the range end. Wall times that fall in a DST gap are skipped.
+ */
 export function ascendantRangeTable(input: BirthInput, from: TimeOfDay, to: TimeOfDay, stepMinutes = RANGE_STEP_MINUTES): RangeRow[] {
   validateBirthInput(input);
   if (!Number.isInteger(stepMinutes) || stepMinutes <= 0) throw new RangeError('Step must be a positive integer of minutes');
   const startMin = from.hour * 60 + from.minute;
   const endMin = to.hour * 60 + to.minute;
   if (endMin < startMin) throw new RangeError('Range end must be after range start');
+  const minutes = Array.from({ length: Math.floor((endMin - startMin) / stepMinutes) + 1 }, (_, i) => startMin + i * stepMinutes);
+  const samples = minutes[minutes.length - 1] === endMin ? minutes : [...minutes, endMin];
   const rows: RangeRow[] = [];
-  for (let m = startMin; m <= endMin; m += stepMinutes) {
+  for (const m of samples) {
     const hour = Math.floor(m / 60);
     const minute = m % 60;
-    const { utc } = resolveLocalTime({ ...input.date, hour, minute }, input.zone);
+    const resolved = resolveLocalTime({ ...input.date, hour, minute }, input.zone);
+    // Wall times inside a DST gap do not exist; skip them rather than duplicating the shifted instant.
+    if (resolved.resolution === 'dst-gap-shifted') continue;
+    const { utc } = resolved;
     const moonTrop = tropicalLongitude('Moon', utc);
     const moonSid = toSidereal(moonTrop, lahiriAyanamsa(utc));
     rows.push({
@@ -170,7 +189,7 @@ export function lagnaChanges(input: BirthInput, rows: readonly RangeRow[]): Lagn
   for (let i = 1; i < rows.length; i += 1) {
     const a = rows[i - 1];
     const b = rows[i];
-    if (!a || !b || a.vedicLagna.signIndex === b.vedicLagna.signIndex) continue;
+    if (!a || !b || a.vedicLagna.signIndex === b.vedicLagna.signIndex || a.utc >= b.utc) continue;
     const at = bisectTime(
       a.utc.getTime(),
       b.utc.getTime(),

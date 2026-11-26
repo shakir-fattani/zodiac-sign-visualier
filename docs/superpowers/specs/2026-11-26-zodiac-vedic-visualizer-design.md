@@ -52,7 +52,7 @@ tests/astro/      Vitest fixtures; tests/e2e/ Playwright
 | Mean node | Meeus (Astronomical Algorithms, 47.7): Ω = 125.044 547 9 − 1934.136 289 1 T + 0.002 075 4 T² + T³/467 441 − T⁴/60 616 000. |
 | True node | Osculating node from the Moon's geocentric ecliptic-of-date position × velocity (h = r × v; Ω = atan2(hₓ, −h_y)). |
 | Ketu | Rahu + 180°. |
-| Obliquity | IAU 2006 mean obliquity (nutation in obliquity ignored, < 10″). |
+| Obliquity | True obliquity of date (astronomy-engine `e_tilt().tobl`), consistent with the apparent sidereal time used for the RAMC. Differs from mean obliquity by < 10″. |
 | ASC / MC | MC = atan2(sin RAMC, cos RAMC · cos ε); ASC = atan2(cos RAMC, −(sin RAMC · cos ε + tan φ · sin ε)). |
 | Placidus | Semi-arc iteration (cusps 11, 12, 2, 3; others opposite). Undefined when \|φ\| > 90° − ε (≈ 66.56°): fall back to whole-sign and flag `houseSystemFallback`. |
 | Vedic houses | Whole-sign from the sidereal Lagna. |

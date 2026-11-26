@@ -1,5 +1,5 @@
 import { GeoMoonState, RotateState, Rotation_EQJ_ECT } from 'astronomy-engine';
-import { norm360, toDeg } from './angles';
+import { angleDiff, norm360, toDeg } from './angles';
 import { centuriesTT } from './time';
 
 /** Which lunar node model to use. */
@@ -33,4 +33,13 @@ export function rahuLongitude(date: Date, nodeType: NodeType = 'mean'): number {
 /** Ketu (descending node) = Rahu + 180°. */
 export function ketuFromRahu(rahu: number): number {
   return norm360(rahu + 180);
+}
+
+const NODE_SPEED_HALF_STEP_MS = 43_200_000; // ±12 h
+
+/** Daily motion of Rahu in degrees/day (negative = retrograde). The mean node is always retrograde; the true node is not. */
+export function rahuSpeed(date: Date, nodeType: NodeType = 'mean'): number {
+  const before = rahuLongitude(new Date(date.getTime() - NODE_SPEED_HALF_STEP_MS), nodeType);
+  const after = rahuLongitude(new Date(date.getTime() + NODE_SPEED_HALF_STEP_MS), nodeType);
+  return angleDiff(before, after);
 }

@@ -1,7 +1,7 @@
 import { houseFromSign, toSignPosition, type SignPosition } from './angles';
 import { lahiriAyanamsa } from './ayanamsa';
 import { computeHouses, houseOf, type HouseSystem } from './houses';
-import { ketuFromRahu, rahuLongitude, type NodeType } from './nodes';
+import { ketuFromRahu, rahuLongitude, rahuSpeed, type NodeType } from './nodes';
 import { CLASSICAL_PLANETS, planetStates, PLANETS, type PlanetId } from './planets';
 import { resolveLocalTime, type LocalDateTime, type ResolvedTime } from './time';
 import { dignityOf, nakshatraOf, toSidereal, type Dignity, type NakshatraPosition } from './vedic';
@@ -126,10 +126,11 @@ export function vedicChartAt(date: Date, latitude: number, longitude: number, no
   const lagnaLon = siderealAscendantAt(date, latitude, longitude);
   const lagna = { ...toSignPosition(lagnaLon), nakshatra: nakshatraOf(lagnaLon) };
   const rahu = rahuLongitude(date, nodeType);
+  const nodeRetrograde = rahuSpeed(date, nodeType) < 0;
   const points: { id: VedicBodyId; tropical: number; retrograde: boolean }[] = [
     ...planetStates(date, CLASSICAL_PLANETS).map((p) => ({ id: p.id, tropical: p.longitude, retrograde: p.retrograde })),
-    { id: 'Rahu', tropical: rahu, retrograde: true },
-    { id: 'Ketu', tropical: ketuFromRahu(rahu), retrograde: true },
+    { id: 'Rahu', tropical: rahu, retrograde: nodeRetrograde },
+    { id: 'Ketu', tropical: ketuFromRahu(rahu), retrograde: nodeRetrograde },
   ];
   const planets = points.map((p) => {
     const sid = toSidereal(p.tropical, ayanamsa);
