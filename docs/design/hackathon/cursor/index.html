@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Horizon Thread — Team Cursor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Sans+3:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="pitch">
+      <details class="pitch-toggle">
+        <summary>Horizon Thread — pitch (judges)</summary>
+        <h1 class="pitch__title">Horizon Thread</h1>
+        <p class="pitch__tagline">Scrub time forward — watch your sky turn. Round 2: touch-first “see my future”.</p>
+        <ul>
+          <li>Opens on <strong>today</strong>; drag the knob or press Play to explore the future.</li>
+          <li>One-tap jumps: birthdays, ages 30/40/50, next year, date picker.</li>
+          <li>Compass + timeline fit above the fold at 1280px.</li>
+        </ul>
+      </details>
+    </header>
+
+    <main class="app" id="app">
+      <section class="identity identity--compact" aria-label="Your chart at birth">
+        <p id="identity-plain" class="identity__lead"></p>
+        <div class="identity__row" id="identity-western"></div>
+      </section>
+
+      <section class="future-hero" aria-label="Explore your future sky">
+        <p class="when-readout" id="when-readout" aria-live="polite"></p>
+        <div class="play-row">
+          <button type="button" class="btn btn--play" id="play-pause" aria-label="Play time forward">
+            <span class="btn--play__icon" id="play-icon">▶</span>
+            <span class="btn--play__label" id="play-label">Play into the future</span>
+          </button>
+          <div class="speed-pills" role="radiogroup" aria-label="Playback speed">
+            <button type="button" class="speed-pill" data-speed="day" aria-pressed="true">1 day/sec</button>
+            <button type="button" class="speed-pill" data-speed="month">1 month/sec</button>
+            <button type="button" class="speed-pill" data-speed="hour">1 hour/sec</button>
+          </div>
+        </div>
+        <div class="jump-row" aria-label="Jump to a moment">
+          <button type="button" class="jump-btn jump-btn--now" id="jump-today">Today</button>
+          <button type="button" class="jump-btn" id="jump-birthday">Next birthday</button>
+          <button type="button" class="jump-btn" id="jump-30">Age 30</button>
+          <button type="button" class="jump-btn" id="jump-40">Age 40</button>
+          <button type="button" class="jump-btn" id="jump-50">Age 50</button>
+          <button type="button" class="jump-btn" id="jump-next-year">This time next year</button>
+          <label class="jump-date">
+            <span class="sr-only">Pick a date</span>
+            <input type="date" id="jump-date" class="jump-date__input" />
+          </label>
+        </div>
+      </section>
+
+      <div class="main-stage">
+        <section class="compass-stage">
+          <div class="toolbar toolbar--compact" aria-label="Compass controls">
+            <div class="seg" role="group" aria-label="Compass view">
+              <button type="button" id="view-sky" aria-pressed="true">Sky</button>
+              <button type="button" id="view-astro" aria-pressed="false">Astrolabe</button>
+            </div>
+            <div class="seg" role="group" aria-label="Zodiac system">
+              <button type="button" id="zod-sidereal" aria-pressed="true">Sidereal</button>
+              <button type="button" id="zod-tropical" aria-pressed="false">Tropical</button>
+            </div>
+            <button type="button" class="btn btn--small" id="toggle-below" aria-pressed="true">Below horizon</button>
+          </div>
+          <div
+            class="canvas-wrap"
+            id="compass-wrap"
+            tabindex="0"
+            role="img"
+            aria-label="Sky map at the selected time — tap a planet"
+          >
+            <canvas id="compass" width="400" height="400"></canvas>
+            <article class="card" id="detail-card" hidden></article>
+            <p class="canvas-hint">Drag time below · tap a planet</p>
+          </div>
+          <div class="compass-meta">
+            <span>Moon <span class="readout" id="meta-moon">—</span></span>
+            <span>ASC <span class="readout" id="meta-asc">—</span></span>
+          </div>
+        </section>
+
+        <section class="timeline-panel" aria-label="Lifetime timeline">
+          <div class="timeline-head">
+            <span class="chip" id="zoom-label">5 y</span>
+            <p class="age-readout" id="age-readout"></p>
+            <div class="toolbar">
+              <button type="button" class="btn btn--small" id="zoom-out" aria-label="Zoom out">−</button>
+              <button type="button" class="btn btn--small" id="zoom-in" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+          <div class="timeline-rail">
+            <div
+              class="timeline-slider"
+              id="timeline"
+              role="slider"
+              tabindex="0"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Your life timeline — drag the knob into the future"
+            >
+              <div class="timeline-track" id="timeline-track" aria-hidden="true">
+                <canvas id="ticks-canvas" height="44"></canvas>
+                <div class="timeline-past" id="timeline-past"></div>
+              </div>
+              <button type="button" class="time-knob" id="time-knob" tabindex="-1" aria-hidden="true"></button>
+              <span class="marker marker--today" id="marker-today" title="Today">Today</span>
+              <span class="marker marker--you" id="marker-you" title="You are here">You</span>
+            </div>
+            <p class="timeline-legend">
+              <span class="legend-past">Your past</span>
+              <span class="legend-future">Your future →</span>
+            </p>
+            <div class="lanes" id="lanes" aria-hidden="true"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="../sky-engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
