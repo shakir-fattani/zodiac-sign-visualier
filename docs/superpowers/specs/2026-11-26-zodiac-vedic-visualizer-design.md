@@ -100,3 +100,33 @@ Fixtures (±0.5° unless stated) live in `tests/astro/`:
 ## Out of scope
 
 Divisional charts, dashas, aspects, true-node-by-default, Koch/other house systems, server-side storage.
+
+## Amendment 1 (2026-11-26): Time scale
+
+**Outcome:** the user drags a horizontal time scale from the birth moment to 100 years later. It shows the person's age at
+the selected moment and where the planets are then. Zoom runs from the whole lifespan down to a single day and parts of
+that day.
+
+### Behaviour
+
+- **Span:** from the birth instant to birth + 100 years. A "today" marker is shown, and the cursor starts at now (clamped to the span).
+- **Units:** the base step is one day. Zoom levels are 100 y, 20 y, 5 y, 1 y, 3 mo, 1 mo, 1 wk, 1 d, 6 h and 1 h. At the day level and below, the cursor resolves to minutes. Ticks adapt to the zoom level (decades/years → months → days → hours).
+- **Input:**
+  - Drag to pan and click to place the cursor.
+  - Wheel/trackpad pans; Ctrl/⌘ + wheel or pinch zooms around the pointer. The +/− buttons zoom around the cursor.
+  - Keys: ←/→ step one unit (one day at day zoom, one hour below that); Shift + ←/→ steps ten units; PageUp/PageDown step one major tick; Home/End jump to birth / +100 y; +/− zoom.
+  - A "Now" button, and a date-time field to jump to an exact moment.
+- **Readout:** the selected moment in the birth zone, and the age as years, months and days plus the total days lived (e.g. "28 y 1 m 21 d · 10,279 days"). Before birth the readout is unavailable; the span starts at birth.
+- **Planet lanes:** one thin lane per body (Western: Sun–Pluto; Vedic: Sun–Saturn, Rahu, Ketu), each coloured by the body's sign across the visible range, so long-range movement is visible at a glance. Lanes are sampled adaptively (about one sample per 4 px), and ingress edges are refined by bisection only when zoomed to 1 mo or less.
+- **View mode** (toggle):
+  1. **Transits over natal** (default): the natal charts stay fixed. Planets at the selected moment are drawn as an outer ring on the Western wheel and as transit markers on the North/South Indian charts. A table lists each transit's sign, degree, house from the Lagna and house from the Moon.
+  2. **Chart for this moment:** a full chart cast for the selected moment at the birth place, as if someone were born then.
+- **Accessibility:** the scale is `role="slider"` with `aria-valuemin/max/now` and `aria-valuetext` (date plus age). Zoom and mode controls are buttons or radios. Motion honours `prefers-reduced-motion`.
+- **Performance:** recompute at most once per animation frame while dragging, and skip speed (retrograde) calculations until the drag ends. Lane sampling is memoised per (range, zoom, width) and runs in idle time or a Web Worker if it costs more than one frame.
+
+### Calculation additions (`src/astro/moment.ts`, pure, tested)
+
+- `ageAt(birthUtc, momentUtc, zone)`: calendar age in years, months and days, plus total days. Computed with luxon in the birth zone, so month lengths and DST are handled.
+- `transitsOverNatal(momentUtc, natal, nodeType)`: Western and Vedic positions at the moment, with Western house (natal cusps) and Vedic house from both the Lagna and the Moon.
+- `momentChart(momentUtc, place, nodeType)`: reuses `westernChartAt` / `vedicChartAt`.
+- `signLanes(body, startUtc, endUtc, samples, system)`: a list of `{ start, end, signIndex }` segments for the lanes.

@@ -45,6 +45,18 @@ zone and offset; no-time warning; summary cards with dignity badges; range table
 SVG Western wheel (signs, cusps, glyphs, tooltips, ARIA), North Indian diamond, South Indian square, toggle.
 Commit: `feat: western wheel and north/south indian charts`.
 
+## Stage 4b — Time scale (spec Amendment 1)
+
+| Task | Files | Tests / acceptance |
+|---|---|---|
+| 4b.1 Moment calculations | `src/astro/moment.ts` | `ageAt` across leap years and month ends (born 2000-02-29; born on the 31st); `transitsOverNatal` agrees with `vedicChartAt`; `signLanes` segment edges lie within 1 h of `findIngresses` results |
+| 4b.2 Scale model | `src/lib/timeScale.ts` | zoom levels, tick generation per level, pixel↔time mapping, zoom-around-point keeps the anchor fixed, clamping to [birth, +100 y] |
+| 4b.3 Scale component | `src/components/time-scale/` | drag, wheel, pinch, keyboard per spec; slider ARIA; rAF-throttled updates |
+| 4b.4 Lanes | `src/components/time-scale/PlanetLanes.tsx` | sign-coloured lanes; colour-blind-safe palette plus sign glyphs at lane-segment starts |
+| 4b.5 View modes | charts from Stage 4 | transit ring/markers in overlay mode; a full moment chart in the other mode; toggle |
+
+Commit: `feat: lifetime time scale with zoom and transit overlay`.
+
 ## Stage 5 — Transit timeline + interpretations
 
 Interpretation JSON (en), timeline with tone colour + pattern, detail panel, combined Lagna/Moon lines.
