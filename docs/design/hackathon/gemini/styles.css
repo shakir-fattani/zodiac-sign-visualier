@@ -803,6 +803,330 @@ button {
   gap: 5px;
 }
 
+/* ==========================================================================
+   3B. MUST-HAVE #8: 12-SIGN FOCUS PICKER & OCCUPANTS BAR
+   ========================================================================== */
+.sign-focus-box {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sign-focus-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.74rem;
+}
+
+.sign-focus-title {
+  font-weight: 800;
+  color: var(--text-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sign-legend-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.69rem;
+}
+
+.legend-chip-focus {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-gold);
+  color: #080c14;
+  font-weight: 800;
+}
+
+.legend-chip-rising {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1.5px dashed var(--accent-cyan);
+  color: var(--accent-cyan);
+  font-weight: 800;
+}
+
+.sign-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.sign-pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 5px;
+  border-radius: 7px;
+  border: 1px solid var(--border-neutral);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.12s;
+}
+
+.sign-pick-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.sign-pick-btn.is-rising-sign {
+  border: 1.5px dashed var(--accent-cyan);
+  color: var(--text-primary);
+}
+
+.sign-pick-btn.is-focused-sign {
+  background: var(--accent-gold);
+  border: 2px solid #ffffff;
+  color: #080c14;
+  font-weight: 800;
+  box-shadow: 0 0 10px rgba(234, 185, 101, 0.45);
+}
+
+.focused-occupants-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-neutral);
+  font-size: 0.75rem;
+}
+
+.occupants-text {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.occupants-text strong {
+  color: var(--text-accent);
+}
+
+.reset-sign-btn {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--accent-gold-dim);
+  color: var(--text-primary);
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   3C. MUST-HAVE #8: "HOW [SIGN] IS AFFECTED RIGHT NOW" CARD & PATTERNS
+   ========================================================================== */
+.sign-influence-panel {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 13px;
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.influence-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-neutral);
+}
+
+.influence-title-block h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.influence-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+/* Non-color-alone Overall Tone Badges (Pattern + Icon + Border + Text) */
+.overall-tone-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.tone-supportive {
+  background-color: rgba(52, 211, 153, 0.18);
+  background-image: radial-gradient(rgba(52, 211, 153, 0.35) 1.5px, transparent 1.5px);
+  background-size: 8px 8px;
+  border: 2px solid var(--accent-emerald);
+  color: var(--text-primary);
+}
+
+.tone-mixed {
+  background-color: rgba(251, 191, 36, 0.16);
+  background-image: linear-gradient(90deg, rgba(251, 191, 36, 0.22) 50%, transparent 50%);
+  background-size: 10px 10px;
+  border: 2px dashed var(--accent-amber);
+  color: var(--text-primary);
+}
+
+.tone-challenging {
+  background-color: rgba(251, 113, 133, 0.18);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(251, 113, 133, 0.28),
+    rgba(251, 113, 133, 0.28) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  border: 2px double var(--accent-rose);
+  color: var(--text-primary);
+}
+
+.influence-Occupants-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-neutral);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+}
+
+.arrow-legend-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.influence-items-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.influence-item-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-neutral);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: border-color 0.14s;
+}
+
+.influence-item-card:hover {
+  border-color: var(--border-strong);
+}
+
+.influence-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.influence-planet-tag {
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.influence-tone-chip {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.influence-aspect-type {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-accent);
+}
+
+.influence-desc {
+  margin: 0;
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  line-height: 1.32;
+}
+
+.influence-summary-footer {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-neutral);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Highlighted Focused Sign Segment on Timeline Lanes (Pattern + Outline + ★ Icon) */
+.lane-segment.is-focused-sign-seg {
+  border: 1.5px solid var(--accent-gold) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 8px rgba(234, 185, 101, 0.35);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(234, 185, 101, 0.28),
+    rgba(234, 185, 101, 0.28) 4px,
+    transparent 4px,
+    transparent 8px
+  ) !important;
+  font-weight: 800;
+  z-index: 2;
+}
+
 .roster-label-row {
   display: flex;
   justify-content: space-between;
@@ -1937,8 +2261,13 @@ button {
   }
 
   .detail-stats-grid,
-  .transit-mini-table {
+  .transit-mini-table,
+  .influence-items-grid {
     grid-template-columns: 1fr;
+  }
+
+  .sign-picker-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

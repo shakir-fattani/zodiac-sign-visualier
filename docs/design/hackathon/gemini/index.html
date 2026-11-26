@@ -27,12 +27,12 @@
         <div class="pitch-rationale">
           <h2 class="pitch-section-title">Concept Rationale (Why This Replaces the Legacy Prototype)</h2>
           <ul class="pitch-bullets">
-            <li><strong>“See My Future” First-Screen Joy:</strong> Places the Sky Compass and Future Timeline side-by-side above the fold—grab the direct-manipulation knob (with momentum &amp; day-snapping), press one big <em>Play Future Sky</em> button, or tap <em>Today</em>, <em>My Next Birthday</em>, <em>This Time Next Year</em>, or <em>Age 30/40/50</em>.</li>
+            <li><strong>“See My Future” First-Screen Joy:</strong> Places the Sky Compass and Future Timeline side-by-side above the fold—grab the direct-manipulation knob (with momentum &amp; day-snapping), press one big <em>Play Future Sky</em> button, or tap <em>Today</em>, <em>My Next Birthday</em>, <em>This Time Next Year</em>, <em>Age 30/40/50</em>, or <em>Next time Jupiter enters my sign</em>.</li>
+            <li><strong>Focused Sign Highlight &amp; Live Influence Engine (Must-Have #8):</strong> Highlights your natal sign by default (<em>Pisces</em> Rashi in Sidereal; <em>Libra</em> Sun in Tropical) with a glowing ecliptic arc &amp; hatched astrolabe fill, distinguishes <em>Aquarius</em> Lagna/Rising with a dashed outline, draws solid (occupying) &amp; dashed (Vedic drishti / Western aspect) arrows from influencing planets, and explains <em>“How [Sign] is affected right now”</em> with pattern-coded Supportive/Mixed/Challenging tones.</li>
             <li><strong>Instant 10-Second Mental Model:</strong> Greets the user with their Karachi birthplace story and a 6-card <em>Western Big Three</em> + <em>Vedic Pillars</em> bar explained in plain words.</li>
             <li><strong>Zero-Overlap Celestial Cartography:</strong> Replaces legacy colliding labels with a 2D force-relaxation engine and 1px leader lines—even tight 4-planet conjunctions remain 100% legible.</li>
-            <li><strong>Living Atmospheric Sky Dome:</strong> Dynamically shades all 5 astronomical twilight states (<code>day</code> to <code>night</code>) with directional solar horizon bloom and a geometric SVG Moon phase disc.</li>
-            <li><strong>Distinct Underfoot Nadir Halo:</strong> Separates below-horizon objects (<code>alt &lt; 0°</code>) into an outer annular nadir ring so the visible horizon circle stays pure.</li>
-            <li><strong>Clear “You Are Here” vs “Your Future” Split:</strong> Visually divides the timeline at <em>Today</em> into lived past and luminous future across all 10 zoom scales and memoised planetary sign lanes.</li>
+            <li><strong>Living Atmospheric Sky Dome &amp; Nadir Halo:</strong> Dynamically shades all 5 twilight states (<code>day</code> to <code>night</code>) with solar bloom, geometric SVG Moon phase disc, and a distinct outer underfoot nadir ring.</li>
+            <li><strong>Clear “You Are Here” vs “Your Future” Timeline Split:</strong> Divides the timeline at <em>Today</em> into lived past and luminous future across all 10 zoom scales and memoised planetary sign lanes (with hatched markers whenever a planet occupies the focused sign).</li>
             <li><strong>Tactile Rotation &amp; Magnetometer UX:</strong> Supports hand-drag heading rotation (time unchanged) plus a device orientation permission flow with live simulated heading.</li>
           </ul>
         </div>
@@ -41,23 +41,23 @@
           <div class="criteria-grid">
             <div class="criterion-card">
               <div class="criterion-head"><span>1. Understandable in 10s</span><span class="criterion-pts">25 pts</span></div>
-              <p class="criterion-desc">Self-explanatory future jumps, plain-English Western &amp; Vedic natal cards, and future-aware planet detail cards.</p>
+              <p class="criterion-desc">Self-explanatory future jumps, 12-sign focus picker, plain-English “How [Sign] is affected” card, and future-aware planet cards.</p>
             </div>
             <div class="criterion-card">
               <div class="criterion-head"><span>2. Delight &amp; Visual Craft</span><span class="criterion-pts">25 pts</span></div>
-              <p class="criterion-desc">Jaipur observatory brass-and-sapphire linework, live twilight sky shader, Moon phase geometry, and inertia drag.</p>
+              <p class="criterion-desc">Jaipur observatory brass-and-sapphire linework, glowing ecliptic sign arc, live drishti/aspect arrows, and inertia drag.</p>
             </div>
             <div class="criterion-card">
               <div class="criterion-head"><span>3. Timeline UX</span><span class="criterion-pts">20 pts</span></div>
-              <p class="criterion-desc">Direct-manipulation knob, momentum + day-snap, Past/Today/Future split, 10 zooms (100y–1h), 1d/1h step, 4 speeds + reverse.</p>
+              <p class="criterion-desc">Direct-manipulation knob, momentum + day-snap, focused-sign lane hatching, 1-tap “Next time Jupiter enters my sign”, 10 zooms.</p>
             </div>
             <div class="criterion-card">
               <div class="criterion-head"><span>4. Compass Clarity</span><span class="criterion-pts">15 pts</span></div>
-              <p class="criterion-desc">De-collided planet medallions, 27 numbered Nakshatra yogatara diamonds, ecliptic sign ribbon, and counter-clockwise Astrolabe.</p>
+              <p class="criterion-desc">Focused sign fill vs. Lagna outline, solid/dashed influence arrows, de-collided medallions, and 27 numbered Nakshatra yogataras.</p>
             </div>
             <div class="criterion-card">
               <div class="criterion-head"><span>5. A11y &amp; Responsive</span><span class="criterion-pts">10 pts</span></div>
-              <p class="criterion-desc">Verified at 1280px &amp; 375px (0 horizontal scroll), full <code>role="slider"</code> with <code>aria-valuetext</code>, glyph+text labels, dark/light themes.</p>
+              <p class="criterion-desc">Verified at 1280px &amp; 375px (0 horizontal scroll), full <code>role="slider"</code>, pattern+label+outline badges (never color alone).</p>
             </div>
             <div class="criterion-card">
               <div class="criterion-head"><span>6. Code Quality</span><span class="criterion-pts">5 pts</span></div>
@@ -77,9 +77,9 @@
           <div class="eyebrow-row">
             <span class="fixture-pill" id="birth-place-pill">📍 Karachi (24.86°N, 67.00°E) · Born 5 Oct 1998, 16:00 PKT</span>
             <span class="fixture-pill" id="ayanamsa-pill">Lahiri Ayanamsa: 24°14′</span>
-            <span class="hero-inline-guide">Drag the <strong>Future Knob</strong> or tap a milestone to watch your sky turn live.</span>
+            <span class="hero-inline-guide">Drag the <strong>Future Knob</strong> or tap a milestone to watch your sky &amp; sign influences turn live.</span>
           </div>
-          <h1 class="hero-headline">My Sky, My Life — Explore Your Future Sky Across 100 Years</h1>
+          <h1 class="hero-headline">My Sky, My Life — Explore Your Future Sky &amp; How Your Sign Is Affected</h1>
         </div>
 
         <div class="global-controls" aria-label="Zodiac and theme controls">
@@ -103,17 +103,17 @@
             <span class="tradition-sub">Fixed-star birth sky</span>
           </div>
           <div class="pillars-row">
-            <button type="button" class="pillar-card" data-select-object="ASC" data-prefer-zodiac="sidereal">
-              <span class="pillar-role">↑ Lagna (Rising)</span>
+            <button type="button" class="pillar-card" data-select-object="ASC" data-focus-sign="Aquarius" data-prefer-zodiac="sidereal">
+              <span class="pillar-role">↑ Lagna (Rising · Outlined)</span>
               <span class="pillar-value" id="person-vedic-lagna">Aquarius 4°11′</span>
               <span class="pillar-explain">Eastern horizon sign at birth—your life path.</span>
             </button>
-            <button type="button" class="pillar-card" data-select-object="Moon" data-prefer-zodiac="sidereal">
-              <span class="pillar-role">☽ Rashi (Moon)</span>
+            <button type="button" class="pillar-card" data-select-object="Moon" data-focus-sign="Pisces" data-prefer-zodiac="sidereal">
+              <span class="pillar-role">★ Rashi (Moon · Default Focus)</span>
               <span class="pillar-value" id="person-vedic-rashi">Pisces</span>
-              <span class="pillar-explain">Fixed-star Moon sign—your emotional lens.</span>
+              <span class="pillar-explain">Your Vedic sign in focus—emotional &amp; mental lens.</span>
             </button>
-            <button type="button" class="pillar-card" data-select-object="Moon" data-prefer-zodiac="sidereal">
+            <button type="button" class="pillar-card" data-select-object="Moon" data-focus-sign="Pisces" data-prefer-zodiac="sidereal">
               <span class="pillar-role">❖ Nakshatra</span>
               <span class="pillar-value" id="person-vedic-nakshatra">Uttara Bhadrapada pada 3</span>
               <span class="pillar-explain">Birth lunar mansion (#26 of 27 star-mansions).</span>
@@ -127,18 +127,18 @@
             <span class="tradition-sub">Equinox birth sky</span>
           </div>
           <div class="pillars-row">
-            <button type="button" class="pillar-card" data-select-object="Sun" data-prefer-zodiac="tropical">
-              <span class="pillar-role">☉ Sun Sign</span>
+            <button type="button" class="pillar-card" data-select-object="Sun" data-focus-sign="Libra" data-prefer-zodiac="tropical">
+              <span class="pillar-role">★ Sun Sign (Default Focus)</span>
               <span class="pillar-value" id="person-western-sun">Libra 12°00′</span>
-              <span class="pillar-explain">Core vitality &amp; day-star at birth.</span>
+              <span class="pillar-explain">Your Western sign in focus—core vitality &amp; day-star.</span>
             </button>
-            <button type="button" class="pillar-card" data-select-object="Moon" data-prefer-zodiac="tropical">
+            <button type="button" class="pillar-card" data-select-object="Moon" data-focus-sign="Aries" data-prefer-zodiac="tropical">
               <span class="pillar-role">☽ Moon Sign</span>
               <span class="pillar-value" id="person-western-moon">Aries 6°34′</span>
               <span class="pillar-explain">Inner tide—full Moon rising at birth.</span>
             </button>
-            <button type="button" class="pillar-card" data-select-object="ASC" data-prefer-zodiac="tropical">
-              <span class="pillar-role">↑ Rising (ASC)</span>
+            <button type="button" class="pillar-card" data-select-object="ASC" data-focus-sign="Aquarius" data-prefer-zodiac="tropical">
+              <span class="pillar-role">↑ Rising (ASC · Outlined)</span>
               <span class="pillar-value" id="person-western-rising">Aquarius 28°01′</span>
               <span class="pillar-explain">Degree rising in East Karachi at 16:00.</span>
             </button>
@@ -149,8 +149,8 @@
 
     <!-- ====================================================================
          3. FIRST-SCREEN COCKPIT:
-            LEFT = SKY COMPASS / ASTROLABE DIAL
-            RIGHT = FUTURE TIMELINE TIME-MACHINE + PLANET DETAIL INSPECTOR
+            LEFT = SKY COMPASS / ASTROLABE DIAL + 12-SIGN FOCUS PICKER
+            RIGHT = FUTURE TIMELINE + "HOW [SIGN] IS AFFECTED" CARD + OBJECT DETAIL
          ==================================================================== -->
     <main class="observatory-grid">
 
@@ -178,6 +178,33 @@
           </div>
         </div>
 
+        <!-- MUST-HAVE #8: 12-SIGN FOCUS PICKER & OCCUPANTS READOUT -->
+        <div class="sign-focus-box" aria-label="Zodiac sign in focus picker">
+          <div class="sign-focus-header">
+            <span class="sign-focus-title">
+              <span>🎯 Zodiac Sign in Focus:</span>
+              <strong id="focused-sign-banner-name">♓ Pisces (Your Vedic Rashi)</strong>
+            </span>
+            <div class="sign-legend-pills">
+              <span class="legend-chip-focus" title="Filled &amp; glowing arc/sector on compass">★ Focus (Filled)</span>
+              <span class="legend-chip-rising" id="rising-legend-chip" title="Dashed double-outline arc/sector on compass">↑ Lagna: ♒ Aqu (Outlined)</span>
+            </div>
+          </div>
+
+          <!-- One-Tap 12-Sign Picker -->
+          <div class="sign-picker-grid" id="sign-picker-grid" role="group" aria-label="Pick any of the 12 zodiac signs to focus"></div>
+
+          <!-- Which planets are in the focused sign right now -->
+          <div class="focused-occupants-bar">
+            <span class="occupants-text" id="focused-occupants-text">
+              <strong>In Pisces now:</strong> Saturn (14°)
+            </span>
+            <button type="button" class="reset-sign-btn" id="btn-reset-focused-sign" title="Reset focused sign to your natal Rashi (Sidereal) or Sun sign (Tropical)">
+              ★ My Natal Sign
+            </button>
+          </div>
+        </div>
+
         <div class="compass-stage-wrap">
           <!-- Atmospheric Twilight, Moon Phase, and Heading Status Strip -->
           <div class="compass-status-bar">
@@ -199,7 +226,7 @@
 
           <!-- Interactive SVG Instrument -->
           <div class="celestial-svg-container" id="svg-stage-container">
-            <svg id="celestial-svg" viewBox="0 0 680 680" role="img" aria-label="Interactive sky compass and astrolabe dial. Drag to rotate view, or tap any planet or star to inspect.">
+            <svg id="celestial-svg" viewBox="0 0 680 680" role="img" aria-label="Interactive sky compass and astrolabe dial showing highlighted sign in focus, Lagna/Rising sign outline, and solid/dashed planetary influence arrows.">
               <defs>
                 <radialGradient id="skyDomeGrad" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" id="sky-grad-zenith" stop-color="#0b1736" />
@@ -211,6 +238,21 @@
                   <stop offset="60%" id="sun-glow-mid" stop-color="rgba(255, 150, 70, 0.10)" />
                   <stop offset="100%" stop-color="rgba(0, 0, 0, 0)" />
                 </radialGradient>
+                <!-- Hatched Fill Pattern for Focused Sign Sector (Never color alone) -->
+                <pattern id="focusSignHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <rect width="8" height="8" fill="rgba(234, 185, 101, 0.28)" />
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255, 217, 142, 0.65)" stroke-width="3" />
+                </pattern>
+                <!-- Arrowhead Markers for Occupying (Solid) & Aspecting (Dashed) Planet Influences -->
+                <marker id="arrowSupportive" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#34d399" />
+                </marker>
+                <marker id="arrowChallenging" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fb7185" />
+                </marker>
+                <marker id="arrowMixed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fbbf24" />
+                </marker>
               </defs>
               <g id="svg-root-layer"></g>
             </svg>
@@ -227,7 +269,7 @@
         </div>
       </section>
 
-      <!-- RIGHT COLUMN: (A) FUTURE TIMELINE TIME-MACHINE + (B) OBJECT DETAIL CARD -->
+      <!-- RIGHT COLUMN: (A) FUTURE TIMELINE + (B) HOW FOCUSED SIGN IS AFFECTED + (C) OBJECT DETAIL -->
       <div class="right-cockpit-stack">
 
         <!-- (A) LIFETIME TIMELINE SCALE ("SEE MY FUTURE" Touch-First Time Machine) -->
@@ -272,11 +314,12 @@
             </div>
           </div>
 
-          <!-- Row 2: One-Tap Meaningful Future Moments & Date Picker (Judge's Note Requirement #2) -->
+          <!-- Row 2: One-Tap Meaningful Future Moments, "Next time Jupiter enters my sign" & Date Picker -->
           <div class="future-jumps-bar" role="group" aria-label="Jump to meaningful future moments">
             <div class="bookmarks-strip">
               <span class="jumps-title">✨ Jump to:</span>
               <button type="button" class="bookmark-btn is-today-jump" id="btn-jump-today">📍 Today</button>
+              <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-jupiter-sign" title="Jump to the next future date when Jupiter enters the focused zodiac sign">♃ Next time Jupiter enters Pisces</button>
               <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-next-bday">🎂 My Next Birthday</button>
               <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-next-year">⏩ This Time Next Year</button>
               <button type="button" class="bookmark-btn is-future-jump" id="btn-jump-30y">✦ Age 30</button>
@@ -316,8 +359,8 @@
               <div id="zoom-level-buttons" style="display:inline-flex;flex-wrap:wrap;gap:3px;"></div>
               <button type="button" class="zoom-btn" id="btn-zoom-in" title="Zoom in (finer time span)">+</button>
             </div>
-            <div style="font-size:0.71rem;color:var(--text-accent);font-weight:700;">
-              ✋ Drag cyan knob or flick lanes (momentum + day-snap)
+            <div style="font-size:0.71rem;color:var(--text-accent);font-weight:700;" id="lane-focus-legend">
+              ★ Hatched gold segments on lanes = Planet is in focused sign
             </div>
           </div>
 
@@ -362,7 +405,40 @@
           </div>
         </section>
 
-        <!-- (B) OBJECT DETAIL CARD & LIVE TRANSIT MATRIX -->
+        <!-- (B) MUST-HAVE #8: "HOW [FOCUSED SIGN] IS AFFECTED RIGHT NOW" LIVE CARD -->
+        <section class="sign-influence-panel" id="sign-influence-panel" aria-label="How the focused zodiac sign is affected right now">
+          <div class="influence-card-header">
+            <div class="influence-title-block">
+              <h2 id="influence-card-title">How Pisces is affected right now</h2>
+              <span class="influence-subtitle" id="influence-card-subtitle">Vedic Occupancy &amp; Graha Drishti (Inclusive Sign Aspects) · Live as you scrub</span>
+            </div>
+            <div class="overall-tone-badge tone-mixed" id="overall-tone-badge">
+              <span id="overall-tone-icon">◆</span>
+              <span id="overall-tone-text">Overall Tone: Mixed</span>
+            </div>
+          </div>
+
+          <div class="influence-Occupants-row">
+            <span id="influence-occupants-summary"><strong>In Pisces now:</strong> Saturn (14°)</span>
+            <div class="arrow-legend-group">
+              <span>━━▶ Solid line = Occupying sign</span>
+              <span>╌╌▶ Dashed line = Aspecting sign</span>
+            </div>
+          </div>
+
+          <!-- Grid of Occupying & Aspecting Planets with Supportive / Mixed / Challenging labels & patterns -->
+          <div class="influence-items-grid" id="influence-items-grid"></div>
+
+          <div class="influence-summary-footer">
+            <span id="influence-overall-explanation">Scrub or play the timeline to discover future periods when your sign is strongly supported by Jupiter &amp; Venus.</span>
+            <div style="display:inline-flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" class="reset-sign-btn" id="btn-jump-venus-sign">♀ Next Venus in Sign</button>
+              <button type="button" class="reset-sign-btn" id="btn-jump-mars-sign">♂ Next Mars in Sign</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- (C) OBJECT DETAIL CARD & LIVE TRANSIT MATRIX -->
         <aside class="detail-panel" aria-label="Selected Celestial Object Details" aria-live="polite">
           <div class="detail-card-header">
             <div class="detail-identity">

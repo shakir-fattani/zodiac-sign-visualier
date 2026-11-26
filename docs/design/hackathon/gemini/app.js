@@ -2,6 +2,8 @@
    TEAM GEMINI — AETHER & ASTROLABE: 100-YEAR PERSONAL SKY OBSERVATORY
    Touch-first, future-focused astronomical & astrological application
    powered by window.SkyEngine (Fixture A: Born 1998-10-05 16:00 PKT, Karachi).
+   Includes Must-Have #7 ("Play to see your future") & Must-Have #8
+   ("Highlight the zodiac sign in focus & show how it is affected").
    ========================================================================== */
 
 (function () {
@@ -39,6 +41,12 @@
     'Uranus', 'Neptune', 'Pluto'
   ];
 
+  // Traditional 9 bodies evaluated for supportive/mixed/challenging sign influences per Must-Have #8
+  const TRADITIONAL_INFLUENCE_BODIES = [
+    'Sun', 'Moon', 'Mercury', 'Venus', 'Mars',
+    'Jupiter', 'Saturn', 'Rahu', 'Ketu'
+  ];
+
   const BODY_META = {
     Sun: {
       glyph: '☉',
@@ -46,6 +54,7 @@
       short: 'Sun',
       category: 'Luminary · Day Star',
       color: '#f5b942',
+      baseNature: 'mixed',
       story: 'The anchor of our solar system. In Western astrology the Sun represents your conscious identity and vitality; in Vedic Jyotish (Sūrya) it signifies the soul (Ātman), authority, and life force. It travels ~1° per day (~30 days per zodiac sign).'
     },
     Moon: {
@@ -54,6 +63,7 @@
       short: 'Moon',
       category: 'Luminary · Night Queen',
       color: '#e2e8f0',
+      baseNature: 'mixed',
       story: 'Earth’s closest celestial companion, completing a full zodiac circuit every 27.3 days—spending roughly one day in each of the 27 Vedic Nakshatras (lunar mansions). It governs emotion, memory, instincts, and your Vedic Rashi.'
     },
     Mercury: {
@@ -62,39 +72,44 @@
       short: 'Mer',
       category: 'Inner Planet · Messenger',
       color: '#38bdf8',
+      baseNature: 'mixed',
       story: 'The swift innermost planet, never straying more than 28° from the Sun in our sky. Across both traditions it rules speech, intellect, curiosity, pattern recognition, and commerce.'
     },
     Venus: {
       glyph: '♀',
       title: 'Venus (Śukra)',
       short: 'Ven',
-      category: 'Inner Planet · Morning & Evening Star',
+      category: 'Inner Planet · Lesser Benefic',
       color: '#f472b6',
-      story: 'The brightest planet in Earth’s sky. Named Śukra ("clear/radiant") in Sanskrit, Venus symbolizes harmony, art, affection, beauty, and what we value most deeply.'
+      baseNature: 'supportive',
+      story: 'The brightest planet in Earth’s sky. Named Śukra ("clear/radiant") in Sanskrit, Venus is a natural supportive benefic symbolizing harmony, art, affection, beauty, and grace.'
     },
     Mars: {
       glyph: '♂',
       title: 'Mars (Maṅgala)',
       short: 'Mar',
-      category: 'Terrestrial Planet · The Red Wanderer',
+      category: 'Terrestrial Planet · Challenging Malefic',
       color: '#fb7185',
-      story: 'The rusty-red fourth planet, taking nearly two years to circle the ecliptic. It embodies courage, physical drive, discipline, initiative, and decisive action.'
+      baseNature: 'challenging',
+      story: 'The rusty-red fourth planet, taking nearly two years to circle the ecliptic. Traditionally a challenging force, it embodies heat, courage, physical drive, and decisive action.'
     },
     Jupiter: {
       glyph: '♃',
       title: 'Jupiter (Guru / Bṛhaspati)',
       short: 'Jup',
-      category: 'Gas Giant · Great Benefic',
+      category: 'Gas Giant · Great Supportive Benefic',
       color: '#fbbf24',
-      story: 'The largest planet in the solar system, spending almost exactly one year in each zodiac sign (a 12-year cycle). Known as Guru in Vedic tradition, it represents wisdom, expansion, teacher-mentors, and optimism.'
+      baseNature: 'supportive',
+      story: 'The largest planet in the solar system, spending almost exactly one year in each zodiac sign (a 12-year cycle). Known as Guru in Vedic tradition, it is the great supportive benefic of wisdom, expansion, and fortune.'
     },
     Saturn: {
       glyph: '♄',
       title: 'Saturn (Śani)',
       short: 'Sat',
-      category: 'Ringed Giant · Timekeeper',
+      category: 'Ringed Giant · Challenging Timekeeper',
       color: '#94a3b8',
-      story: 'The slowest planet visible to the naked eye, taking ~29.5 years to return to its birth degree (your famous "Saturn Return" around age 29–30 and 59). It governs time, mastery, patience, longevity, and earned structure.'
+      baseNature: 'challenging',
+      story: 'The slowest planet visible to the naked eye, taking ~29.5 years to return to its birth degree (your "Saturn Return" around age 29–30). Traditionally challenging, it teaches mastery, patience, endurance, and structure.'
     },
     Uranus: {
       glyph: '♅',
@@ -102,7 +117,8 @@
       short: 'Ura',
       category: 'Ice Giant · 84-Year Cycle',
       color: '#2dd4bf',
-      story: 'Rotating on its side in an 84-year orbit (~7 years per sign), Uranus marks generational breakthroughs, sudden awakenings, originality, and scientific invention. A full Uranus cycle spans a human lifetime.'
+      baseNature: 'mixed',
+      story: 'Rotating on its side in an 84-year orbit (~7 years per sign), Uranus marks generational breakthroughs, sudden awakenings, originality, and scientific invention.'
     },
     Neptune: {
       glyph: '♆',
@@ -110,7 +126,8 @@
       short: 'Nep',
       category: 'Ice Giant · 165-Year Cycle',
       color: '#818cf8',
-      story: 'A deep-azure world taking 165 years to circle the Sun (~14 years per sign). It symbolizes imagination, dreams, spiritual longing, music, and the collective ocean of consciousness.'
+      baseNature: 'mixed',
+      story: 'A deep-azure world taking 165 years to circle the Sun (~14 years per sign). It symbolizes imagination, dreams, spiritual longing, and artistic vision.'
     },
     Pluto: {
       glyph: '♇',
@@ -118,23 +135,26 @@
       short: 'Plu',
       category: 'Kuiper World · 248-Year Cycle',
       color: '#c084fc',
-      story: 'Moving along an elliptical 248-year orbit, Pluto spends 12 to 31 years in a single sign, marking deep structural transformation, renewal, and generational turning points.'
+      baseNature: 'challenging',
+      story: 'Moving along an elliptical 248-year orbit, Pluto spends 12 to 31 years in a single sign, marking deep structural transformation and generational turning points.'
     },
     Rahu: {
       glyph: '☊',
       title: 'Rahu (North Lunar Node)',
       short: 'Rahu',
-      category: 'Lunar Node · Ascending Eclipse Point',
+      category: 'Lunar Node · Challenging Amplifier',
       color: '#60a5fa',
-      story: 'Not a physical rock, but the mathematical intersection where the Moon’s orbit crosses northward above the Sun’s ecliptic path (causing solar and lunar eclipses). Moving backward through the zodiac in an 18.6-year cycle, Rahu points toward future growth and ambition.'
+      baseNature: 'challenging',
+      story: 'The mathematical intersection where the Moon’s orbit crosses northward above the ecliptic. Moving backward in an 18.6-year cycle, Rahu is a challenging, intensifying force pointing toward restless ambition and future growth.'
     },
     Ketu: {
       glyph: '☋',
       title: 'Ketu (South Lunar Node)',
       short: 'Ketu',
-      category: 'Lunar Node · Descending Eclipse Point',
+      category: 'Lunar Node · Challenging Liberator',
       color: '#f97316',
-      story: 'Exactly 180° opposite Rahu, Ketu is the Moon’s descending node. In Vedic Jyotish it represents innate spiritual insight, detachment, past mastery, and liberation.'
+      baseNature: 'challenging',
+      story: 'Exactly 180° opposite Rahu, Ketu is the Moon’s descending node. Traditionally challenging for material attachment, it brings spiritual insight, detachment, and liberation.'
     },
     ASC: {
       glyph: '↑',
@@ -142,7 +162,8 @@
       short: 'ASC',
       category: 'Horizon Axis · Eastern Doorway',
       color: '#eab965',
-      story: 'The exact degree of the ecliptic rising over the eastern horizon in Karachi at the selected moment. Because Earth rotates 360° every 24 hours, the Ascendant moves through a new zodiac sign roughly every two hours—anchoring the 1st House of your chart.'
+      baseNature: 'mixed',
+      story: 'The exact degree of the ecliptic rising over the eastern horizon in Karachi at the selected moment. Because Earth rotates 360° every 24 hours, the Ascendant moves through a new zodiac sign roughly every two hours.'
     },
     MC: {
       glyph: 'MC',
@@ -150,6 +171,7 @@
       short: 'MC',
       category: 'Meridian Axis · Highest Culmination',
       color: '#56c7e6',
+      baseNature: 'mixed',
       story: 'The highest culminating point of the zodiac where the ecliptic intersects the southern meridian overhead. It represents public calling, vocation, and how you stand under the open sky.'
     }
   };
@@ -218,24 +240,41 @@
   };
 
   /* ------------------------------------------------------------------------
-     2. APPLICATION STATE
+     2. APPLICATION STATE & NATAL SIGN DEFAULTS
      ------------------------------------------------------------------------ */
   const MIN_MS = Engine.bounds.minMs;
   const MAX_MS = Engine.bounds.maxMs;
   const TODAY_MS = Math.max(MIN_MS, Math.min(MAX_MS, Date.now()));
 
-  // Precompute Natal Frame in both systems for instant birth comparison
   const natalFrameSidereal = Engine.frame(Engine.birthMs, { zodiac: 'sidereal', eclipticStepDeg: 5 });
   const natalFrameTropical = Engine.frame(Engine.birthMs, { zodiac: 'tropical', eclipticStepDeg: 5 });
 
-  // Default initial zoom: 1y (so 11 of 12 planetary sign lanes are immediately visible & colorful)
+  // Extract default focused signs from SkyEngine.person per Must-Have #8:
+  // Sidereal -> Rashi/Moon sign (Pisces); Tropical -> Sun sign (Libra)
+  // Lagna/Rising sign -> Aquarius (in both Sidereal Lagna and Tropical Rising for Fixture A)
+  const NATAL_SIDEREAL_RASHI = Engine.person.vedic.rashi.split(' ')[0];       // 'Pisces'
+  const NATAL_TROPICAL_SUN = Engine.person.western.sun.split(' ')[0];         // 'Libra'
+  const NATAL_SIDEREAL_LAGNA = Engine.person.vedic.lagna.split(' ')[0];       // 'Aquarius'
+  const NATAL_TROPICAL_RISING = Engine.person.western.rising.split(' ')[0];   // 'Aquarius'
+
+  function getDefaultFocusedSign(zodiac) {
+    return zodiac === 'sidereal' ? NATAL_SIDEREAL_RASHI : NATAL_TROPICAL_SUN;
+  }
+
+  function getNatalRisingSign(zodiac) {
+    return zodiac === 'sidereal' ? NATAL_SIDEREAL_LAGNA : NATAL_TROPICAL_RISING;
+  }
+
   const initialZoomObj = Engine.zoomLevels.find(z => z.id === '1y') || Engine.zoomLevels[3];
 
   const state = {
     currentMs: TODAY_MS,
-    zodiac: 'sidereal',       // 'sidereal' | 'tropical'
-    compassView: 'compass',   // 'compass' | 'astrolabe'
-    themeMode: 'auto',        // 'auto' | 'dark' | 'light'
+    zodiac: 'sidereal',             // 'sidereal' | 'tropical'
+    compassView: 'compass',         // 'compass' | 'astrolabe'
+    themeMode: 'auto',              // 'auto' | 'dark' | 'light'
+
+    // Must-Have #8: Focused Zodiac Sign (defaults to Pisces in Sidereal, Libra in Tropical)
+    focusedSign: getDefaultFocusedSign('sidereal'),
 
     // Compass layers
     showBelowHorizon: true,
@@ -258,14 +297,15 @@
 
     // Playback & Momentum Inertia state
     isPlaying: false,
-    playDirection: 1,         // 1 = forward, -1 = reverse
-    playSpeedKey: 'day',      // 'minute' | 'hour' | 'day' | 'month'
+    playDirection: 1,
+    playSpeedKey: 'day',
     lastRafTs: null,
     inertiaVelocityMsPerSec: 0,
     inertiaRafId: null,
 
-    // Cached current frame
-    currentFrame: null
+    // Cached current frame & influence analysis
+    currentFrame: null,
+    currentInfluences: null
   };
 
   // Memoisation cache for SkyEngine.lanes per visible window
@@ -305,7 +345,6 @@
     };
   }
 
-  // Format timestamp in Asia/Karachi timezone
   const dtfKarachiFull = new Intl.DateTimeFormat('en-GB', {
     timeZone: Engine.zone,
     weekday: 'short',
@@ -357,19 +396,12 @@
     return Number.isFinite(parsed) ? clamp(parsed, MIN_MS, MAX_MS) : null;
   }
 
-  /**
-   * Computes exact Karachi birthday timestamp for a given age in years (0..100).
-   * Born 1998-10-05 16:00 PKT (+05:00).
-   */
   function getExactBirthdayMs(ageYears) {
     const yr = 1998 + ageYears;
     const ms = Date.parse(`${yr}-10-05T16:00:00+05:00`);
     return clamp(ms, MIN_MS, MAX_MS);
   }
 
-  /**
-   * Finds the user's next upcoming birthday after TODAY_MS.
-   */
   function getNextBirthdayInfo() {
     const nowAge = Engine.age(TODAY_MS);
     const nextAge = clamp(nowAge.years + 1, 1, 100);
@@ -379,10 +411,6 @@
     };
   }
 
-  /**
-   * Snaps a timestamp to the nearest whole day boundary (anchored to birth time-of-day 16:00 PKT),
-   * or to the nearest hour boundary when zoomed below 1 day.
-   */
   function snapToDayOrHour(ms) {
     const unit = state.viewSpanMs < Engine.MS.day ? Engine.MS.hour : Engine.MS.day;
     const offsetFromBirth = ms - Engine.birthMs;
@@ -408,38 +436,20 @@
   function describeSkyLocation(azimuth, altitude) {
     const dirWord = compassDirectionWords(azimuth);
     const altRound = Math.round(altitude);
-    if (altitude >= 68) {
-      return `High overhead toward the ${dirWord}, ${altRound}° up`;
-    }
-    if (altitude >= 36) {
-      return `Mid-sky in the ${dirWord}, ${altRound}° up`;
-    }
-    if (altitude >= 10) {
-      return `Low in the ${dirWord}, ${altRound}° up`;
-    }
-    if (altitude >= 0) {
-      return `Skimming the ${dirWord} horizon, ${altRound}° up`;
-    }
-    if (altitude >= -22) {
-      return `Just below the ${dirWord} horizon, ${Math.abs(altRound)}° down`;
-    }
+    if (altitude >= 68) return `High overhead toward the ${dirWord}, ${altRound}° up`;
+    if (altitude >= 36) return `Mid-sky in the ${dirWord}, ${altRound}° up`;
+    if (altitude >= 10) return `Low in the ${dirWord}, ${altRound}° up`;
+    if (altitude >= 0) return `Skimming the ${dirWord} horizon, ${altRound}° up`;
+    if (altitude >= -22) return `Just below the ${dirWord} horizon, ${Math.abs(altRound)}° down`;
     return `Below the ${dirWord} horizon, ${Math.abs(altRound)}° down (unseen underfoot)`;
   }
 
   function getHorizonStatus(azimuth, altitude) {
     const az = norm360(azimuth);
-    if (altitude < 0) {
-      return { label: 'Below the Horizon', cls: 'state-below' };
-    }
-    if (altitude >= 50) {
-      return { label: 'High Overhead', cls: 'state-high' };
-    }
-    if (az >= 15 && az <= 165) {
-      return { label: 'Rising in the East', cls: 'state-rising' };
-    }
-    if (az >= 195 && az <= 345) {
-      return { label: 'Setting in the West', cls: 'state-setting' };
-    }
+    if (altitude < 0) return { label: 'Below the Horizon', cls: 'state-below' };
+    if (altitude >= 50) return { label: 'High Overhead', cls: 'state-high' };
+    if (az >= 15 && az <= 165) return { label: 'Rising in the East', cls: 'state-rising' };
+    if (az >= 195 && az <= 345) return { label: 'Setting in the West', cls: 'state-setting' };
     return { label: 'High on the Meridian', cls: 'state-high' };
   }
 
@@ -477,10 +487,251 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. INITIALIZE PERSON & STATIC CONTROLS
+     4. MUST-HAVE #8: FOCUSED SIGN INFLUENCE & ASPECT ENGINE
+     ------------------------------------------------------------------------ */
+  /**
+   * Computes how `focusedSign` is affected at the selected moment `frame`:
+   * - Occupying planets (houseFromPlanet === 1)
+   * - Vedic Drishti (counted inclusively from the planet's sign: all -> 7th;
+   *   Mars -> 4th, 8th; Jupiter -> 5th, 9th; Saturn -> 3rd, 10th; Rahu/Ketu -> 5th, 9th)
+   * - Western Sign Aspects (same = conjunction; 3rd/11th = sextile; 4th/10th = square;
+   *   5th/9th = trine; 7th = opposition)
+   * - Classifies each influence as supportive / mixed / challenging using the
+   *   traditional rule (Jupiter & Venus supportive; Saturn, Mars, Rahu, Ketu challenging;
+   *   Sun, Moon, Mercury mixed; trine & sextile soften, square & opposition sharpen).
+   */
+  function computeSignInfluences(frame, focusedSign, zodiac) {
+    const fMeta = SIGN_MAP[focusedSign] || ZODIAC_SIGNS[0];
+    const fIdx = fMeta.index;
+
+    const occupants = [];
+    const influences = [];
+    let netScore = 0;
+
+    for (const bodyId of TRADITIONAL_INFLUENCE_BODIES) {
+      const b = frame.bodies.find(x => x.id === bodyId);
+      if (!b) continue;
+      const meta = BODY_META[bodyId];
+      const pMeta = SIGN_MAP[b.sign];
+      const pIdx = pMeta ? pMeta.index : 0;
+
+      // Inclusive sign count from the planet's sign to the focused sign (1..12)
+      const inclusiveCount = ((fIdx - pIdx) % 12 + 12) % 12 + 1;
+
+      let isOccupying = false;
+      let aspectLabel = null;
+      let aspectGeometry = 'none'; // 'conjunction' | 'trine' | 'sextile' | 'square' | 'opposition' | 'special'
+
+      if (inclusiveCount === 1) {
+        isOccupying = true;
+        occupants.push(b);
+        aspectGeometry = 'conjunction';
+        aspectLabel = zodiac === 'sidereal'
+          ? `Occupying ${focusedSign} (1st · Yuti)`
+          : `Occupying ${focusedSign} · Conjunction (1st)`;
+      } else if (zodiac === 'sidereal') {
+        // Vedic Graha Drishti rules (counted inclusively from planet's sign)
+        if (inclusiveCount === 7) {
+          aspectLabel = `Vedic 7th Drishti from ${b.sign} (Opposition Axis)`;
+          aspectGeometry = 'opposition';
+        } else if (bodyId === 'Mars' && (inclusiveCount === 4 || inclusiveCount === 8)) {
+          aspectLabel = `Vedic ${ordinalSuffix(inclusiveCount)} Mars Drishti from ${b.sign}`;
+          aspectGeometry = 'square';
+        } else if (bodyId === 'Jupiter' && (inclusiveCount === 5 || inclusiveCount === 9)) {
+          aspectLabel = `Vedic ${ordinalSuffix(inclusiveCount)} Jupiter Trinal Drishti from ${b.sign}`;
+          aspectGeometry = 'trine';
+        } else if (bodyId === 'Saturn' && (inclusiveCount === 3 || inclusiveCount === 10)) {
+          aspectLabel = `Vedic ${ordinalSuffix(inclusiveCount)} Saturn Drishti from ${b.sign}`;
+          aspectGeometry = inclusiveCount === 3 ? 'sextile' : 'square';
+        } else if ((bodyId === 'Rahu' || bodyId === 'Ketu') && (inclusiveCount === 5 || inclusiveCount === 9)) {
+          aspectLabel = `Vedic ${ordinalSuffix(inclusiveCount)} Nodal Drishti from ${b.sign}`;
+          aspectGeometry = 'trine';
+        }
+      } else {
+        // Western Sign Aspects (3/11 sextile, 4/10 square, 5/9 trine, 7 opposition)
+        if (inclusiveCount === 3 || inclusiveCount === 11) {
+          aspectLabel = `Western Sextile (${ordinalSuffix(inclusiveCount)} sign from ${b.sign} · 60°)`;
+          aspectGeometry = 'sextile';
+        } else if (inclusiveCount === 4 || inclusiveCount === 10) {
+          aspectLabel = `Western Square (${ordinalSuffix(inclusiveCount)} sign from ${b.sign} · 90°)`;
+          aspectGeometry = 'square';
+        } else if (inclusiveCount === 5 || inclusiveCount === 9) {
+          aspectLabel = `Western Trine (${ordinalSuffix(inclusiveCount)} sign from ${b.sign} · 120°)`;
+          aspectGeometry = 'trine';
+        } else if (inclusiveCount === 7) {
+          aspectLabel = `Western Opposition (7th sign from ${b.sign} · 180°)`;
+          aspectGeometry = 'opposition';
+        }
+      }
+
+      if (!isOccupying && !aspectLabel) continue;
+
+      // Apply traditional tone + aspect softening/sharpening rule
+      const softens = aspectGeometry === 'trine' || aspectGeometry === 'sextile';
+      const sharpens = aspectGeometry === 'square' || aspectGeometry === 'opposition';
+
+      let tone = meta.baseNature; // 'supportive' | 'mixed' | 'challenging'
+      let toneBadgeText = '';
+      let itemScore = 0;
+      let explanation = '';
+
+      if (meta.baseNature === 'supportive') {
+        tone = 'supportive';
+        if (isOccupying) {
+          itemScore = 2.5;
+          toneBadgeText = '✦ Supportive · Occupying';
+          explanation = `Benefic ${bodyId} is directly in ${focusedSign} (${Math.floor(b.degreeInSign)}°), bringing expansion, warmth, and protective grace.`;
+        } else if (softens) {
+          itemScore = 2.2;
+          toneBadgeText = '✦ Supportive · Softened';
+          explanation = `Benefic ${bodyId} in ${b.sign} casts a harmonious ${aspectGeometry} (${ordinalSuffix(inclusiveCount)}), flowing ease and opportunity into ${focusedSign}.`;
+        } else {
+          itemScore = 1.4;
+          toneBadgeText = '✦ Supportive · Active';
+          explanation = `Benefic ${bodyId} in ${b.sign} aspects ${focusedSign} (${ordinalSuffix(inclusiveCount)})—sharpened by ${aspectGeometry} into dynamic growth.`;
+        }
+      } else if (meta.baseNature === 'challenging') {
+        tone = 'challenging';
+        if (isOccupying) {
+          itemScore = -2.2;
+          toneBadgeText = '▲ Challenging · Occupying';
+          explanation = `Challenging ${bodyId} occupies ${focusedSign} (${Math.floor(b.degreeInSign)}°), intensifying pressure, heat, and disciplined restructuring.`;
+        } else if (softens) {
+          itemScore = -0.9;
+          toneBadgeText = '▲ Challenging · Softened';
+          explanation = `Challenging ${bodyId} in ${b.sign} casts a ${ordinalSuffix(inclusiveCount)} aspect—its friction is softened by ${aspectGeometry} into constructive grit.`;
+        } else {
+          itemScore = -2.0;
+          toneBadgeText = '▲ Challenging · Sharpened';
+          explanation = `Challenging ${bodyId} in ${b.sign} aspects ${focusedSign} (${ordinalSuffix(inclusiveCount)}), sharpened by ${aspectGeometry} into a test of patience and focus.`;
+        }
+      } else {
+        // Mixed base nature: Sun, Moon, Mercury
+        if (isOccupying) {
+          tone = 'mixed';
+          itemScore = 0.4;
+          toneBadgeText = '◆ Mixed · Occupying';
+          explanation = `Mixed luminary/messenger ${bodyId} occupies ${focusedSign} (${Math.floor(b.degreeInSign)}°), heightening awareness, vitality, and adaptability.`;
+        } else if (softens) {
+          tone = 'supportive';
+          itemScore = 1.1;
+          toneBadgeText = '✦ Supportive · Softened';
+          explanation = `Mixed ${bodyId} in ${b.sign} is softened by a harmonious ${aspectGeometry} (${ordinalSuffix(inclusiveCount)}), lending clear flow to ${focusedSign}.`;
+        } else if (sharpens) {
+          tone = 'challenging';
+          itemScore = -0.9;
+          toneBadgeText = '▲ Challenging · Sharpened';
+          explanation = `Mixed ${bodyId} in ${b.sign} is sharpened by ${aspectGeometry} (${ordinalSuffix(inclusiveCount)}), creating brisk tension and urgency for ${focusedSign}.`;
+        } else {
+          tone = 'mixed';
+          itemScore = 0;
+          toneBadgeText = '◆ Mixed · Aspect';
+          explanation = `${bodyId} in ${b.sign} aspects ${focusedSign} (${ordinalSuffix(inclusiveCount)}), blending awareness and activity.`;
+        }
+      }
+
+      netScore += itemScore;
+      influences.push({
+        bodyId,
+        body: b,
+        meta,
+        isOccupying,
+        inclusiveCount,
+        aspectLabel,
+        aspectGeometry,
+        tone,
+        toneBadgeText,
+        itemScore,
+        explanation
+      });
+    }
+
+    // Also include any outer planets (Uranus, Neptune, Pluto) if directly occupying the sign
+    for (const outerId of ['Uranus', 'Neptune', 'Pluto']) {
+      const b = frame.bodies.find(x => x.id === outerId);
+      if (b && b.sign === focusedSign) {
+        occupants.push(b);
+      }
+    }
+
+    let overallTone = 'mixed';
+    let overallLabel = 'Overall Tone: Mixed / Balanced';
+    let overallIcon = '◆';
+    if (netScore >= 0.9) {
+      overallTone = 'supportive';
+      overallLabel = 'Overall Tone: Supportive';
+      overallIcon = '✦';
+    } else if (netScore <= -0.9) {
+      overallTone = 'challenging';
+      overallLabel = 'Overall Tone: Challenging';
+      overallIcon = '▲';
+    }
+
+    return {
+      focusedSign,
+      focusedSignMeta: fMeta,
+      risingSign: getNatalRisingSign(zodiac),
+      risingSignMeta: SIGN_MAP[getNatalRisingSign(zodiac)],
+      occupants,
+      influences,
+      netScore,
+      overallTone,
+      overallLabel,
+      overallIcon
+    };
+  }
+
+  /**
+   * Finds the next future timestamp after `fromMs` when `bodyId` enters `targetSignName`.
+   */
+  function findNextSignIngressMs(bodyId, targetSignName, fromMs) {
+    const spanByBody = {
+      Moon: 35 * Engine.MS.day,
+      Sun: 400 * Engine.MS.day,
+      Mercury: 420 * Engine.MS.day,
+      Venus: 450 * Engine.MS.day,
+      Mars: 2.5 * Engine.MS.year,
+      Jupiter: 13.5 * Engine.MS.year,
+      Saturn: 31 * Engine.MS.year,
+      Rahu: 20 * Engine.MS.year,
+      Ketu: 20 * Engine.MS.year
+    };
+    const scanSpan = spanByBody[bodyId] || 14 * Engine.MS.year;
+
+    function locateInWindow(wStart, wEnd) {
+      if (wEnd <= wStart + Engine.MS.hour) return null;
+      const segs = Engine.lanes(bodyId, wStart, wEnd, 180, state.zodiac);
+      for (let i = 0; i < segs.length; i++) {
+        if (segs[i].sign === targetSignName && (i > 0 || segs[i].startMs > fromMs + Engine.MS.day)) {
+          // Refine within a <40-day window so SkyEngine enables binary-search refinement
+          const refStart = clamp(segs[i].startMs - 18 * Engine.MS.day, MIN_MS, MAX_MS - Engine.MS.day);
+          const refEnd = clamp(segs[i].startMs + 18 * Engine.MS.day, refStart + Engine.MS.hour, MAX_MS);
+          const refSegs = Engine.lanes(bodyId, refStart, refEnd, 40, state.zodiac);
+          const exactSeg = refSegs.find(s => s.sign === targetSignName) || segs[i];
+          const candidate = clamp(
+            exactSeg.startMs + Math.min(2 * Engine.MS.day, (exactSeg.endMs - exactSeg.startMs) * 0.25),
+            MIN_MS,
+            MAX_MS
+          );
+          return snapToDayOrHour(candidate);
+        }
+      }
+      return null;
+    }
+
+    const startSearch = clamp(fromMs + Engine.MS.hour, MIN_MS, MAX_MS - Engine.MS.day);
+    const endSearch = Math.min(MAX_MS, startSearch + scanSpan);
+    const foundForward = locateInWindow(startSearch, endSearch);
+    if (foundForward !== null) return foundForward;
+
+    const foundWrapped = locateInWindow(MIN_MS, Math.min(MAX_MS, MIN_MS + scanSpan));
+    return foundWrapped !== null ? foundWrapped : fromMs;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. INITIALIZE PERSON, 12-SIGN PICKER & STATIC CONTROLS
      ------------------------------------------------------------------------ */
   function initStaticPersonAndControls() {
-    // Populate SkyEngine.person
     const p = Engine.person;
     document.getElementById('person-vedic-lagna').textContent = p.vedic.lagna;
     document.getElementById('person-vedic-rashi').textContent = p.vedic.rashi;
@@ -490,14 +741,12 @@
     document.getElementById('person-western-moon').textContent = p.western.moon;
     document.getElementById('person-western-rising').textContent = p.western.rising;
 
-    // Update Next Birthday button label dynamically
     const nextBday = getNextBirthdayInfo();
     const nextBdayBtn = document.getElementById('btn-jump-next-bday');
     if (nextBdayBtn) {
       nextBdayBtn.textContent = `🎂 My Next Birthday (Age ${nextBday.age})`;
     }
 
-    // Position "YOU ARE HERE (TODAY)" split and Past vs Future zones on the 100-year minimap
     const todayPct = clamp(((TODAY_MS - MIN_MS) / (MAX_MS - MIN_MS)) * 100, 2, 95);
     const todayPin = document.getElementById('minimap-today-pin');
     if (todayPin) {
@@ -514,7 +763,22 @@
       futureBanner.style.left = `${((todayPct + 94) / 2).toFixed(1)}%`;
     }
 
-    // Build Zoom Level Buttons from SkyEngine.zoomLevels
+    // Build 12-Sign Picker Grid (Must-Have #8)
+    const signGrid = document.getElementById('sign-picker-grid');
+    signGrid.innerHTML = '';
+    ZODIAC_SIGNS.forEach(s => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sign-pick-btn';
+      btn.dataset.signName = s.name;
+      btn.addEventListener('click', () => {
+        state.focusedSign = s.name;
+        updateAll({ recomputeTicksAndLanes: true });
+      });
+      signGrid.appendChild(btn);
+    });
+
+    // Build Zoom Level Buttons
     const zoomContainer = document.getElementById('zoom-level-buttons');
     zoomContainer.innerHTML = '';
     Engine.zoomLevels.forEach(zl => {
@@ -529,8 +793,134 @@
     });
   }
 
+  function updateSignFocusUI(influenceData) {
+    const fMeta = influenceData.focusedSignMeta;
+    const rMeta = influenceData.risingSignMeta;
+    const myDefaultSign = getDefaultFocusedSign(state.zodiac);
+
+    // Update Focused Sign Banner Title
+    const roleNote = state.focusedSign === NATAL_SIDEREAL_RASHI && state.zodiac === 'sidereal'
+      ? ' (Your Vedic Rashi / Moon Sign)'
+      : state.focusedSign === NATAL_TROPICAL_SUN && state.zodiac === 'tropical'
+      ? ' (Your Western Sun Sign)'
+      : state.focusedSign === rMeta.name
+      ? ` (Your Natal ${state.zodiac === 'sidereal' ? 'Lagna' : 'Rising'} Sign)`
+      : '';
+    document.getElementById('focused-sign-banner-name').textContent =
+      `${fMeta.glyph} ${fMeta.name}${roleNote}`;
+
+    // Update Rising/Lagna legend chip
+    const risingChip = document.getElementById('rising-legend-chip');
+    if (risingChip) {
+      risingChip.textContent = `↑ ${state.zodiac === 'sidereal' ? 'Lagna' : 'Rising'}: ${rMeta.glyph} ${rMeta.short} (Outlined)`;
+    }
+
+    // Update 12-Sign Picker Buttons
+    document.querySelectorAll('#sign-picker-grid .sign-pick-btn').forEach(btn => {
+      const sName = btn.dataset.signName;
+      const sObj = SIGN_MAP[sName];
+      const isFocused = sName === state.focusedSign;
+      const isRising = sName === rMeta.name;
+      const isMyDefault = sName === myDefaultSign;
+
+      btn.classList.toggle('is-focused-sign', isFocused);
+      btn.classList.toggle('is-rising-sign', isRising && !isFocused);
+      btn.setAttribute('aria-pressed', isFocused ? 'true' : 'false');
+
+      const prefix = isFocused ? '★ ' : isRising ? '↑ ' : isMyDefault ? '• ' : '';
+      btn.textContent = `${prefix}${sObj.glyph} ${sObj.short}`;
+      btn.title = `${sObj.name}${isMyDefault ? ' (Your Natal Sign)' : ''}${isRising ? ' (Your Natal Lagna/Rising)' : ''}`;
+    });
+
+    // Update "In [Sign] now: ..." readout
+    const occNames = influenceData.occupants.length > 0
+      ? influenceData.occupants.map(b => `${BODY_META[b.id].glyph} ${b.id} (${Math.floor(b.degreeInSign)}°)`).join(', ')
+      : 'None occupying right now';
+    const occHtml = `<strong>In ${fMeta.name} now:</strong> ${occNames}`;
+    document.getElementById('focused-occupants-text').innerHTML = occHtml;
+    document.getElementById('influence-occupants-summary').innerHTML = occHtml;
+
+    // Update "Next time Jupiter enters [Sign]" button text
+    const jupBtn = document.getElementById('btn-jump-jupiter-sign');
+    if (jupBtn) {
+      jupBtn.textContent = `♃ Next time Jupiter enters ${fMeta.name}`;
+    }
+    const venBtn = document.getElementById('btn-jump-venus-sign');
+    if (venBtn) {
+      venBtn.textContent = `♀ Next Venus in ${fMeta.short}`;
+    }
+    const marBtn = document.getElementById('btn-jump-mars-sign');
+    if (marBtn) {
+      marBtn.textContent = `♂ Next Mars in ${fMeta.short}`;
+    }
+    const laneLegend = document.getElementById('lane-focus-legend');
+    if (laneLegend) {
+      laneLegend.textContent = `★ Hatched gold segments on lanes = Planet is in ${fMeta.glyph} ${fMeta.name}`;
+    }
+
+    // Update "How [Sign] is affected right now" Card
+    const shortDate = formatKarachiDateShort(state.currentMs);
+    document.getElementById('influence-card-title').textContent =
+      `How ${fMeta.glyph} ${fMeta.name} is affected on ${shortDate}`;
+    document.getElementById('influence-card-subtitle').textContent =
+      state.zodiac === 'sidereal'
+        ? 'Vedic Occupancy & Graha Drishti (Inclusive 7th + Mars 4/8, Jupiter 5/9, Saturn 3/10, Rahu/Ketu 5/9)'
+        : 'Western Sign Occupancy & Aspects (Conjunction 1st, Sextile 3/11, Square 4/10, Trine 5/9, Opposition 7th)';
+
+    const toneBadge = document.getElementById('overall-tone-badge');
+    toneBadge.className = `overall-tone-badge tone-${influenceData.overallTone}`;
+    document.getElementById('overall-tone-icon').textContent = influenceData.overallIcon;
+    document.getElementById('overall-tone-text').textContent = influenceData.overallLabel;
+
+    const gridEl = document.getElementById('influence-items-grid');
+    if (influenceData.influences.length === 0) {
+      gridEl.innerHTML = `
+        <div class="influence-item-card" style="grid-column: 1 / -1;">
+          <div class="influence-item-head">
+            <span class="influence-planet-tag">✦ Clear &amp; Unaspected Sky Sector</span>
+            <span class="influence-tone-chip tone-mixed">◆ Neutral / Quiet</span>
+          </div>
+          <p class="influence-desc">No major traditional planets are occupying or casting direct sign aspects onto ${fMeta.name} at this moment.</p>
+        </div>
+      `;
+    } else {
+      gridEl.innerHTML = influenceData.influences
+        .map(inf => {
+          const arrowSym = inf.isOccupying ? '━━▶ Solid' : '╌╌▶ Dashed';
+          return `
+            <div class="influence-item-card" data-object-id="${inf.bodyId}" role="button" tabindex="0" title="Tap to inspect ${inf.meta.title}">
+              <div class="influence-item-head">
+                <span class="influence-planet-tag">
+                  <span style="color:${inf.meta.color}">${inf.meta.glyph}</span>
+                  <span>${inf.bodyId} in ${inf.body.sign}</span>
+                </span>
+                <span class="influence-tone-chip tone-${inf.tone}">${inf.toneBadgeText}</span>
+              </div>
+              <div class="influence-aspect-type">${arrowSym} · ${inf.aspectLabel}</div>
+              <p class="influence-desc">${inf.explanation}</p>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Overall tone summary footer sentence
+    const supList = influenceData.influences.filter(i => i.tone === 'supportive').map(i => i.bodyId);
+    const chalList = influenceData.influences.filter(i => i.tone === 'challenging').map(i => i.bodyId);
+    const footerEl = document.getElementById('influence-overall-explanation');
+    if (footerEl) {
+      if (influenceData.overallTone === 'supportive') {
+        footerEl.innerHTML = `<strong>✦ Supportive Window for ${fMeta.name}:</strong> Benefic/softened influences (${supList.join(', ') || 'harmonious flow'}) outweigh challenges (${chalList.join(', ') || 'none'}).`;
+      } else if (influenceData.overallTone === 'challenging') {
+        footerEl.innerHTML = `<strong>▲ High-Intensity Window for ${fMeta.name}:</strong> Challenging/sharpened influences (${chalList.join(', ')}) call for patience; supported by (${supList.join(', ') || 'inner steadiness'}).`;
+      } else {
+        footerEl.innerHTML = `<strong>◆ Balanced Window for ${fMeta.name}:</strong> Supportive (${supList.join(', ') || 'none'}) and challenging (${chalList.join(', ') || 'none'}) forces are evenly poised.`;
+      }
+    }
+  }
+
   /* ------------------------------------------------------------------------
-     5. SKY COMPASS & ASTROLABE DIAL SVG RENDERER
+     6. SKY COMPASS & ASTROLABE DIAL SVG RENDERER (WITH SIGN HIGHLIGHTS & ARROWS)
      ------------------------------------------------------------------------ */
   const CX = 340;
   const CY = 340;
@@ -550,7 +940,8 @@
       x: CX - r * Math.sin(theta),
       y: CY - r * Math.cos(theta),
       r,
-      theta
+      theta,
+      altitude
     };
   }
 
@@ -561,6 +952,79 @@
       y: CY + r * Math.sin(delta),
       delta
     };
+  }
+
+  /**
+   * Extracts the projected ecliptic arc points and midpoint for a given signIndex (0..11)
+   * on the Sky Compass.
+   */
+  function getSignEclipticArc(frame, signIndex, rot) {
+    const bounds = frame.ecliptic.boundaries;
+    const bStart = bounds[signIndex];
+    const bEnd = bounds[(signIndex + 1) % 12];
+    if (!bStart || !bEnd) return { points: [], midPt: null };
+
+    const startTrop = bStart.tropicalLongitude;
+    const innerPts = [];
+
+    for (const ep of frame.ecliptic.points) {
+      const d = norm360(ep.longitude - startTrop);
+      if (d > 0.2 && d < 29.8) {
+        innerPts.push({ d, position: ep.position });
+      }
+    }
+    innerPts.sort((a, b) => a.d - b.d);
+
+    const rawPositions = [
+      bStart.position,
+      ...innerPts.map(x => x.position),
+      bEnd.position
+    ];
+
+    const projPts = rawPositions.map(pos => projectSkyCompass(pos.azimuth, pos.altitude, rot));
+    const midIdx = Math.floor(projPts.length / 2);
+    return {
+      points: projPts,
+      midPt: projPts[midIdx] || projPts[0]
+    };
+  }
+
+  /**
+   * Builds a shortened directed SVG line from (x1, y1) to (x2, y2) so the arrow
+   * starts outside the planet badge and lands at the edge of the target sign badge.
+   */
+  function buildDirectedArrowLine(x1, y1, x2, y2, padStart, padEnd, isOccupying, tone) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    if (dist < padStart + padEnd + 10) return '';
+
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const sx = x1 + ux * padStart;
+    const sy = y1 + uy * padStart;
+    const ex = x2 - ux * padEnd;
+    const ey = y2 - uy * padEnd;
+
+    const strokeColor = tone === 'supportive'
+      ? '#34d399'
+      : tone === 'challenging'
+      ? '#fb7185'
+      : '#fbbf24';
+    const markerId = tone === 'supportive'
+      ? 'arrowSupportive'
+      : tone === 'challenging'
+      ? 'arrowChallenging'
+      : 'arrowMixed';
+
+    return `
+      <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"
+            stroke="${strokeColor}"
+            stroke-width="${isOccupying ? '2.4' : '1.7'}"
+            stroke-dasharray="${isOccupying ? 'none' : '6 4'}"
+            marker-end="url(#${markerId})"
+            opacity="${isOccupying ? '0.96' : '0.82'}" />
+    `;
   }
 
   function decollideBadges(items, minSep, maxRadius) {
@@ -636,17 +1100,17 @@
     }
   }
 
-  function renderSkyCompassSVG(frame) {
+  function renderSkyCompassSVG(frame, influenceData) {
     const rot = state.manualHeadingDeg;
     const parts = [];
 
-    // 1. Outer Compass Bezel & Nadir Ring (rich dark obsidian/sapphire so stars & glyphs always pop)
+    // 1. Outer Compass Bezel & Nadir Ring
     parts.push(`
       <circle cx="${CX}" cy="${CY}" r="${R_BEZEL + 14}" fill="var(--dial-bezel)" stroke="var(--dial-bezel-stroke)" stroke-width="2" />
       <circle cx="${CX}" cy="${CY}" r="${R_NADIR}" fill="var(--dial-nadir-bg)" stroke="rgba(234, 185, 101, 0.28)" stroke-width="1" stroke-dasharray="4 4" />
     `);
 
-    // 2. Azimuth degree ticks & 8 Cardinal/Intercardinal Directions on Outer Bezel
+    // 2. Azimuth degree ticks & 8 Cardinal/Intercardinal Directions
     for (let az = 0; az < 360; az += 10) {
       const theta = ((az - rot) * Math.PI) / 180;
       const isCardinal = az % 90 === 0;
@@ -688,7 +1152,6 @@
       <circle cx="${CX}" cy="${CY}" r="${R_HORIZON}" fill="url(#skyDomeGrad)" stroke="#eab965" stroke-width="2" />
     `);
 
-    // Directional solar horizon glow
     const sunBody = frame.bodies.find(b => b.id === 'Sun');
     if (sunBody && frame.sunAltitude > -18) {
       const sunPt = projectSkyCompass(sunBody.azimuth, Math.max(0, sunBody.altitude), rot);
@@ -712,7 +1175,7 @@
       <text x="${CX + 4}" y="${(CY - r60 + 10).toFixed(1)}" fill="rgba(255,255,255,0.38)" font-size="8" font-family="var(--font-mono)">60°</text>
     `);
 
-    // 5. Ecliptic Path & Zodiac Sign Boundaries
+    // 5. Base Ecliptic Path
     const eclPts = frame.ecliptic.points;
     for (let i = 0; i < eclPts.length - 1; i++) {
       const p1 = eclPts[i].position;
@@ -727,12 +1190,45 @@
       const isAbove = p1.altitude >= 0 || p2.altitude >= 0;
       parts.push(`
         <line x1="${c1.x.toFixed(1)}" y1="${c1.y.toFixed(1)}" x2="${c2.x.toFixed(1)}" y2="${c2.y.toFixed(1)}"
-              stroke="#f6c15c" stroke-width="${isAbove ? 2.2 : 1.3}"
+              stroke="#f6c15c" stroke-width="${isAbove ? 2.0 : 1.2}"
               stroke-dasharray="${isAbove ? 'none' : '4 4'}"
-              opacity="${isAbove ? 0.85 : 0.42}" />
+              opacity="${isAbove ? 0.72 : 0.36}" />
       `);
     }
 
+    // 5B. MUST-HAVE #8: Highlight Natal Lagna/Rising Sign Arc (Outlined/Dashed) & Focused Sign Arc (Glowing/Thick Fill + Name)
+    const fMeta = influenceData.focusedSignMeta;
+    const rMeta = influenceData.risingSignMeta;
+
+    // Draw Natal Lagna/Rising Arc (distinguished by dashed double-outline)
+    const risingArc = getSignEclipticArc(frame, rMeta.index, rot);
+    for (let i = 0; i < risingArc.points.length - 1; i++) {
+      const p1 = risingArc.points[i];
+      const p2 = risingArc.points[i + 1];
+      if (Math.hypot(p2.x - p1.x, p2.y - p1.y) > 130) continue;
+      if (p1.altitude < 0 && p2.altitude < 0 && !state.showBelowHorizon) continue;
+      parts.push(`
+        <line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}"
+              stroke="#38bdf8" stroke-width="6.5" stroke-dasharray="5 3" stroke-linecap="round" opacity="0.88" />
+      `);
+    }
+
+    // Draw Focused Sign Arc (thick glowing golden-amber ribbon + core fill)
+    const focusArc = getSignEclipticArc(frame, fMeta.index, rot);
+    for (let i = 0; i < focusArc.points.length - 1; i++) {
+      const p1 = focusArc.points[i];
+      const p2 = focusArc.points[i + 1];
+      if (Math.hypot(p2.x - p1.x, p2.y - p1.y) > 130) continue;
+      if (p1.altitude < 0 && p2.altitude < 0 && !state.showBelowHorizon) continue;
+      parts.push(`
+        <line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}"
+              stroke="rgba(234, 185, 101, 0.38)" stroke-width="13" stroke-linecap="round" />
+        <line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}"
+              stroke="#ffd98e" stroke-width="5.5" stroke-linecap="round" />
+      `);
+    }
+
+    // Ecliptic Sign Boundaries & Badges (with prominent named pill for Focused Sign & Outlined pill for Lagna/Rising)
     const bounds = frame.ecliptic.boundaries;
     for (let i = 0; i < bounds.length; i++) {
       const bCurr = bounds[i];
@@ -748,9 +1244,34 @@
         const my = (ptB.y + cNext.y) / 2;
         const signMeta = SIGN_MAP[bCurr.sign];
         const midAbove = (bCurr.position.altitude + bNext.position.altitude) / 2 >= 0;
-        if (midAbove || state.showBelowHorizon) {
+        const isFocusSign = bCurr.sign === fMeta.name;
+        const isRisingSign = bCurr.sign === rMeta.name;
+
+        if (isFocusSign) {
+          const pillText = `★ ${signMeta.glyph} ${signMeta.name.toUpperCase()}`;
+          const pillW = pillText.length * 6.2 + 12;
           parts.push(`
-            <g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)})" opacity="${midAbove ? 0.92 : 0.5}">
+            <g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)})">
+              <rect x="${(-pillW / 2).toFixed(1)}" y="-11" width="${pillW.toFixed(1)}" height="22" rx="11"
+                    fill="#eab965" stroke="#ffffff" stroke-width="1.8" />
+              <text x="0" y="0.5" text-anchor="middle" dominant-baseline="central"
+                    fill="#080c14" font-size="9.5" font-weight="800" font-family="var(--font-mono)">${pillText}</text>
+            </g>
+          `);
+        } else if (isRisingSign) {
+          const pillText = `↑ ${signMeta.glyph} ${signMeta.short.toUpperCase()}`;
+          const pillW = 48;
+          parts.push(`
+            <g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)})">
+              <rect x="${(-pillW / 2).toFixed(1)}" y="-10" width="${pillW}" height="20" rx="10"
+                    fill="#091326" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 2" />
+              <text x="0" y="0.5" text-anchor="middle" dominant-baseline="central"
+                    fill="#7dd3fc" font-size="8.5" font-weight="800" font-family="var(--font-mono)">${pillText}</text>
+            </g>
+          `);
+        } else if (midAbove || state.showBelowHorizon) {
+          parts.push(`
+            <g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)})" opacity="${midAbove ? 0.9 : 0.48}">
               <circle cx="0" cy="0" r="8.5" fill="#0b1326" stroke="#f6c15c" stroke-width="1" />
               <text x="0" y="0.5" text-anchor="middle" dominant-baseline="central" fill="#ffd584" font-size="10" font-weight="700">${signMeta ? signMeta.glyph : ''}</text>
             </g>
@@ -759,7 +1280,7 @@
       }
     }
 
-    // 6. Pre-calculate Planet Badges first so Star Labels avoid colliding with Planets
+    // 6. Pre-calculate Planet Badges
     const visibleBodies = frame.bodies.filter(b => b.altitude >= 0 || state.showBelowHorizon);
     const rawPlanetNodes = visibleBodies.map(b => {
       const pt = projectSkyCompass(b.azimuth, b.altitude, rot);
@@ -779,7 +1300,29 @@
       r: 20
     }));
 
-    // 7. Render Bright Stars & 27 Nakshatra Yogataras (with Nakshatra numbers 1–27)
+    // 6B. MUST-HAVE #8: Draw Solid (Occupying) & Dashed (Aspecting) Influence Lines/Arrows to Focused Sign Arc
+    if (focusArc.midPt) {
+      const targetX = focusArc.midPt.x;
+      const targetY = focusArc.midPt.y;
+      for (const inf of influenceData.influences) {
+        const pNode = decollidedPlanets.find(p => p.id === inf.bodyId);
+        if (!pNode) continue;
+        parts.push(
+          buildDirectedArrowLine(
+            pNode.lx,
+            pNode.ly,
+            targetX,
+            targetY,
+            17,
+            22,
+            inf.isOccupying,
+            inf.tone
+          )
+        );
+      }
+    }
+
+    // 7. Render Bright Stars & 27 Nakshatra Yogataras
     for (const star of frame.stars) {
       const isAbove = star.altitude >= 0;
       if (!isAbove && !state.showBelowHorizon) continue;
@@ -891,12 +1434,13 @@
       }
     }
 
-    // 10. Render Planet & Node Medallions (Sun to Pluto + Rahu/Ketu)
+    // 10. Render Planet & Node Medallions
     for (const p of decollidedPlanets) {
       const b = p.body;
       const meta = BODY_META[p.id];
       const signMeta = SIGN_MAP[b.sign];
       const isSelected = state.selectedObjectId === p.id;
+      const isInFocusSign = b.sign === fMeta.name;
       const rBadge = p.id === 'Sun' || p.id === 'Moon' ? 15 : 13.5;
 
       parts.push(`
@@ -905,7 +1449,8 @@
            aria-label="${meta.title} in ${b.sign} ${Math.floor(b.degreeInSign)} degrees, altitude ${Math.round(b.altitude)} degrees"
            transform="translate(${p.lx.toFixed(1)}, ${p.ly.toFixed(1)})"
            opacity="${p.above ? 1 : 0.8}">
-          <circle class="focus-halo" cx="0" cy="0" r="${rBadge + 5}" fill="none" opacity="${isSelected ? 1 : 0}" stroke="#38bdf8" stroke-width="2.5" />
+          <circle class="focus-halo" cx="0" cy="0" r="${rBadge + 5}" fill="none" opacity="${isSelected || isInFocusSign ? 1 : 0}"
+                  stroke="${isSelected ? '#38bdf8' : '#ffd98e'}" stroke-width="2.2" />
           <circle cx="0" cy="0" r="${rBadge}" fill="${isSelected ? meta.color : '#0e172c'}"
                   stroke="${meta.color}" stroke-width="${isSelected ? 2.5 : 1.8}"
                   stroke-dasharray="${p.above ? 'none' : '3 2'}" />
@@ -918,7 +1463,7 @@
           }
           <text x="0" y="${rBadge + 8}" text-anchor="middle" dominant-baseline="central"
                 fill="#f8fafc" font-size="8.5" font-weight="700" font-family="var(--font-mono)"
-                style="paint-order:stroke;stroke:#060b16;stroke-width:2.8px;stroke-linejoin:round;">${meta.short} ${signMeta ? signMeta.glyph : ''}${Math.floor(b.degreeInSign)}°</text>
+                style="paint-order:stroke;stroke:#060b16;stroke-width:2.8px;stroke-linejoin:round;">${isInFocusSign ? '★' : ''}${meta.short} ${signMeta ? signMeta.glyph : ''}${Math.floor(b.degreeInSign)}°</text>
         </g>
       `);
     }
@@ -926,7 +1471,7 @@
     return parts.join('');
   }
 
-  function renderAstrolabeSVG(frame) {
+  function renderAstrolabeSVG(frame, influenceData) {
     const rot = state.manualHeadingDeg;
     const ascLon = state.zodiac === 'sidereal'
       ? norm360(frame.ascendant.tropical - frame.ayanamsa)
@@ -941,6 +1486,9 @@
     const R_PLANET_RING = 182;
     const R_NATAL_RING = 134;
     const R_INNER_HUB = 82;
+
+    const fMeta = influenceData.focusedSignMeta;
+    const rMeta = influenceData.risingSignMeta;
 
     const parts = [];
 
@@ -957,7 +1505,7 @@
             fill="rgba(56, 189, 248, 0.06)" pointer-events="none" />
     `);
 
-    // 2. 12 Counter-Clockwise Zodiac Sign Sectors
+    // 2. 12 Counter-Clockwise Zodiac Sign Sectors (with Focused Sign Filled + Hatched, Lagna/Rising Outlined)
     const elemFills = {
       fire: 'rgba(239, 68, 68, 0.16)',
       earth: 'rgba(16, 185, 129, 0.16)',
@@ -970,6 +1518,9 @@
       const lonStart = s * 30;
       const lonEnd = (s + 1) * 30;
       const lonMid = lonStart + 15;
+
+      const isFocused = sign.name === fMeta.name;
+      const isRising = sign.name === rMeta.name;
 
       const p1Out = projectAstrolabe(lonStart, ascLon, R_SIGN_OUT, rot);
       const p2Out = projectAstrolabe(lonEnd, ascLon, R_SIGN_OUT, rot);
@@ -985,16 +1536,27 @@
       ].join(' ');
 
       parts.push(`
-        <path d="${sectorPath}" fill="${elemFills[sign.element]}" stroke="var(--dial-bezel-stroke)" stroke-width="1.2" />
+        <path d="${sectorPath}"
+              fill="${isFocused ? 'url(#focusSignHatch)' : elemFills[sign.element]}"
+              stroke="${isFocused ? '#ffd98e' : isRising ? '#38bdf8' : 'var(--dial-bezel-stroke)'}"
+              stroke-width="${isFocused ? '3.2' : isRising ? '2.6' : '1.2'}"
+              stroke-dasharray="${isRising && !isFocused ? '6 3' : 'none'}" />
       `);
 
-      const pMidGlyph = projectAstrolabe(lonMid, ascLon, (R_SIGN_OUT + R_SIGN_IN) / 2 + 5, rot);
+      const pMidGlyph = projectAstrolabe(lonMid, ascLon, (R_SIGN_OUT + R_SIGN_IN) / 2 + 6, rot);
       const pMidName = projectAstrolabe(lonMid, ascLon, (R_SIGN_OUT + R_SIGN_IN) / 2 - 11, rot);
+      const nameTag = isFocused
+        ? `★ ${sign.name.toUpperCase()}`
+        : isRising
+        ? `↑ ${sign.short.toUpperCase()}`
+        : sign.short.toUpperCase();
+
       parts.push(`
         <text x="${pMidGlyph.x.toFixed(1)}" y="${pMidGlyph.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central"
-              fill="var(--dial-text)" font-size="16" font-weight="800">${sign.glyph}</text>
+              fill="${isFocused ? 'var(--text-accent)' : 'var(--dial-text)'}" font-size="${isFocused ? 18 : 16}" font-weight="800">${sign.glyph}</text>
         <text x="${pMidName.x.toFixed(1)}" y="${pMidName.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central"
-              fill="var(--dial-muted)" font-size="8" font-family="var(--font-mono)" font-weight="700">${sign.short.toUpperCase()}</text>
+              fill="${isFocused ? 'var(--dial-text)' : isRising ? '#38bdf8' : 'var(--dial-muted)'}"
+              font-size="${isFocused ? 8.5 : 8}" font-family="var(--font-mono)" font-weight="800">${nameTag}</text>
       `);
 
       for (let d = 0; d < 30; d += 5) {
@@ -1033,11 +1595,11 @@
     const ascInfo = signAndDegFromLongitude(ascLon);
     parts.push(`
       <text x="${CX}" y="${CY - 16}" text-anchor="middle" fill="var(--text-accent)" font-family="var(--font-display)" font-size="10.5" font-weight="800">ASTROLABE</text>
-      <text x="${CX}" y="${CY + 1}" text-anchor="middle" fill="var(--dial-text)" font-family="var(--font-mono)" font-size="9.5" font-weight="700">${state.zodiac.toUpperCase()}</text>
+      <text x="${CX}" y="${CY + 1}" text-anchor="middle" fill="var(--dial-text)" font-family="var(--font-mono)" font-size="9.5" font-weight="700">★ ${fMeta.short.toUpperCase()}</text>
       <text x="${CX}" y="${CY + 16}" text-anchor="middle" fill="var(--dial-muted)" font-family="var(--font-mono)" font-size="8">ASC ${ascInfo.signObj.short} ${Math.floor(ascInfo.degreeInSign)}°</text>
     `);
 
-    // 4. Natal Reference Pips on R_NATAL_RING
+    // 4. Natal Reference Pips
     const natalFrame = state.zodiac === 'sidereal' ? natalFrameSidereal : natalFrameTropical;
     for (const nb of natalFrame.bodies) {
       const nLon = state.zodiac === 'sidereal' ? nb.sidereal : nb.tropical;
@@ -1081,7 +1643,7 @@
       </g>
     `);
 
-    // 6. Planets Riding on the Ring (with angular & radial de-collision)
+    // 6. Planets Riding on the Ring
     const rawAstrolabePlanets = frame.bodies.map(b => {
       const bLon = state.zodiac === 'sidereal' ? b.sidereal : b.tropical;
       const ptRing = projectAstrolabe(bLon, ascLon, R_SIGN_IN, rot);
@@ -1099,6 +1661,25 @@
 
     const decollidedAstroPlanets = decollideBadges(rawAstrolabePlanets, 34, R_SIGN_IN - 16);
 
+    // 6B. MUST-HAVE #8: Draw Solid (Occupying) & Dashed (Aspecting) Influence Lines/Arrows to Focused Sign Sector
+    const focusSectorTarget = projectAstrolabe(fMeta.index * 30 + 15, ascLon, R_SIGN_IN - 3, rot);
+    for (const inf of influenceData.influences) {
+      const pNode = decollidedAstroPlanets.find(p => p.id === inf.bodyId);
+      if (!pNode) continue;
+      parts.push(
+        buildDirectedArrowLine(
+          pNode.lx,
+          pNode.ly,
+          focusSectorTarget.x,
+          focusSectorTarget.y,
+          16,
+          6,
+          inf.isOccupying,
+          inf.tone
+        )
+      );
+    }
+
     for (const p of decollidedAstroPlanets) {
       const meta = BODY_META[p.id];
       parts.push(`
@@ -1113,6 +1694,7 @@
       const meta = BODY_META[p.id];
       const signMeta = SIGN_MAP[b.sign];
       const isSelected = state.selectedObjectId === p.id;
+      const isInFocusSign = b.sign === fMeta.name;
       const rBadge = p.id === 'Sun' || p.id === 'Moon' ? 15 : 13.5;
 
       parts.push(`
@@ -1120,7 +1702,8 @@
            data-object-id="${p.id}"
            aria-label="${meta.title} in ${b.sign} ${formatDegMin(b.degreeInSign)}"
            transform="translate(${p.lx.toFixed(1)}, ${p.ly.toFixed(1)})">
-          <circle class="focus-halo" cx="0" cy="0" r="${rBadge + 5}" fill="none" opacity="${isSelected ? 1 : 0}" stroke="#38bdf8" stroke-width="2.5" />
+          <circle class="focus-halo" cx="0" cy="0" r="${rBadge + 5}" fill="none" opacity="${isSelected || isInFocusSign ? 1 : 0}"
+                  stroke="${isSelected ? '#38bdf8' : '#ffd98e'}" stroke-width="2.2" />
           <circle cx="0" cy="0" r="${rBadge}" fill="${isSelected ? meta.color : '#0e172c'}"
                   stroke="${meta.color}" stroke-width="${isSelected ? 2.5 : 1.8}" />
           <text x="0" y="-1" text-anchor="middle" dominant-baseline="central"
@@ -1128,7 +1711,7 @@
                 font-size="${p.id === 'Sun' ? '13.5' : '12'}" font-weight="800">${meta.glyph}</text>
           <text x="0" y="${rBadge + 8}" text-anchor="middle" dominant-baseline="central"
                 fill="var(--dial-text)" font-size="8.5" font-weight="700" font-family="var(--font-mono)"
-                style="paint-order:stroke;stroke:var(--bg-card);stroke-width:2.5px;stroke-linejoin:round;">${signMeta ? signMeta.glyph : ''}${Math.floor(b.degreeInSign)}°</text>
+                style="paint-order:stroke;stroke:var(--bg-card);stroke-width:2.5px;stroke-linejoin:round;">${isInFocusSign ? '★' : ''}${signMeta ? signMeta.glyph : ''}${Math.floor(b.degreeInSign)}°</text>
         </g>
       `);
     }
@@ -1136,13 +1719,13 @@
     return parts.join('');
   }
 
-  function renderCompassStage(frame) {
+  function renderCompassStage(frame, influenceData) {
     updateAtmosphereGradients(frame);
     const rootLayer = document.getElementById('svg-root-layer');
     if (state.compassView === 'compass') {
-      rootLayer.innerHTML = renderSkyCompassSVG(frame);
+      rootLayer.innerHTML = renderSkyCompassSVG(frame, influenceData);
     } else {
-      rootLayer.innerHTML = renderAstrolabeSVG(frame);
+      rootLayer.innerHTML = renderAstrolabeSVG(frame, influenceData);
     }
 
     const hdg = Math.round(norm360(state.manualHeadingDeg));
@@ -1161,7 +1744,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. QUICK ROSTER & OBJECT DETAIL INSPECTOR CARD
+     7. QUICK ROSTER & OBJECT DETAIL INSPECTOR CARD
      ------------------------------------------------------------------------ */
   function renderQuickRoster(frame) {
     const container = document.getElementById('quick-roster-pills');
@@ -1396,21 +1979,22 @@
         ? (vTr ? `H${vTr.houseFromLagna}` : `H${wTr ? wTr.natalHouse : '-'}`)
         : (wTr ? `H${wTr.natalHouse}` : `H${vTr ? vTr.houseFromLagna : '-'}`);
       const isSel = state.selectedObjectId === id ? ' is-selected' : '';
+      const isFocus = b.sign === state.focusedSign ? '★' : '';
       return `
         <button type="button" class="transit-row-btn${isSel}" data-object-id="${id}">
           <span class="transit-body-name"><span style="color:${meta.color}">${meta.glyph}</span> ${meta.short}</span>
-          <span class="transit-sign-house">${sMeta ? sMeta.glyph : ''} ${sMeta ? sMeta.short : b.sign} ${Math.floor(b.degreeInSign)}° · ${houseTag}</span>
+          <span class="transit-sign-house">${isFocus}${sMeta ? sMeta.glyph : ''} ${sMeta ? sMeta.short : b.sign} ${Math.floor(b.degreeInSign)}° · ${houseTag}</span>
         </button>
       `;
     }).join('');
 
     document.querySelectorAll('.pillar-card').forEach(btn => {
-      btn.classList.toggle('is-selected', btn.dataset.selectObject === state.selectedObjectId);
+      btn.classList.toggle('is-selected', btn.dataset.focusSign === state.focusedSign);
     });
   }
 
   /* ------------------------------------------------------------------------
-     7. LIFETIME TIMELINE & MEMOISED PLANET LANES
+     8. LIFETIME TIMELINE & MEMOISED PLANET LANES (WITH FOCUSED SIGN MARKING)
      ------------------------------------------------------------------------ */
   const LANE_SAMPLES = 90;
 
@@ -1433,7 +2017,6 @@
     document.getElementById('readout-age-days').textContent =
       `${age.totalDays.toLocaleString()} total days`;
 
-    // Update "YOU ARE HERE" vs "YOUR FUTURE" vs "PAST" Era Status Pill
     const eraPill = document.getElementById('era-status-pill');
     const diffFromTodayDays = Math.round((state.currentMs - TODAY_MS) / Engine.MS.day);
     if (Math.abs(state.currentMs - Engine.birthMs) < Engine.MS.day * 0.5) {
@@ -1470,7 +2053,6 @@
     document.getElementById('step-unit-badge').textContent = isHourStep ? '±1h' : '±1d';
     document.getElementById('footer-step-text').textContent = isHourStep ? '1 hour' : '1 day';
 
-    // Update 100-year macro minimap window & playhead knob
     const winStartPct = ((state.viewStartMs - MIN_MS) / (MAX_MS - MIN_MS)) * 100;
     const winWidthPct = Math.max(0.8, (state.viewSpanMs / (MAX_MS - MIN_MS)) * 100);
     const minimapWin = document.getElementById('minimap-window');
@@ -1484,7 +2066,6 @@
       thumbPill.textContent = `◀ Age ${age.years}y ▶`;
     }
 
-    // Update Playhead Line & Draggable Knob inside zoomed viewport
     const playheadLine = document.getElementById('playhead-line');
     const playheadKnob = document.getElementById('playhead-knob');
     const relPct = ((state.currentMs - state.viewStartMs) / state.viewSpanMs) * 100;
@@ -1506,7 +2087,6 @@
 
     const html = [];
 
-    // Future shading inside the calendar ruler after TODAY_MS
     const todayPct = ((TODAY_MS - state.viewStartMs) / state.viewSpanMs) * 100;
     if (todayPct < 100) {
       const futureLeft = clamp(todayPct, 0, 100);
@@ -1527,7 +2107,6 @@
       }
     }
 
-    // Special Birth & "YOU ARE HERE (TODAY)" Markers when inside visible window
     const birthPct = ((Engine.birthMs - state.viewStartMs) / state.viewSpanMs) * 100;
     if (birthPct >= 0 && birthPct <= 100) {
       html.push(`<div class="special-pin pin-birth" style="left:${clamp(birthPct, 3, 97).toFixed(2)}%">★ Birth</div>`);
@@ -1588,6 +2167,7 @@
         const bodyFrame = frame.bodies.find(b => b.id === row.bodyId);
         const currSignMeta = bodyFrame ? SIGN_MAP[bodyFrame.sign] : null;
         const isSel = state.selectedObjectId === row.bodyId ? ' is-selected' : '';
+        const currInFocus = bodyFrame && bodyFrame.sign === state.focusedSign;
 
         const segsHtml = row.segments
           .map(seg => {
@@ -1597,16 +2177,22 @@
             if (widthPct <= 0.05) return '';
 
             const sMeta = SIGN_MAP[seg.sign] || ZODIAC_SIGNS[seg.signIndex];
+            const isFocusSeg = seg.sign === state.focusedSign;
             const pxWidth = (widthPct / 100) * widthPx;
-            const segLabel = pxWidth >= 48
-              ? `${sMeta.glyph} ${sMeta.short}`
+
+            // Never rely on color alone: prefix focused sign segments with ★ and use hatched CSS pattern + border
+            const prefix = isFocusSeg ? '★ ' : '';
+            const segLabel = pxWidth >= 52
+              ? `${prefix}${sMeta.glyph} ${sMeta.short}`
               : pxWidth >= 18
-              ? `${sMeta.glyph}`
+              ? `${isFocusSeg ? '★' : ''}${sMeta.glyph}`
+              : isFocusSeg && pxWidth >= 8
+              ? '★'
               : '';
 
-            return `<div class="lane-segment elem-${sMeta.element}"
+            return `<div class="lane-segment elem-${sMeta.element}${isFocusSeg ? ' is-focused-sign-seg' : ''}"
                          style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;"
-                         title="${row.bodyId} in ${seg.sign}">${segLabel}</div>`;
+                         title="${row.bodyId} in ${seg.sign}${isFocusSeg ? ' (FOCUSED SIGN)' : ''}">${segLabel}</div>`;
           })
           .join('');
 
@@ -1615,7 +2201,7 @@
             <div class="lane-label-gutter" role="button" tabindex="0" data-object-id="${row.bodyId}"
                  title="Tap to inspect ${meta.title}">
               <span class="lane-body-id"><span style="color:${meta.color}">${meta.glyph}</span> ${meta.short}</span>
-              <span class="lane-current-sign">${currSignMeta ? currSignMeta.glyph : ''}</span>
+              <span class="lane-current-sign">${currInFocus ? '★' : ''}${currSignMeta ? currSignMeta.glyph : ''}</span>
             </div>
             <div class="lane-segments-track" data-body-id="${row.bodyId}">
               ${segsHtml}
@@ -1646,7 +2232,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. MASTER RENDER CYCLE (Single SkyEngine.frame() call per update)
+     9. MASTER RENDER CYCLE (Single SkyEngine.frame() call per update)
      ------------------------------------------------------------------------ */
   function updateAll(options = { recomputeTicksAndLanes: true }) {
     state.currentMs = clamp(state.currentMs, MIN_MS, MAX_MS);
@@ -1659,7 +2245,11 @@
     });
     state.currentFrame = frame;
 
-    renderCompassStage(frame);
+    const influenceData = computeSignInfluences(frame, state.focusedSign, state.zodiac);
+    state.currentInfluences = influenceData;
+
+    updateSignFocusUI(influenceData);
+    renderCompassStage(frame, influenceData);
     updateDetailCard(frame);
     updateChronometerAndAria();
 
@@ -1672,14 +2262,15 @@
         if (rowEl) {
           const bf = frame.bodies.find(b => b.id === bodyId);
           const sm = bf ? SIGN_MAP[bf.sign] : null;
-          rowEl.textContent = sm ? sm.glyph : '';
+          const inF = bf && bf.sign === state.focusedSign ? '★' : '';
+          rowEl.textContent = sm ? `${inF}${sm.glyph}` : '';
         }
       }
     }
   }
 
   /* ------------------------------------------------------------------------
-     9. TIMELINE ZOOM, PAN, MOMENTUM INERTIA, DAY-SNAP & PLAYBACK
+     10. TIMELINE ZOOM, PAN, MOMENTUM INERTIA, DAY-SNAP & PLAYBACK
      ------------------------------------------------------------------------ */
   function stopInertia() {
     if (state.inertiaRafId !== null) {
@@ -1710,7 +2301,7 @@
       const deltaMs = state.inertiaVelocityMsPerSec * dt;
       state.viewStartMs = clamp(state.viewStartMs + deltaMs, MIN_MS, MAX_MS - state.viewSpanMs);
       state.currentMs = clamp(state.currentMs + deltaMs, MIN_MS, MAX_MS);
-      state.inertiaVelocityMsPerSec *= Math.pow(0.002, dt); // snappy ~350ms coast then day-snap
+      state.inertiaVelocityMsPerSec *= Math.pow(0.002, dt);
 
       if (
         Math.abs(state.inertiaVelocityMsPerSec) < state.viewSpanMs * 0.08 ||
@@ -1859,7 +2450,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     10. EVENT LISTENERS & INTERACTION BINDINGS
+     11. EVENT LISTENERS & INTERACTION BINDINGS
      ------------------------------------------------------------------------ */
   function bindEvents() {
     const pitchPanel = document.getElementById('pitch-panel');
@@ -1870,11 +2461,12 @@
         : '▸ Hackathon Pitch & Judging Rubric (Click to expand)';
     });
 
-    // Zodiac System Toggle
+    // Zodiac System Toggle (Sidereal -> Pisces default focus; Tropical -> Libra default focus)
     const btnSid = document.getElementById('btn-zodiac-sidereal');
     const btnTrop = document.getElementById('btn-zodiac-tropical');
     function setZodiac(sys) {
       state.zodiac = sys;
+      state.focusedSign = getDefaultFocusedSign(sys);
       btnSid.setAttribute('aria-pressed', sys === 'sidereal' ? 'true' : 'false');
       btnTrop.setAttribute('aria-pressed', sys === 'tropical' ? 'true' : 'false');
       document.getElementById('tradition-box-vedic').classList.toggle('is-highlighted', sys === 'sidereal');
@@ -1884,6 +2476,12 @@
     btnSid.addEventListener('click', () => setZodiac('sidereal'));
     btnTrop.addEventListener('click', () => setZodiac('tropical'));
     document.getElementById('tradition-box-vedic').classList.add('is-highlighted');
+
+    // Reset Focused Sign to Natal Default
+    document.getElementById('btn-reset-focused-sign').addEventListener('click', () => {
+      state.focusedSign = getDefaultFocusedSign(state.zodiac);
+      updateAll({ recomputeTicksAndLanes: true });
+    });
 
     // Theme Switcher
     const themeBtns = {
@@ -1907,11 +2505,14 @@
     themeBtns.dark.addEventListener('click', () => setTheme('dark'));
     themeBtns.light.addEventListener('click', () => setTheme('light'));
 
-    // Natal Person Pillar Cards
+    // Natal Person Pillar Cards (select object & focus sign)
     document.querySelectorAll('.pillar-card').forEach(card => {
       card.addEventListener('click', () => {
         state.selectedObjectId = card.dataset.selectObject || 'Sun';
-        updateAll({ recomputeTicksAndLanes: false });
+        if (card.dataset.focusSign) {
+          state.focusedSign = card.dataset.focusSign;
+        }
+        updateAll({ recomputeTicksAndLanes: true });
       });
     });
 
@@ -1987,8 +2588,8 @@
       const delta = currAngle - dragRotState.startMouseAngle;
       const sign = state.compassView === 'compass' ? 1 : -1;
       state.manualHeadingDeg = norm360(dragRotState.startHeading + sign * delta);
-      if (state.currentFrame) {
-        renderCompassStage(state.currentFrame);
+      if (state.currentFrame && state.currentInfluences) {
+        renderCompassStage(state.currentFrame, state.currentInfluences);
       }
     });
 
@@ -2015,11 +2616,19 @@
       }
     });
 
-    // Quick Roster & Transit Mini-Table Click Delegation
+    // Quick Roster, Influence Items & Transit Mini-Table Click Delegation
     document.getElementById('quick-roster-pills').addEventListener('click', e => {
       const btn = e.target.closest('[data-object-id]');
       if (btn) {
         state.selectedObjectId = btn.dataset.objectId;
+        updateAll({ recomputeTicksAndLanes: false });
+      }
+    });
+
+    document.getElementById('influence-items-grid').addEventListener('click', e => {
+      const card = e.target.closest('[data-object-id]');
+      if (card) {
+        state.selectedObjectId = card.dataset.objectId;
         updateAll({ recomputeTicksAndLanes: false });
       }
     });
@@ -2052,7 +2661,9 @@
       simVal.textContent = `${v}° ${compassDirection16(v)}`;
       if (state.sensorActive) {
         state.manualHeadingDeg = v;
-        if (state.currentFrame) renderCompassStage(state.currentFrame);
+        if (state.currentFrame && state.currentInfluences) {
+          renderCompassStage(state.currentFrame, state.currentInfluences);
+        }
       }
     });
 
@@ -2096,11 +2707,13 @@
         : null;
       if (heading !== null) {
         state.manualHeadingDeg = heading;
-        if (state.currentFrame) renderCompassStage(state.currentFrame);
+        if (state.currentFrame && state.currentInfluences) {
+          renderCompassStage(state.currentFrame, state.currentInfluences);
+        }
       }
     });
 
-    // Transport Controls (Play / Pause / Reverse / Speed / Step)
+    // Transport Controls
     document.getElementById('btn-play-toggle').addEventListener('click', () => togglePlayback());
 
     const dirBtn = document.getElementById('btn-play-dir');
@@ -2145,7 +2758,7 @@
       }
     });
 
-    // Meaningful Future Moments One-Tap Jumps & Exact Datetime Picker (Judge's Note #2)
+    // Meaningful Future Moments & "Next time Jupiter/Venus/Mars enters my sign" Jumps
     document.getElementById('btn-jump-birth').addEventListener('click', () => jumpToMoment(Engine.birthMs, true));
     document.getElementById('btn-jump-today').addEventListener('click', () => jumpToMoment(TODAY_MS, true));
     document.getElementById('btn-jump-next-bday').addEventListener('click', () => {
@@ -2167,6 +2780,24 @@
       jumpToMoment(MAX_MS, true);
     });
 
+    document.getElementById('btn-jump-jupiter-sign').addEventListener('click', () => {
+      const nextMs = findNextSignIngressMs('Jupiter', state.focusedSign, state.currentMs);
+      state.selectedObjectId = 'Jupiter';
+      jumpToMoment(nextMs, true);
+    });
+
+    document.getElementById('btn-jump-venus-sign').addEventListener('click', () => {
+      const nextMs = findNextSignIngressMs('Venus', state.focusedSign, state.currentMs);
+      state.selectedObjectId = 'Venus';
+      jumpToMoment(nextMs, true);
+    });
+
+    document.getElementById('btn-jump-mars-sign').addEventListener('click', () => {
+      const nextMs = findNextSignIngressMs('Mars', state.focusedSign, state.currentMs);
+      state.selectedObjectId = 'Mars';
+      jumpToMoment(nextMs, true);
+    });
+
     document.getElementById('exact-date-input').addEventListener('change', e => {
       const ms = parseKarachiDatetimeLocalValue(e.target.value);
       if (ms !== null) {
@@ -2174,7 +2805,7 @@
       }
     });
 
-    // 100-Year Macro Life Scrubber Bar (Direct Manipulation into the Future)
+    // 100-Year Macro Life Scrubber Bar
     const minimapEl = document.getElementById('century-minimap');
     let minimapDragging = false;
     function scrubMinimap(clientX, shouldSnap = false) {
@@ -2205,13 +2836,12 @@
     });
     minimapEl.addEventListener('pointercancel', () => { minimapDragging = false; });
 
-    // Main Timeline Slider Interaction (Keyboard, Direct Playhead Knob, Ruler Scrub, Momentum Lane Drag, Wheel & Pinch Zoom)
+    // Main Timeline Slider Interaction
     const sliderEl = document.getElementById('timeline-slider');
     const rulerArea = document.getElementById('ruler-track-area');
     const playheadKnob = document.getElementById('playhead-knob');
     const lanesStack = document.getElementById('lanes-stack');
 
-    // Keyboard stepping on role="slider"
     sliderEl.addEventListener('keydown', e => {
       const step = getKeyboardStepMs();
       if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
@@ -2232,7 +2862,6 @@
       }
     });
 
-    // Direct-Manipulation Knob & Ruler Scrubbing (with day-snapping on release)
     let rulerScrubbing = false;
     function scrubRulerAt(clientX, snap = false) {
       stopInertia();
@@ -2372,7 +3001,6 @@
           }
           updateAll({ recomputeTicksAndLanes: false });
         } else {
-          // Launch momentum coasting & snap to nearest day on settle
           startInertiaAndSnap(panSession.velocityMsPerSec);
         }
       }
@@ -2384,7 +3012,7 @@
     lanesStack.addEventListener('pointerup', endLanePointer);
     lanesStack.addEventListener('pointercancel', endLanePointer);
 
-    // Wheel Pan & Ctrl/⌘+Wheel Zoom around Pointer
+    // Wheel Pan & Ctrl/⌘+Wheel Zoom
     sliderEl.addEventListener(
       'wheel',
       e => {
@@ -2422,7 +3050,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     11. BOOTSTRAP
+     12. BOOTSTRAP
      ------------------------------------------------------------------------ */
   function init() {
     initStaticPersonAndControls();
