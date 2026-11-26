@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "description": "Language-neutral tone-scoring rules for half-month transit windows. Classical gochara: houses counted from the natal Moon carry full weight, houses from the Lagna carry lagnaWeight.",
+  "lagnaWeight": 0.5,
+  "moonWeight": 1,
+  "favourable": {
+    "Sun": [3, 6, 10, 11],
+    "Mars": [3, 6, 11],
+    "Jupiter": [2, 5, 7, 9, 11],
+    "Saturn": [3, 6, 11],
+    "Rahu": [3, 6, 11],
+    "Ketu": [3, 6, 11]
+  },
+  "unfavourable": {
+    "Sun": [8, 12],
+    "Mars": [1, 4, 8, 12],
+    "Jupiter": [8, 12],
+    "Saturn": [1, 4, 8, 12],
+    "Rahu": [1, 8, 12],
+    "Ketu": [1, 8, 12]
+  },
+  "slowPlanetMultiplier": { "Jupiter": 1.5, "Saturn": 1.5, "Rahu": 1, "Ketu": 1, "Mars": 0.75, "Sun": 0.5 },
+  "eclipsePenalty": -1,
+  "eclipseSensitiveHouses": [1, 4, 7, 8, 10, 12],
+  "sadeSatiPenalty": { "rising": -1, "peak": -2, "setting": -1 },
+  "thresholds": { "supportive": 1.5, "challenging": -1.5 }
+}
