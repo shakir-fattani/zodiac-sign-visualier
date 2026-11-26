@@ -12,6 +12,7 @@
   --color-surface: oklch(0.99 0.005 85);
   --color-danger: oklch(0.5 0.15 25);
   --color-focus: oklch(0.52 0.14 265);
+  --color-verdigris: oklch(0.46 0.07 175);
 
   --color-night: oklch(0.18 0.04 265);
   --color-starlight: oklch(0.93 0.02 265);
@@ -43,6 +44,7 @@
   --rule: var(--color-rule);
   --danger: var(--color-danger);
   --focus-ring: var(--color-focus);
+  --transit: var(--color-verdigris);
   --sky-day: oklch(0.88 0.06 250);
   --sky-civil: oklch(0.75 0.08 265);
   --sky-nautical: oklch(0.55 0.1 270);
@@ -63,6 +65,7 @@
   --rule: var(--color-night-rule);
   --danger: oklch(0.65 0.14 25);
   --focus-ring: oklch(0.72 0.14 265);
+  --transit: oklch(0.74 0.07 175);
   --sky-day: oklch(0.42 0.1 265);
   --sky-civil: oklch(0.35 0.09 270);
   --sky-nautical: oklch(0.28 0.07 270);
@@ -84,6 +87,7 @@
     --rule: var(--color-night-rule);
     --danger: oklch(0.65 0.14 25);
     --focus-ring: oklch(0.72 0.14 265);
+    --transit: oklch(0.74 0.07 175);
     --sky-day: oklch(0.42 0.1 265);
     --sky-civil: oklch(0.35 0.09 270);
     --sky-nautical: oklch(0.28 0.07 270);

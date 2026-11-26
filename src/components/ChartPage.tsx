@@ -4,6 +4,7 @@ import { useTheme } from '../hooks/useTheme';
 import { t } from '../i18n/strings';
 import type { BirthFormFields, SystemMode } from '../lib/birthInput';
 import { BirthForm } from './birth-form/BirthForm';
+import { ChartsSection } from './charts/ChartsSection';
 import { SummaryPanel } from './summary/SummaryPanel';
 import { ThemeToggle } from './ui/ThemeToggle';
 
@@ -42,14 +43,17 @@ export function ChartPage() {
 
         <main className="min-w-0 space-y-6 pb-8">
           {session.chart ? (
-            <SummaryPanel
-              chart={session.chart}
-              systemMode={systemMode}
-              boundaryNotes={session.boundaryNotes}
-              rangeRows={session.rangeRows}
-              lagnaChanges={session.lagnaChangeList}
-              usedRangeMidpoint={session.usedRangeMidpoint}
-            />
+            <>
+              <SummaryPanel
+                chart={session.chart}
+                systemMode={systemMode}
+                boundaryNotes={session.boundaryNotes}
+                rangeRows={session.rangeRows}
+                lagnaChanges={session.lagnaChangeList}
+                usedRangeMidpoint={session.usedRangeMidpoint}
+              />
+              <ChartsSection chart={session.chart} systemMode={systemMode} />
+            </>
           ) : (
             <p className="text-[var(--text-muted)]">{t('noResultsYet')}</p>
           )}
