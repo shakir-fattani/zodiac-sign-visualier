@@ -56,6 +56,29 @@ They should get it in 10 seconds, enjoy playing with it, and leave knowing more 
    - One big Play button, with speed controls.
    - Tapping a planet shows where it will be on that future date.
 
+8. **Highlight the zodiac sign in focus** (added by the product owner after round 1). All entries missed this.
+   - By default, highlight the person's own sign: the Sun sign (Libra) with the tropical zodiac, and the Rashi/Moon
+     sign (Pisces) with the sidereal zodiac. Also show the Lagna/Rising sign, distinguished (e.g. an outline vs a fill).
+   - The highlight appears on the sky compass's ecliptic (that sign's arc, glowing or thicker, with its name) and on the
+     astrolabe ring (that segment filled), and it moves with the sky as time plays.
+   - A one-tap sign picker (12 signs) changes the focused sign.
+   - Show which planets are in the focused sign at the selected moment (e.g. "In Libra now: Mars, Venus").
+   - Mark on the timeline lanes when planets are in the focused sign, with a one-tap "next time Jupiter enters my sign" jump.
+   - Never rely on colour alone: use a label, outline or pattern too.
+   - **Show how the focused sign is affected** at the selected moment:
+     - *Occupying:* planets in the sign.
+     - *Vedic aspects (drishti), counted inclusively from the planet's sign:* every planet aspects the 7th sign. Mars
+       also aspects the 4th and 8th; Jupiter the 5th and 9th; Saturn the 3rd and 10th; Rahu/Ketu the 5th and 9th.
+     - *Western sign aspects:* same sign = conjunction; 3rd/11th = sextile; 4th/10th = square; 5th/9th = trine; 7th =
+       opposition.
+     - Draw the influences on the compass and astrolabe as lines or arrows from each planet to the highlighted sign:
+       solid for occupying, dashed for aspecting.
+     - Add a plain-language "How Libra is affected right now" card. Label each influence supportive or challenging
+       (traditional rule: Jupiter and Venus supportive; Saturn, Mars, Rahu and Ketu challenging; the Sun, Moon and
+       Mercury mixed; trine and sextile soften, square and opposition sharpen), and finish with an overall tone
+       (supportive / mixed / challenging) shown with a label and pattern, not colour alone.
+     - Update it live while scrubbing or playing, so the user can find future periods when their sign is supported.
+
 ## Judging (100 points)
 "Understandable in 10 seconds" and "Timeline UX" are judged primarily on must-have 7.
 
