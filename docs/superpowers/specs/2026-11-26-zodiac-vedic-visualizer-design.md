@@ -1,0 +1,102 @@
+# Zodiac & Vedic Chart Visualizer — Design
+
+- **Date:** 2026-11-26
+- **Status:** Approved by the user as the build brief (the original request is the source of truth); this file records it plus the technical decisions taken while building.
+
+## Outcome
+
+A person enters a birth date, (optional) time or time range, and place, and sees — without any data leaving the browser —
+their Western (tropical) and Vedic (sidereal, Lahiri) charts, plus a half-month transit forecast for the next N months
+(default 4, max 12), in English or Urdu (RTL).
+
+## Constraints
+
+- Static site, no backend. React + TypeScript (strict) + Vite + Tailwind. Deploys to Vercel / GitHub Pages (`base: './'`).
+- Astronomy: `astronomy-engine` (MIT) only. **No swisseph / swisseph-wasm** (AGPL) in the app.
+- Historical UTC offsets: `luxon` + `tz-lookup` (IANA tzdb via `Intl`).
+- City search: Nominatim (debounced, referrer set by the browser; no user data beyond the query) with a bundled
+  `cities.json` fallback (~5,000 largest cities).
+- i18n: `i18next`, English + Urdu, Urdu RTL with Noto Nastaliq Urdu.
+- Tests: Vitest (unit, fixtures) and one Playwright smoke test.
+- `src/astro/` is framework-free, has no `any`, and every export has a JSDoc comment. Components contain no astronomy math.
+
+## Architecture
+
+```
+src/astro/        pure calculation layer (unit-tested)
+  angles.ts       normalisation, sign/degree helpers, bisection helper
+  time.ts         local wall time + IANA zone -> UTC -> JD(UT), JD(TT), GMST/LST
+  planets.ts      tropical apparent geocentric ecliptic longitudes (+ speed / retrograde)
+  ayanamsa.ts     Lahiri ayanamsa
+  nodes.ts        mean node (Meeus), true (osculating) node, Ketu
+  houses.ts       obliquity, ASC, MC, Placidus, whole-sign; high-latitude fallback
+  vedic.ts        sidereal conversion, rashi, nakshatra + pada, dignity
+  chart.ts        assembles Western + Vedic natal charts from a BirthInput
+  sensitivity.ts  boundary sensitivity + time-range ascendant table
+  transits.ts     half-month windows, ingresses, eclipses, Sade Sati, tone scoring
+src/data/         interpretations.{en,ur}.json, interpretations.rules.json, cities.json
+src/components/   UI only
+src/i18n/         i18next setup + UI strings
+tests/astro/      Vitest fixtures; tests/e2e/ Playwright
+```
+
+## Calculation decisions
+
+| Topic | Decision |
+|---|---|
+| Local → UTC | `luxon` `DateTime.fromObject(..., { zone })`. Non-existent (DST gap) times are shifted forward by luxon; ambiguous (DST overlap) times take the earlier offset. Both cases are reported to the UI. |
+| JD(UT) | `unixMs / 86 400 000 + 2 440 587.5`. JD(TT) = JD(UT) + ΔT from `astronomy-engine` (`MakeTime().tt`). |
+| Sidereal time | Apparent GST from `Astronomy.SiderealTime`; LST = GST + longitude/15. |
+| Planets | `GeoVector(body, t, aberration=true)` → `Ecliptic()` = true ecliptic & equinox of date. Moon via `GeoMoon`. Speed by ±0.5-day central difference; retrograde when speed < 0. |
+| Ayanamsa (Lahiri) | Swiss-Ephemeris-compatible definition: 23.245 524 743° at JD 2 435 553.5 (1956-03-21 0h TT), carried by IAU 2006 general precession in longitude `p_A = 5028.796195″T + 1.1054348″T²`. ≈ 23.857° at J2000, ≈ 23.840° in Oct 1998. Nutation is not added (mean ayanamsa). |
+| Mean node | Meeus (Astronomical Algorithms, 47.7): Ω = 125.044 547 9 − 1934.136 289 1 T + 0.002 075 4 T² + T³/467 441 − T⁴/60 616 000. |
+| True node | Osculating node from the Moon's geocentric ecliptic-of-date position × velocity (h = r × v; Ω = atan2(hₓ, −h_y)). |
+| Ketu | Rahu + 180°. |
+| Obliquity | IAU 2006 mean obliquity (nutation in obliquity ignored, < 10″). |
+| ASC / MC | MC = atan2(sin RAMC, cos RAMC · cos ε); ASC = atan2(cos RAMC, −(sin RAMC · cos ε + tan φ · sin ε)). |
+| Placidus | Semi-arc iteration (cusps 11, 12, 2, 3; others opposite). Undefined when \|φ\| > 90° − ε (≈ 66.56°): fall back to whole-sign and flag `houseSystemFallback`. |
+| Vedic houses | Whole-sign from the sidereal Lagna. |
+| Nakshatra | 27 × 13°20′, pada = quarter (3°20′). |
+| Dignity | Exaltation/debilitation by sign only (the brief's table). |
+| No birth time | 12:00 local; `timeUnknown` flag → UI warns that ASC/houses are unreliable. |
+| Time range | ASC (tropical + sidereal) and Moon sign sampled every 15 min across the range. |
+| Boundary sensitivity | If ASC or Moon is within 3° of a sign boundary, or Moon within 1° of a nakshatra boundary, search outward (±24 h for the Moon, ±3 h for the ASC) and bisect to the minute for the birth time at which it would change. |
+
+## Transits
+
+- Windows: for each month from the start month, `[1st 00:00, 16th 00:00)` and `[16th 00:00, 1st of next month 00:00)` in the user's zone.
+- Planets: Sun, Mars, Jupiter, Saturn, Rahu, Ketu (sidereal). For each window: sign at window start, house from Lagna and from natal Moon (whole-sign), and ingresses inside the window.
+- Ingresses: daily sampling (0.25-day for the Sun is unnecessary — a sign takes ≥ 1 day for every listed body) then bisection to < 1 hour.
+- Eclipses: `SearchGlobalSolarEclipse` / `SearchLunarEclipse` iterated over the forecast range; reported with kind, peak date, sidereal sign of the Sun (solar) or Moon (lunar), and houses.
+- Sade Sati: Saturn in the 12th, 1st or 2nd sign from the natal Moon → phase `rising` / `peak` / `setting`.
+- Tone: additive score from `src/data/interpretations.rules.json` (weights per planet × house-from-Lagna / house-from-Moon, eclipse and Sade Sati penalties); thresholds map to `supportive` / `mixed` / `challenging`. The rules are data; the scorer in `transits.ts` is pure and takes the rules as an argument.
+
+## Interpretations
+
+`interpretations.{en,ur}.json` hold only text, keyed by planet × sign, planet × house, transit planet × house-from-Lagna,
+transit planet × house-from-Moon, eclipse × house, Sade Sati phase. Tone rules are language-neutral and live in
+`interpretations.rules.json` (deviation from the brief, which put them "in the interpretations JSON": keeping them in one
+file avoids drift between languages). When Lagna-based and Moon-based readings differ, both show plus a combined line.
+
+## UI (stages 3–6)
+
+Form (top on mobile, side panel on desktop) · summary cards (Western big three; Vedic Lagna, Rashi, nakshatra/pada,
+Rahu/Ketu; dignity badges) · SVG Western wheel with tooltips · North Indian diamond (default) / South Indian square ·
+horizontal half-month transit timeline, colour-blind-safe tone colours (plus pattern/label, never colour alone), detail
+on click · PNG/PDF export and copy summary · keyboard navigation, ARIA on SVGs, dark mode · persistent disclaimer:
+*"Planetary positions are astronomical calculations; interpretations are traditional astrology, not science."*
+
+## Verification
+
+Fixtures (±0.5° unless stated) live in `tests/astro/`:
+
+- **A** — 1998-10-05 16:00 Karachi (UTC+5): values from the brief.
+- **A-range** — 10:00–13:00: Moon stays Pisces; Vedic Lagna Scorpio → Sagittarius ≈ 11:55.
+- **B** — forecast from 2026-12-01: Rahu → sidereal Capricorn 2026-12-05 ±1 d; annular solar eclipse 2027-02-06 in sidereal Capricorn; Sade Sati peak for a Pisces Moon Dec 2026–Mar 2027.
+- **C** (southern hemisphere) and **D** (high latitude, triggers whole-sign fallback) — reference values generated
+  offline with the Swiss Ephemeris (pyswisseph, Moshier mode) used only as an external oracle outside the repo; it is not
+  a dependency of the app or the tests.
+
+## Out of scope
+
+Divisional charts, dashas, aspects, true-node-by-default, Koch/other house systems, server-side storage.
