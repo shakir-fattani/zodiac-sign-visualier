@@ -19,6 +19,9 @@
   --earth-ink: #5c5340;
   --focus: #2f55d4;
   --knob: #c98a1b;
+  --tone-sup: #23784b;
+  --tone-ch: #b4361a;
+  --tone-mix: #5c6078;
   --knob-ink: #2a1a00;
   --future: rgba(59, 74, 160, 0.10);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 40px -24px rgba(26, 29, 48, 0.45);
@@ -74,6 +77,9 @@
     --earth-ink: #b4a688;
     --focus: #9fb8ff;
     --knob: #f0bf5a;
+    --tone-sup: #6fd49b;
+    --tone-ch: #ff8f6b;
+    --tone-mix: #b3b6cc;
     --knob-ink: #2a1a00;
     --future: rgba(159, 178, 255, 0.10);
     --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.9);
@@ -101,6 +107,9 @@
   --earth-ink: #b4a688;
   --focus: #9fb8ff;
   --knob: #f0bf5a;
+  --tone-sup: #6fd49b;
+  --tone-ch: #ff8f6b;
+  --tone-mix: #b3b6cc;
   --knob-ink: #2a1a00;
   --future: rgba(159, 178, 255, 0.10);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.9);

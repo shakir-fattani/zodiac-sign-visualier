@@ -55,7 +55,21 @@
     selected: null,
     highlight: null,
     theme: 'auto',
+    focusPick: { tropical: null, sidereal: null }, // null = the person's own sign for that zodiac
+    aspectMethod: null,                            // null = follow the zodiac (sidereal → Vedic, tropical → Western)
   });
+
+  /* ── sign in focus ───────────────────────────────────────────── */
+  const mineIdx = (z) => (z === 'sidereal' ? natalSigns.sidereal.Moon : natalSigns.tropical.Sun);
+  const lagnaIdxOf = (z) => Math.floor(natal[z].ASC / 30);
+  const focusIdxOf = (s) => (s.focusPick[s.zodiac] === null ? mineIdx(s.zodiac) : s.focusPick[s.zodiac]);
+  const methodOf = (s) => s.aspectMethod || (s.zodiac === 'sidereal' ? 'vedic' : 'western');
+  function focusRole(s) {
+    const i = focusIdxOf(s);
+    if (i === mineIdx(s.zodiac)) return s.zodiac === 'sidereal' ? ['Your Rashi · Vedic Moon sign', 'your sign ★'] : ['Your Sun sign · Western', 'your sign ★'];
+    if (i === lagnaIdxOf(s.zodiac)) return s.zodiac === 'sidereal' ? ['Your Lagna · Vedic rising sign', 'your rising ↑'] : ['Your Rising sign · Western', 'your rising ↑'];
+    return ['A sign you picked', 'picked'];
+  }
 
   const laneCache = NS.createLaneCache();
   const momentsByZodiac = {};
@@ -163,7 +177,7 @@
   const timeline = NS.createTimeline({
     track: $('timeline-track'), canvas: $('track-canvas'), overview: $('overview-canvas'),
     labels: $('lane-labels'), tip: $('lane-tip'), note: $('lanes-note'), nudge: $('nudge'),
-  }, { store, lanes: laneCache, actions, natalSigns: () => natalSigns, onResize: () => { lanesVersion += 1; } });
+  }, { store, lanes: laneCache, actions, natalSigns: () => natalSigns, focusIdx: () => focusIdxOf(store.get()), onResize: () => { lanesVersion += 1; } });
 
   /* ── panels ──────────────────────────────────────────────────── */
   P.bind('birthText', `${U.dateLong(E.birthMs)} at ${U.time12(E.birthMs)}`);
@@ -203,6 +217,54 @@
     actions.interacted();
     zoomToSpan(zoomSpan(id));
   });
+
+  const focusEls = {
+    title: $('affect-title'), role: $('affect-role'), overall: $('affect-overall'), lists: $('affect-lists'),
+    badge: $('focus-badge'), badgeSign: $('fb-sign'), badgeRole: $('fb-role'), badgeNow: $('fb-now'), badgeTone: $('fb-tone'),
+  };
+  NS.focus.buildPicker($('focus-pick'), (i) => {
+    const s = store.get();
+    actions.interacted();
+    store.set({ focusPick: { ...s.focusPick, [s.zodiac]: i === mineIdx(s.zodiac) ? null : i } });
+    $('sr-status').textContent = `${U.SIGNS[i].name} is now the sign in focus.`;
+  });
+  function syncFocusUi(s) {
+    NS.focus.syncPicker($('focus-pick'), focusIdxOf(s), mineIdx(s.zodiac), lagnaIdxOf(s.zodiac), s.zodiac);
+    document.querySelectorAll('[data-method]').forEach((b) => { const on = b.dataset.method === methodOf(s); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+  }
+  document.querySelectorAll('[data-method]').forEach((b) => b.addEventListener('click', () => store.set({ aspectMethod: b.dataset.method })));
+
+  let jumpKey = '';
+  function renderFocusJumps(s) {
+    const idx = focusIdxOf(s);
+    const sign = U.SIGNS[idx];
+    const next = ['Jupiter', 'Saturn'].map((body) => ({ body, t: NS.focus.nextEntry(body, s.zodiac, idx, s.ms) }));
+    const key = JSON.stringify([idx, s.zodiac, next.map((n) => n.t)]);
+    if (key === jumpKey) return next;
+    jumpKey = key;
+    const mk = (n) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'moment moment--enter is-future';
+      const g = document.createElement('span'); g.className = 'moment__glyph'; g.textContent = U.BODIES[n.body].glyph + U.VS;
+      const tx = document.createElement('span'); tx.className = 'moment__text';
+      const l = document.createElement('span'); l.className = 'moment__label'; l.textContent = `${n.body} → ${sign.name}`;
+      const sub = document.createElement('span'); sub.className = 'moment__sub'; sub.textContent = n.t ? String(U.zonedParts(n.t).y) : 'not before 100';
+      tx.append(l, sub); b.append(g, tx);
+      b.disabled = !n.t;
+      b.setAttribute('aria-label', n.t ? `Jump to the next time ${n.body} enters ${sign.name}: ${U.dateLong(n.t)}` : `${n.body} does not enter ${sign.name} again before age 100`);
+      b.title = b.getAttribute('aria-label');
+      if (n.t) b.addEventListener('click', () => {
+        actions.interacted(); actions.halt();
+        actions.setMs(n.t + E.MS.hour, { tween: true, center: true, dur: 1100 });
+        $('sr-status').textContent = `Jumped to ${U.dateLong(n.t)}, when ${n.body} enters ${sign.name}.`;
+      });
+      return b;
+    };
+    $('focus-jumps').replaceChildren(mk(next[0]));
+    $('affect-jumps').replaceChildren(...next.map(mk));
+    return next;
+  }
 
   /* ── controls ────────────────────────────────────────────────── */
   document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => store.set({ compassView: b.dataset.view, selected: null })));
@@ -364,7 +426,8 @@
   /* ── reactions to state ──────────────────────────────────────── */
   store.subscribe((s, prev) => {
     dirtyCompass = true;
-    if (s.zodiac !== prev.zodiac) { laneCache.clear(); lanesVersion += 1; renderMoments(); P.syncRadios(document, s.zodiac, 'zodiac'); }
+    if (s.zodiac !== prev.zodiac || s.focusPick !== prev.focusPick || s.aspectMethod !== prev.aspectMethod) syncFocusUi(s);
+    if (s.zodiac !== prev.zodiac) { laneCache.clear(); lanesVersion += 1; renderMoments(); }
     if (s.compassView !== prev.compassView) {
       sky.setVisible(s.compassView === 'sky');
       astro.setVisible(s.compassView === 'astrolabe');
@@ -406,6 +469,7 @@
   });
 
   /* ── the loop ────────────────────────────────────────────────── */
+  let infl = null, inflKey = '';
   let frame = null, frameKey = '', last = performance.now(), lastAria = 0, lastLabels = 0, knobLabel = '';
   const slider = $('timeline-track');
   slider.setAttribute('aria-valuemin', String(E.bounds.minMs));
@@ -460,8 +524,18 @@
     if (laneCache.pump(s.view, timeline.width(), s.zodiac, 6)) lanesVersion += 1;
 
     const labelsDue = now - lastLabels > (s.playing ? 600 : 120);
+    const fIdx = focusIdxOf(s), method = methodOf(s);
+    const iKey = `${frameKey}|${fIdx}|${method}`;
+    if (iKey !== inflKey) {
+      inflKey = iKey;
+      infl = NS.focus.influences(frame, fIdx, method);
+      const next = renderFocusJumps(s);
+      const [role, roleShort] = focusRole(s);
+      NS.focus.renderCard(focusEls, infl, { role, roleShort, nextJup: next[0].t, nextSat: next[1].t });
+      dirtyCompass = true;
+    }
     if (dirtyCompass || newFrame) {
-      const ctx = { natal: skyNatal, updateLabels: labelsDue, ...astroNatal };
+      const ctx = { natal: skyNatal, updateLabels: labelsDue, ...astroNatal, focus: { idx: fIdx, lagnaIdx: lagnaIdxOf(s.zodiac), items: infl.items } };
       if (s.compassView === 'sky') sky.render(frame, s, ctx); else astro.render(frame, s, ctx);
       if (labelsDue) lastLabels = now;
       P.updateCard(s.selected, frame, s, natal, nowMs());
@@ -477,12 +551,13 @@
         slider.setAttribute('aria-valuetext', `${U.dateLong(s.ms)}, ${U.time12(s.ms)}. Age ${age.years} years, ${age.months} months, ${age.days} days; day ${age.totalDays.toLocaleString('en-GB')} of your life.`);
       }
     }
-    timeline.render(s, { relative: knobLabel, natalSigns, nowMs: nowMs(), moments: getMoments(s.zodiac), lanesVersion, momentsVersion });
+    timeline.render(s, { focusIdx: fIdx, relative: knobLabel, natalSigns, nowMs: nowMs(), moments: getMoments(s.zodiac), lanesVersion, momentsVersion });
     requestAnimationFrame(tick);
   }
 
   if (window.matchMedia('(max-width: 720px)').matches) document.querySelector('.pitch').open = false;
   renderMoments();
+  syncFocusUi(store.get());
   P.syncRadios(document.querySelector('[aria-label="Compass view"]'), 'sky', 'view');
   P.syncRadios(document.querySelector('[aria-label="Zodiac"]'), 'sidereal', 'zodiac');
   setSensorLabel('off');

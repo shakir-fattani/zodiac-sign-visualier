@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/timeline.css">
+  <link rel="stylesheet" href="css/focus.css">
 </head>
 <body>
   <a class="skip-link" href="#timeline-track">Skip to the timeline</a>
@@ -30,7 +31,7 @@
         <li><strong>One tap to the moments that matter.</strong> Today, this time next year, your next birthday, ages 30, 40 and 50, and a date picker. Milestones like Saturn returns sit just below. Scrubbing snaps to whole days at the same hour, so the sky reads as a clean time-lapse, and a flick coasts on with momentum.</li><li><strong>One big Play.</strong> It sits next to the 100-year life bar (pinned to the bottom of the screen on phones), with speeds of 1 min, 1 h, 1 d and 1 mo per second, and reverse.</li>
         <li><strong>The compass shows the real sky.</strong> The sky colour follows the twilight stage, the Moon shows its true phase, and the ecliptic shows the signs with your birth Sun and Moon degrees marked on tonight's sky.</li>
         <li><strong>The astrolabe shows the same moment as a dial.</strong> ASC is at 9 o'clock, and your birth chart sits inside as ghosts, so you can see where today's planets are compared with where they were.</li>
-        <li><strong>Everything is in plain words.</strong> For example: "Low in the south-west, 29° up · setting". Western and Vedic sit side by side, and each term is explained where it appears.</li>
+        <li><strong>Your sign, in focus, in plain words.</strong> Pisces (Rashi) or Libra (Sun sign) glows on the ecliptic and fills its slice of the astrolabe, and your rising sign is drawn as an outline. Arrows run from each planet that touches the sign: solid for planets in it, dashed for Vedic drishti or Western aspects. The "How Pisces is affected right now" card labels each influence supportive, mixed or challenging, then gives an overall tone. The lanes mark the sign with ◉, there is a 12-sign picker, and one tap takes you to "Jupiter → Pisces".</li>
         <li><strong>Inclusive by default.</strong> The timeline is a real slider with date and age text. Arrow keys move through sky objects. Every colour comes with a glyph and text. Light and dark themes, and reduced motion is respected.</li>
       </ul>
       <dl class="pitch__criteria">
@@ -78,11 +79,21 @@
         </div>
       </div>
 
+      <div class="focus-bar">
+        <p class="focus-bar__k" id="focus-k">Sign in focus <span class="focus-bar__legend">★ your sign · ↑ your rising</span></p>
+        <div class="focus-pick" role="radiogroup" aria-labelledby="focus-k" id="focus-pick"></div>
+      </div>
+
       <div class="dial-wrap" id="dial-wrap">
         <div class="dial-caption" aria-live="off">
           <span class="dial-caption__when" data-bind="shortWhen"></span>
           <span class="sky-chip" data-bind="skyState"></span>
         </div>
+        <a class="focus-badge" id="focus-badge" href="#affect" aria-describedby="fb-now">
+          <span class="focus-badge__top"><span class="focus-badge__sign" id="fb-sign"></span><span class="focus-badge__role" id="fb-role"></span></span>
+          <span class="focus-badge__now" id="fb-now"></span>
+          <span class="focus-badge__tone" id="fb-tone"></span>
+        </a>
         <div class="dial" id="dial"></div>
         <aside class="card" id="card" hidden aria-live="polite" aria-labelledby="card-title">
           <button type="button" class="card__close" id="card-close" aria-label="Close details">×</button>
@@ -135,7 +146,6 @@
           <span class="age-num" data-bind="ageD">0</span><span class="age-u"> d</span>
           <span class="readout__total">day <span data-bind="ageTotal">0</span> of your life</span>
         </p>
-        <p class="readout__note" data-bind="note" aria-live="polite"></p>
       </div>
 
       <div class="player">
@@ -163,7 +173,10 @@
 
       <div class="jump">
         <p class="jump__k" id="jump-k">Jump to</p>
-        <div class="moments" role="group" aria-labelledby="jump-k" id="moments"></div>
+        <div class="moments-row" role="group" aria-labelledby="jump-k">
+          <div class="moments" id="moments"></div>
+          <div class="moments" id="focus-jumps"></div>
+        </div>
         <form class="goto" id="goto" aria-label="Go to a date and time" hidden>
           <label class="goto__f"><span>Date</span><input type="date" id="goto-date" required></label>
           <label class="goto__f"><span>Time <small>(Karachi)</small></span><input type="time" id="goto-time" step="60"></label>
@@ -189,6 +202,24 @@
       </div>
       <p class="lanes-note" id="lanes-note"></p>
       <p class="tl-keys"><kbd>←</kbd><kbd>→</kbd> one day (one hour when zoomed in) · <kbd>Space</kbd> play · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>T</kbd> today · <kbd>Home</kbd> birth · Ctrl/⌘ + wheel zooms at the pointer · flick the tape to coast</p>
+
+      <section class="affect" id="affect" aria-labelledby="affect-title" tabindex="-1">
+        <div class="affect__head">
+          <div>
+            <p class="affect__role" id="affect-role"></p>
+            <h2 class="affect__title" id="affect-title">How your sign is affected right now</h2>
+          </div>
+          <div class="seg affect__method" role="radiogroup" aria-label="How to count aspects">
+            <button type="button" role="radio" class="seg__btn" data-method="vedic" aria-checked="true">Vedic drishti</button>
+            <button type="button" role="radio" class="seg__btn" data-method="western" aria-checked="false">Western aspects</button>
+          </div>
+        </div>
+        <div class="affect__overall" id="affect-overall"></div>
+        <div class="affect__lists" id="affect-lists"></div>
+        <div class="affect__jumps moments" id="affect-jumps"></div>
+        <p class="affect__legend"><span class="line-key line-key--occupy"></span> solid line on the compass = in the sign · <span class="line-key line-key--aspect"></span> dashed = aspecting it. Traditional rule: Jupiter and Venus help; Saturn, Mars, Rahu and Ketu test; the Sun, Moon and Mercury are mixed. Trines and sextiles soften, squares and oppositions sharpen.</p>
+        <p class="readout__note" data-bind="note"></p>
+      </section>
 
       <div class="more-moments">
         <p class="jump__k" id="more-k">Milestones in your sky</p>
@@ -223,6 +254,7 @@
   <script src="js/sky.js"></script>
   <script src="js/astrolabe.js"></script>
   <script src="js/lanes.js"></script>
+  <script src="js/focus.js"></script>
   <script src="js/timeline.js"></script>
   <script src="js/panels.js"></script>
   <script src="js/main.js"></script>

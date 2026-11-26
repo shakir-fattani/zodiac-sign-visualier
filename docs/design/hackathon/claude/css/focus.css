@@ -1,0 +1,124 @@
+/* Must-have #8: the sign in focus — picker, compass badge, arcs, influence lines, "how it's affected" card. */
+
+/* picker */
+.focus-bar { display: grid; gap: var(--space-1); }
+.focus-bar__k { margin: 0; display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.focus-bar__legend { letter-spacing: 0.02em; text-transform: none; font-weight: 600; }
+.focus-pick { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--hairline); }
+.pick-sign {
+  position: relative; display: grid; justify-items: center; gap: 0; min-height: 46px; padding: 4px 0 3px;
+  border: 1px solid transparent; border-radius: 9px; background: transparent; cursor: pointer; color: var(--muted);
+  transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-out-expo);
+}
+.pick-sign:hover { background: var(--surface); color: var(--ink); }
+.pick-sign:active { transform: scale(0.95); }
+.pick-sign__glyph { font-family: var(--font-glyph); font-size: 1.05rem; line-height: 1.1; }
+.pick-sign__name { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.pick-sign__mark { position: absolute; top: 1px; right: 3px; font-size: 0.6rem; font-weight: 800; color: var(--accent); }
+.pick-sign.is-lagna { border: 1.5px dashed var(--accent); }
+.pick-sign[aria-checked="true"] { background: var(--knob); color: var(--knob-ink); box-shadow: 0 6px 14px -8px rgba(0,0,0,.6); }
+.pick-sign[aria-checked="true"] .pick-sign__mark { color: var(--knob-ink); }
+
+/* compass badge */
+.focus-badge {
+  position: absolute; right: 0; top: 0; z-index: 3; display: grid; gap: 2px; max-width: 46%;
+  padding: 0.45em 0.7em; border-radius: var(--radius-md); text-decoration: none; color: var(--ink);
+  background: color-mix(in oklab, var(--surface) 88%, transparent); border: 1px solid var(--hairline);
+  box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.focus-badge:hover { border-color: var(--accent); }
+.focus-badge__top { display: flex; align-items: baseline; gap: 0.45em; flex-wrap: wrap; }
+.focus-badge__sign { font-family: var(--font-display); font-size: 1.25rem; line-height: 1; }
+.focus-badge__role { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.focus-badge__now { font-size: var(--text-xs); font-weight: 600; }
+.focus-badge__tone .tone { font-size: 0.7rem; }
+
+/* tone tags: icon + label + pattern, never colour alone */
+.tone {
+  display: inline-flex; align-items: center; gap: 0.3em; flex: none; width: max-content;
+  padding: 0.12em 0.55em 0.12em 0.4em; border-radius: var(--radius-pill); border: 1.5px solid currentColor;
+  font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; background-color: var(--surface);
+}
+.tone__icon { font-size: 0.85em; }
+.tone--supportive { color: var(--tone-sup); background-image: radial-gradient(currentColor 1px, transparent 1.4px); background-size: 6px 6px; }
+.tone--challenging { color: var(--tone-ch); background-image: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in oklab, currentColor 28%, transparent) 4px 6px); }
+.tone--mixed { color: var(--tone-mix); background-image: linear-gradient(90deg, color-mix(in oklab, currentColor 16%, transparent) 50%, transparent 50%); }
+.tone .tone__label, .tone .tone__icon { background: var(--surface); border-radius: 4px; padding: 0 2px; }
+
+/* the card */
+.affect { display: grid; gap: var(--space-3); border-top: 1px solid var(--hairline); padding-top: var(--space-4); margin-top: var(--space-2); scroll-margin-top: var(--space-4); }
+.affect:focus { outline: none; }
+.affect__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-2); }
+.affect__role { margin: 0; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.affect__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; line-height: 1.05; }
+.affect__method .seg__btn { min-height: 34px; padding: 0.3em 0.8em; }
+.affect__overall {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3);
+  border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--surface);
+}
+.affect__overall .tone { font-size: var(--text-sm); padding: 0.25em 0.8em 0.25em 0.6em; }
+.affect__overall[data-tone="supportive"] { border-left: 5px solid var(--tone-sup); }
+.affect__overall[data-tone="challenging"] { border-left: 5px solid var(--tone-ch); }
+.affect__overall[data-tone="mixed"] { border-left: 5px double var(--tone-mix); }
+.affect__summary { font-weight: 600; flex: 1 1 16em; }
+.affect__lists { display: grid; gap: var(--space-3); }
+.affect__group { display: grid; gap: var(--space-2); }
+.affect__k { margin: 0; display: flex; align-items: center; gap: 0.6em; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.affect__empty { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.affect__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.affect__item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--hairline); }
+.affect__glyph { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--glyph-bg); font-family: var(--font-glyph); font-weight: 700; }
+.affect__body { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.affect__what { font-weight: 600; font-size: var(--text-sm); }
+.affect__detail { font-size: var(--text-xs); color: var(--muted); }
+.affect__jumps { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.affect__legend { margin: 0; font-size: var(--text-xs); color: var(--muted); }
+.line-key { display: inline-block; width: 22px; height: 0; border-top: 2.5px solid var(--ink); vertical-align: middle; }
+.line-key--aspect { border-top-style: dashed; }
+.moments-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.moments-row > .moments { display: contents; }
+.moment--enter .moment__glyph { color: var(--accent); }
+.moment:disabled { opacity: 0.55; cursor: default; }
+
+/* sky compass */
+.focus-glow { fill: none; stroke: #ffcf6b; stroke-width: 18; stroke-linecap: round; opacity: 0.5; }
+.focus-arc { fill: none; stroke: #ffd479; stroke-width: 7; stroke-linecap: round; }
+.focus-below { fill: none; stroke: #ffd479; stroke-width: 4; stroke-dasharray: 4 5; opacity: 0.7; }
+.lagna-outer { fill: none; stroke: #ffd479; stroke-width: 12; stroke-linecap: butt; opacity: 0.95; }
+.lagna-inner { fill: none; stroke: #0b1230; stroke-width: 7; stroke-linecap: butt; }
+.ecl-sign.is-focus { fill: #ffd479; font-size: calc(17px * var(--k, 1)); font-weight: 700; }
+.focus-label rect { fill: #ffd479; stroke: #3b2a07; stroke-width: 1; }
+.focus-label text { fill: #2a1a00; font-weight: 800; letter-spacing: 0.06em; }
+.focus-label--lagna rect { fill: rgba(10, 13, 30, 0.82); stroke: #ffd479; stroke-width: 2; stroke-dasharray: 4 3; }
+.focus-label--lagna text { fill: #ffe3a3; }
+.infl line { fill: none; }
+.infl text { font-weight: 800; paint-order: stroke; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.infl--aspect line { stroke-dasharray: 7 5; }
+.sky__infl { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.85)); }
+.sky .infl--supportive line { stroke: #7ee2a8; } .sky .infl--supportive text { fill: #7ee2a8; }
+.sky .infl--challenging line { stroke: #ff9a78; } .sky .infl--challenging text { fill: #ff9a78; }
+.sky .infl--mixed line { stroke: #d6d2f0; } .sky .infl--mixed text { fill: #d6d2f0; }
+.sky .infl text { stroke: #0a0d1a; }
+.sky .arrow--supportive { fill: #7ee2a8; } .sky .arrow--challenging { fill: #ff9a78; } .sky .arrow--mixed { fill: #d6d2f0; }
+.astro .infl--supportive line { stroke: var(--tone-sup); } .astro .infl--challenging line { stroke: var(--tone-ch); } .astro .infl--mixed line { stroke: var(--tone-mix); }
+.astro .infl text { stroke: var(--surface); }
+.astro .infl--supportive text { fill: var(--tone-sup); } .astro .infl--challenging text { fill: var(--tone-ch); } .astro .infl--mixed text { fill: var(--tone-mix); }
+.astro .arrow--supportive { fill: var(--tone-sup); } .astro .arrow--challenging { fill: var(--tone-ch); } .astro .arrow--mixed { fill: var(--tone-mix); }
+
+/* astrolabe ring */
+.astro__sector.is-focus { opacity: 0.95; stroke: var(--ink); stroke-width: 3; }
+.astro__sector.is-lagna { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 8 5; opacity: 0.55; }
+.astro__sector.is-focus.is-lagna { opacity: 0.95; }
+.astro__sign.is-focus { font-weight: 800; }
+.astro__sign-name.is-focus { fill: var(--ink); font-weight: 800; font-size: calc(9.5px * var(--k, 1)); paint-order: stroke; stroke: var(--rim); stroke-width: 3px; opacity: 1; }
+.astro__sign-name.is-lagna { fill: var(--accent); opacity: 1; font-weight: 800; }
+
+@media (max-width: 720px) {
+  .focus-pick { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .focus-pick::-webkit-scrollbar { display: none; }
+  .pick-sign { flex: 0 0 46px; }
+  .focus-badge { position: static; max-width: none; margin-bottom: var(--space-2); grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-3); }
+  .focus-badge__top { grid-column: 1 / -1; }
+  .affect__item { flex-wrap: wrap; }
+  .affect__item .tone { margin-left: 44px; }
+}

@@ -73,6 +73,7 @@
     el('path', { d: 'M0,-5L5,0L0,5L-5,0Z' }, natalAsc);
     const natalAscTitle = el('title', null, natalAsc);
     const leaders = el('g', { class: 'astro__leaders' }, svg);
+    const inflG = el('g', { class: 'astro__infl' }, svg);
     const objects = el('g', { class: 'astro__objects', role: 'group', 'aria-label': 'Planets on the dial. Use the arrow keys to move between them.' }, svg);
 
     const nodes = new Map();
@@ -170,7 +171,15 @@
         signGlyphs[i].setAttribute('font-size', f1(U.clamp(16 * k, 16, 30)));
         const q = polar(phi(i * 30 + 15), R_BAND + 10);
         signNames[i].setAttribute('x', f1(q.x)); signNames[i].setAttribute('y', f1(q.y));
-        signNames[i].style.display = k < 1.45 ? '' : 'none';
+        const isFocus = !!ctx.focus && ctx.focus.idx === i;
+        const isLagna = !!ctx.focus && ctx.focus.lagnaIdx === i;
+        sectors[i].classList.toggle('is-focus', isFocus);
+        sectors[i].classList.toggle('is-lagna', isLagna);
+        signGlyphs[i].classList.toggle('is-focus', isFocus);
+        signNames[i].classList.toggle('is-focus', isFocus);
+        signNames[i].classList.toggle('is-lagna', isLagna);
+        setText(signNames[i], isFocus ? `${s.name.toUpperCase()}${isLagna ? ' ↑' : ''}` : isLagna ? `↑ ${s.name.slice(0, 3).toUpperCase()}` : s.name.slice(0, 3).toUpperCase());
+        signNames[i].style.display = k < 1.45 || isFocus || isLagna ? '' : 'none';
       });
 
       const ascSign = U.SIGNS[Math.floor(ascLon / 30)];
@@ -182,6 +191,11 @@
       cDeg.setAttribute('y', f1(14 + 20 * k));
 
       placeBodies(frame, st.zodiac, phi);
+      if (ctx.focus) {
+        const t = polar(phi(ctx.focus.idx * 30 + 15), R_BAND - 4);
+        const lines = ctx.focus.items.map((it) => { const n = nodes.get(it.id); return { x1: n.x, y1: n.y, x2: t.x, y2: t.y, kind: it.kind, tone: it.tone, id: it.id }; });
+        NS.focus.drawInfluenceLines(inflG, lines, 'astro', k);
+      }
 
       // Birth chart ghosts
       const natal = st.zodiac === 'sidereal' ? ctx.natalSidereal : ctx.natalTropical;
@@ -276,6 +290,7 @@
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
 
+    NS.focus.ensureMarkers(svg, 'astro');
     host.appendChild(svg);
     const measure = () => { const w = svg.getBoundingClientRect().width || 600; k = U.clamp(660 / w, 0.9, 2.4); svg.style.setProperty('--k', String(k)); };
     measure();

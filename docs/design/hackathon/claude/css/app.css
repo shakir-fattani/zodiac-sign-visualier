@@ -148,7 +148,7 @@ kbd {
 .dial-wrap { position: relative; }
 .dial {
   position: relative; margin: 0 auto; width: 100%;
-  max-width: min(100%, calc(100vh - 190px)); min-width: 0; aspect-ratio: 1;
+  max-width: min(100%, calc(100vh - 270px)); min-width: 0; aspect-ratio: 1;
   filter: drop-shadow(0 22px 34px rgba(10, 13, 30, 0.28));
 }
 .dial svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; overflow: visible; }

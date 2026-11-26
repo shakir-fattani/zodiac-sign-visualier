@@ -56,6 +56,14 @@
     const ecl = el('g', { class: 'sky__ecliptic' }, svg);
     const eclBelow = el('path', { class: 'ecl-below' }, ecl);
     const eclAbove = el('path', { class: 'ecl-above' }, ecl);
+    // sign in focus (filled glow) and rising sign (hollow tube), under the ecliptic line
+    const focusG = el('g', { class: 'focus-on-sky' });
+    ecl.insertBefore(focusG, eclAbove);
+    const lagnaOuter = el('path', { class: 'lagna-outer' }, focusG);
+    const lagnaInner = el('path', { class: 'lagna-inner' }, focusG);
+    const focusGlow = el('path', { class: 'focus-glow', filter: 'url(#sun-blur)' }, focusG);
+    const focusArc = el('path', { class: 'focus-arc' }, focusG);
+    const focusBelow = el('path', { class: 'focus-below' }, focusG);
     const eclTicks = el('path', { class: 'ecl-ticks' }, ecl);
     const signGlyphs = U.SIGNS.map((s) => { const t = el('text', { class: 'ecl-sign', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, ecl); t.textContent = s.glyph + U.VS; return t; });
     const natalMarks = ['Sun', 'Moon', 'ASC'].map((id) => {
@@ -67,7 +75,12 @@
       return { id, g, title, text: t };
     });
 
+    const focusLabels = el('g', { class: 'focus-labels' }, svg);
+    const mkLabel = (cls) => { const g = el('g', { class: cls }, focusLabels); const r = el('rect', { rx: '8' }, g); const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g); return { g, r, t }; };
+    const focusLabel = mkLabel('focus-label');
+    const lagnaLabel = mkLabel('focus-label focus-label--lagna');
     const leaders = el('g', { class: 'sky__leaders' }, svg);
+    const inflG = el('g', { class: 'sky__infl' }, svg);
     const objects = el('g', { class: 'sky__objects', role: 'group', 'aria-label': 'Sky objects. Use the arrow keys to move between them.' }, svg);
     const starLayer = el('g', null, objects);
     const pointLayer = el('g', null, objects);
@@ -343,6 +356,63 @@
       nodes.forEach((n) => n.g.setAttribute('tabindex', n.id === focusId ? '0' : '-1'));
     }
 
+    function signArc(points, startTrop, showBelow) {
+      let above = '', below = '', prev = null;
+      for (let d = 0; d <= 30.001; d += 1.5) {
+        const p = eclipticAt(points, startTrop + d);
+        if (prev) {
+          const seg = `M${f1(prev.x)},${f1(prev.y)}L${f1(p.x)},${f1(p.y)}`;
+          if (prev.alt >= 0 && p.alt >= 0) above += seg; else below += seg;
+        }
+        prev = p;
+      }
+      return { above, below: showBelow ? below : '' };
+    }
+    /** Where to aim at a sign: its middle on the ecliptic, or the horizon edge if it is hidden below. */
+    function signTarget(points, startTrop, showBelow) {
+      const mid = eclipticAt(points, startTrop + 15);
+      const len = Math.hypot(mid.dx, mid.dy) || 1;
+      const nx = -mid.dy / len, ny = mid.dx / len;
+      if (mid.alt >= 0 || showBelow) return { x: mid.x, y: mid.y, nx, ny, hidden: false };
+      const r = Math.hypot(mid.x, mid.y) || 1;
+      return { x: mid.x / r * (rh - 4), y: mid.y / r * (rh - 4), nx: -mid.x / r, ny: -mid.y / r, hidden: true };
+    }
+    function placeLabel(L, text, at, side) {
+      const fs = 10 * Math.min(k, 1.9);
+      L.t.textContent = text;
+      L.t.setAttribute('font-size', f1(fs));
+      const w = text.length * fs * 0.6 + fs * 1.2, hh = fs * 1.8;
+      const off = (at.hidden ? 14 : 20) * Math.min(k, 1.9) * side;
+      const x = U.clamp(at.x + at.nx * off, -300 + w / 2, 300 - w / 2), y = U.clamp(at.y + at.ny * off, -300, 300);
+      L.r.setAttribute('x', f1(-w / 2)); L.r.setAttribute('y', f1(-hh / 2)); L.r.setAttribute('width', f1(w)); L.r.setAttribute('height', f1(hh));
+      L.g.setAttribute('transform', `translate(${f1(x)},${f1(y)})`);
+    }
+    function drawFocus(frame, st, focus) {
+      const pts = frame.ecliptic.points;
+      const off = st.zodiac === 'sidereal' ? frame.ayanamsa : 0;
+      const fStart = focus.idx * 30 + off, lStart = focus.lagnaIdx * 30 + off;
+      const fa = signArc(pts, fStart, st.showBelow), la = signArc(pts, lStart, st.showBelow);
+      focusArc.setAttribute('d', fa.above); focusGlow.setAttribute('d', fa.above); focusBelow.setAttribute('d', fa.below);
+      lagnaOuter.setAttribute('d', la.above + la.below); lagnaInner.setAttribute('d', la.above + la.below);
+      const ft = signTarget(pts, fStart, st.showBelow);
+      const fs = U.SIGNS[focus.idx], ls = U.SIGNS[focus.lagnaIdx];
+      const same = focus.idx === focus.lagnaIdx;
+      placeLabel(focusLabel, `${fs.glyph}${U.VS} ${fs.name.toUpperCase()}${same ? ' ↑' : ''}${ft.hidden ? ' (below)' : ''}`, ft, 1);
+      lagnaLabel.g.style.display = same ? 'none' : '';
+      if (!same) {
+        const lt = signTarget(pts, lStart, st.showBelow);
+        placeLabel(lagnaLabel, `↑ ${ls.name.toUpperCase()}`, lt, -1);
+      }
+      signGlyphs.forEach((g, i) => g.classList.toggle('is-focus', i === focus.idx));
+      const lines = [];
+      for (const it of focus.items) {
+        const n = nodes.get(it.id);
+        if (!n || !n.visible) continue;
+        lines.push({ x1: n.x, y1: n.y, x2: ft.x, y2: ft.y, kind: it.kind, tone: it.tone, id: it.id });
+      }
+      NS.focus.drawInfluenceLines(inflG, lines, 'sky', k);
+    }
+
     function render(frame, st, ctx) {
       heading = st.heading;
       rh = st.showBelow ? RH_WITH_BELOW : RH_FULL;
@@ -380,6 +450,7 @@
       layoutStars(frame, st.showBelow, selId);
       layoutBodies(frame, st.showBelow, selId);
       layoutAsc(frame, frame.ayanamsa, st.zodiac);
+      if (ctx.focus) drawFocus(frame, st, ctx.focus);
       nodes.forEach((n) => {
         n.g.classList.toggle('is-selected', n.id === selId);
         n.g.classList.toggle('is-highlight', !!st.highlight && st.highlight.includes(n.id));
@@ -474,6 +545,7 @@
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
 
+    NS.focus.ensureMarkers(svg, 'sky');
     host.appendChild(svg);
     measure();
     new ResizeObserver(() => { measure(); api.onResize(); }).observe(svg);

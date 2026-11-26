@@ -138,8 +138,16 @@
         const x1 = Math.min(W, xOf(s.endMs, view));
         if (x1 <= 0 || x0 >= W || x1 - x0 < 0.3) continue;
         const sign = U.SIGNS[s.signIndex];
+        const inFocus = s.signIndex === rctx.focusIdx;
+        ctx.globalAlpha = inFocus ? 1 : 0.38;
         ctx.fillStyle = sign.color;
         ctx.fillRect(x0, y, Math.max(0.6, x1 - x0 - 0.6), laneH);
+        ctx.globalAlpha = 1;
+        if (inFocus) {
+          // focus marker: a thick bar under the segment plus a ◉ in its label (not colour alone)
+          ctx.fillStyle = colors.ink;
+          ctx.fillRect(x0, y + laneH, Math.max(1, x1 - x0 - 0.6), Math.min(3, laneGap));
+        }
         if (s.signIndex === natal) {
           ctx.strokeStyle = colors.ink;
           ctx.lineWidth = 1.5;
@@ -151,8 +159,9 @@
           const cx = (x0 + x1) / 2;
           if (w > 84) {
             ctx.font = `600 ${laneH - 3}px ${UI_FONT}`;
-            ctx.fillText(`${sign.glyph}${U.VS} ${sign.name}${s.signIndex === natal ? ' ★' : ''}`, cx, y + laneH / 2 + 0.5);
+            ctx.fillText(`${inFocus ? '◉ ' : ''}${sign.glyph}${U.VS} ${sign.name}${s.signIndex === natal ? ' ★' : ''}`, cx, y + laneH / 2 + 0.5);
           } else {
+            if (inFocus && w > 30) { ctx.font = `700 ${laneH - 3}px ${UI_FONT}`; ctx.fillText(`◉ ${sign.glyph}${U.VS}`, cx, y + laneH / 2 + 0.5); continue; }
             ctx.font = `${laneH - 2}px ${GLYPH_FONT}`;
             ctx.fillText(sign.glyph + U.VS, cx, y + laneH / 2 + 0.5);
           }
@@ -292,10 +301,10 @@
 
     let lastNote = '';
     function updateNote(hidden, view) {
-      let text = 'Each lane shows which sign a planet is in. ★ and an outline mark a planet back in its birth sign; the hatched part is your future.';
+      let text = 'Each lane shows which sign a planet is in. ◉ with an underline marks the sign in focus (others are dimmed); ★ and an outline mark a planet back in its birth sign; the hatched part is your future.';
       if (hidden > 0) {
         const names = U.BODY_IDS.filter((b) => !deps.lanes.resolvable(b, view, W));
-        text = `${names.join(', ')} ${names.length === 1 ? 'changes' : 'change'} sign too often to draw at this zoom (zoom in to see ${names.length === 1 ? 'it' : 'them'}). ★ and an outline mark a planet back in its birth sign.`;
+        text = `${names.join(', ')} ${names.length === 1 ? 'changes' : 'change'} sign too often to draw at this zoom (zoom in to see ${names.length === 1 ? 'it' : 'them'}). ◉ and an underline mark the sign in focus; ★ and an outline mark a planet back in its birth sign.`;
       }
       if (text !== lastNote) { lastNote = text; note.textContent = text; }
     }
@@ -360,7 +369,7 @@
     }
 
     function render(st, rctx, force) {
-      const key = `${st.ms}|${st.view.startMs}|${st.view.spanMs}|${st.zodiac}|${W}|${rctx.lanesVersion}|${rctx.momentsVersion}|${dragging}`;
+      const key = `${st.ms}|${st.view.startMs}|${st.view.spanMs}|${st.zodiac}|${rctx.focusIdx}|${W}|${rctx.lanesVersion}|${rctx.momentsVersion}|${dragging}`;
       if (force || key !== lastKey) { lastKey = key; drawTrack(st, rctx); }
       const okey = `${st.ms}|${st.view.startMs}|${st.view.spanMs}|${OW}|${rctx.momentsVersion}|${oDrag}`;
       if (force || okey !== lastOKey) { lastOKey = okey; drawOverview(st, rctx); }
@@ -495,7 +504,7 @@
       const seg = entry.segs.find((s) => t >= s.startMs && t < s.endMs);
       if (!seg) { hideTip(); return; }
       const natal = deps.natalSigns()[st.zodiac][body] === seg.signIndex;
-      tip.textContent = `${U.BODIES[body].glyph}${U.VS} ${body} in ${seg.sign} · ${U.dateShort(Math.max(seg.startMs, E.bounds.minMs))} → ${U.dateShort(seg.endMs)}${natal ? ' · back in its birth sign' : ''}`;
+      tip.textContent = `${U.BODIES[body].glyph}${U.VS} ${body} in ${seg.sign} · ${U.dateShort(Math.max(seg.startMs, E.bounds.minMs))} → ${U.dateShort(seg.endMs)}${natal ? ' · back in its birth sign' : ''}${seg.signIndex === deps.focusIdx() ? ' · ◉ in your focus sign' : ''}`;
       tip.hidden = false;
       const tw = tip.offsetWidth;
       tip.style.transform = `translate(${Math.round(U.clamp(x - tw / 2, 0, W - tw))}px, ${Math.round(TICK_H + 6 + row * (laneH + laneGap) - 30)}px)`;

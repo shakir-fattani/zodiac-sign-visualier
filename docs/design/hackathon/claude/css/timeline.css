@@ -205,3 +205,17 @@ body.is-future .readout__rel { color: var(--accent-2); }
 .speed-group .transport__k { margin: 0; }
 .transport .tbtn { width: 40px; height: 40px; }
 @media (max-width: 720px) { .speed-group { margin-left: 0; } }
+
+/* round 3: keep the knob above the fold at 1280×800 */
+@media (min-width: 721px) {
+  .readout { padding-bottom: var(--space-2); }
+  .readout__date { font-size: clamp(1.7rem, 1.2rem + 1.3vw, 2.3rem); }
+  .readout__rel { font-size: var(--text-base); }
+  .readout__age { font-size: var(--text-base); }
+  .jump { gap: var(--space-1); }
+  .moments-row .moment { min-height: 38px; padding: 0.2em 0.75em 0.2em 0.55em; font-size: 0.82rem; }
+  .moments-row .moment__text { display: flex; align-items: baseline; gap: 0.35em; }
+  .moments-row .moment--today .moment__sub, .moments-row .moment--pick .moment__sub,
+  .moments-row .moment--birthday .moment__sub, .moments-row .moment--future:not(.moment--enter) .moment__sub { display: none; }
+  .player { row-gap: var(--space-1); }
+}
