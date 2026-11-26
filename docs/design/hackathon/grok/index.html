@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ahead — the sky you have not stood under yet</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230e6b66'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#scrub">Skip to the life-line</a>
+  <header class="pitch">
+    <h1>Ahead</h1>
+    <p class="pitch-lead">Grok. The sky over Karachi, from this hour until you turn 100. The bright part of the line is still to come.</p>
+    <ul>
+      <li>Opens on today. Lived time is the cool side of the line. Everything after “You are here” is the future, in a warmer band.</li>
+      <li>The life-line is a handle. Drag it, or the knob, and the sky turns while the date changes. A flick keeps moving, then settles on a day.</li>
+      <li>One Play button runs time forward. Speed is a minute, an hour, a day, or a month each second. Reverse runs the other way. Pause is the same button.</li>
+      <li>Today, your next birthday, age 30, 40 and 50, this time next year, and a date and time each jump in one tap.</li>
+      <li>Tap a planet. The card says where it will be on the date you chose, in ordinary words, plus its sign, height, and whether it is rising or set.</li>
+      <li>The dial is the real horizon: zenith in the centre, east on the left, size by altitude. It recolours through day, twilight and night, and shows the Moon’s phase.</li>
+      <li>An astrolabe keeps the ascendant at 9 o’clock, signs counter-clockwise, planets on the ring, midheaven marked. Tropical or Lahiri changes the dial only.</li>
+      <li>Your sign is lit on the ecliptic and the astrolabe: Libra in the tropical zodiac, Pisces in the sidereal one. Tap any of the twelve to move that light. A solid line is a planet in the sign. A dashed line is a planet aspecting it. The card says whether that help is supportive, mixed, or challenging, and the hatched lanes show when it happens. One tap finds the next time Jupiter enters that sign.</li>
+    </ul>
+    <dl class="criteria">
+      <div><dt>10 seconds.</dt> <dd>You are here, a Play button, and a future-coloured line.</dd></div>
+      <div><dt>Delight.</dt> <dd>The disc is the light of that hour. Fraunces speaks the time. Atkinson carries the controls.</dd></div>
+      <div><dt>Timeline.</dt> <dd>Knob, momentum, day snap, jumps, date, age, lanes, play.</dd></div>
+      <div><dt>Compass.</dt> <dd>Horizon geometry, a named sign in focus, aspect lines, astrolabe with ascendant at the left.</dd></div>
+      <div><dt>Access.</dt> <dd>Keyboard, focus, slider value, not colour alone, 375px, reduced motion steps.</dd></div>
+      <div><dt>Code.</dt> <dd>Real SkyEngine, lanes memoised, one sky calculation per frame.</dd></div>
+    </dl>
+  </header>
+
+  <main class="app">
+    <section class="lead" aria-labelledby="future">
+      <h2 id="future" class="future">You are here</h2>
+      <p class="age" id="age"></p>
+      <p class="clock" id="clock"></p>
+      <button type="button" class="play" id="play">Play</button>
+      <div class="transport">
+        <div class="speeds" id="speeds" role="radiogroup" aria-label="Play speed">
+          <button type="button" role="radio" data-value="minute" aria-checked="false">1 min/s</button>
+          <button type="button" role="radio" data-value="hour" aria-checked="false">1 hour/s</button>
+          <button type="button" role="radio" data-value="day" aria-checked="true">1 day/s</button>
+          <button type="button" role="radio" data-value="month" aria-checked="false">1 month/s</button>
+        </div>
+        <button type="button" class="btn" id="reverse" aria-pressed="false">Reverse</button>
+      </div>
+    </section>
+
+    <section class="jumps-wrap" aria-label="Jump to a moment">
+      <div class="jumps">
+        <button type="button" data-jump="today">Today</button>
+        <button type="button" data-jump="birthday">Next birthday</button>
+        <button type="button" data-jump="30">Age 30</button>
+        <button type="button" data-jump="40">Age 40</button>
+        <button type="button" data-jump="50">Age 50</button>
+        <button type="button" data-jump="nextyear">Next year</button>
+      </div>
+      <form class="goto" id="goto">
+        <label>Go to a date
+          <input type="date" id="date" required>
+        </label>
+        <label>Time
+          <input type="time" id="time" required>
+        </label>
+      </form>
+    </section>
+
+    <section class="dial" aria-labelledby="dial-title">
+      <h2 id="dial-title" class="vh">Sky</h2>
+      <div class="dial-tools">
+        <div class="seg" role="radiogroup" aria-label="Dial" id="viewmode">
+          <button type="button" role="radio" data-value="sky" aria-checked="true">Sky</button>
+          <button type="button" role="radio" data-value="astrolabe" aria-checked="false">Astrolabe</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Zodiac" id="zodiac">
+          <button type="button" role="radio" data-value="tropical" aria-checked="true">Tropical</button>
+          <button type="button" role="radio" data-value="sidereal" aria-checked="false">Lahiri</button>
+        </div>
+      </div>
+      <div class="canvas-hold" id="hold">
+        <canvas id="sky" width="400" height="400"></canvas>
+      </div>
+      <p class="skyline" id="skyline"></p>
+      <p class="facing" id="facing">North at the top</p>
+      <div class="signs" id="signs" role="radiogroup" aria-label="Sign in focus"></div>
+      <p class="key">Solid line: a planet in the lit sign. Dashed line: a planet aspecting it. The dashed arc is the sign rising now.</p>
+      <div class="roster" id="roster" role="group" aria-label="Planets"></div>
+      <details class="stars">
+        <summary>Stars</summary>
+        <div class="star-list" id="stars"></div>
+      </details>
+      <div class="tools">
+        <label><input type="checkbox" id="below" checked> What has set</label>
+        <button type="button" id="north">North</button>
+        <button type="button" id="phone">Phone compass</button>
+      </div>
+      <details class="turn" id="turn">
+        <summary>Turn by hand</summary>
+        <label>Direction at the top
+          <input type="range" id="heading" min="0" max="359" value="0" step="1">
+        </label>
+      </details>
+    </section>
+
+    <section class="life" aria-labelledby="life-title">
+      <div class="life-head">
+        <h2 id="life-title">Your life</h2>
+        <p class="span-readout" id="span-readout"></p>
+      </div>
+      <div class="zooms" role="radiogroup" aria-label="Zoom" id="zooms"></div>
+      <div class="life-board">
+        <div class="lane-names" id="lane-names"></div>
+        <div class="track" id="track">
+          <canvas id="life-canvas" width="800" height="240"></canvas>
+          <div id="scrub" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="Moment in your life" aria-describedby="scrub-help"></div>
+          <div id="pan" aria-hidden="true"></div>
+          <button type="button" class="btn edge left" id="edge-left" hidden></button>
+          <button type="button" class="btn edge right" id="edge-right" hidden></button>
+        </div>
+      </div>
+      <p class="hidden-note" id="hidden-note"></p>
+      <ul class="legend" id="legend"></ul>
+    </section>
+
+    <section class="affect" id="affect" aria-labelledby="affect-title">
+      <h2 id="affect-title">How Libra is affected right now</h2>
+      <p id="occupants">In Libra now: no planet.</p>
+      <p class="tone quiet" id="tone"><i aria-hidden="true"></i><span>Quiet</span></p>
+      <p id="overall"></p>
+      <button type="button" class="btn jump-sign" id="jupiter-next">Next time Jupiter enters your sign</button>
+      <ul id="influences"></ul>
+    </section>
+
+    <section class="card" id="card" aria-labelledby="card-title"></section>
+
+    <section class="natal" aria-labelledby="natal-title">
+      <h2 id="natal-title">At birth</h2>
+      <div class="fact-grid">
+        <div>
+          <h3>Western</h3>
+          <dl class="facts" id="western"></dl>
+        </div>
+        <div>
+          <h3>Vedic</h3>
+          <dl class="facts" id="vedic"></dl>
+        </div>
+      </div>
+      <p class="explain">Western astrology reads the tropical zodiac: Sun, Moon, and the sign that was rising. Vedic astrology reads the sidereal zodiac for the same minute. Lagna is the rising sign, rashi is the Moon’s sign, and the nakshatra is the Moon’s lunar mansion. These six stay fixed. The dial follows the life-line.</p>
+      <button type="button" class="btn birth-btn" id="jump-birth">Birth sky</button>
+    </section>
+  </main>
+
+  <p id="scrub-help" class="vh">Arrow keys move one day. When the window is shorter than a day, they move one hour. Home is birth. End is age 100.</p>
+  <p id="announce" class="vh" aria-live="polite"></p>
+
+  <footer>
+    <p>Calculated for 5 October 1998, 16:00, Karachi. The life-line runs to age 100.</p>
+  </footer>
+
+  <dialog id="permit" aria-labelledby="permit-title">
+    <h2 id="permit-title">Use the phone compass?</h2>
+    <p>The sky will turn as the phone turns. The time stays where you left it. This prototype can also simulate a heading.</p>
+    <menu>
+      <button type="button" id="deny" value="cancel">Don’t allow</button>
+      <button type="button" class="yes" id="allow" value="default">Allow</button>
+    </menu>
+  </dialog>
+
+  <script src="../sky-engine.js"></script>
+  <script src="sky.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
