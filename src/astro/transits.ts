@@ -2,6 +2,7 @@ import { NextGlobalSolarEclipse, NextLunarEclipse, SearchGlobalSolarEclipse, Sea
 import { DateTime } from 'luxon';
 import { bisectTime, houseFromSign, signIndex, signNameOf, type SignName } from './angles';
 import { lahiriAyanamsa } from './ayanamsa';
+import { MAX_FORECAST_MONTHS } from './limits';
 import { ketuFromRahu, rahuLongitude, type NodeType } from './nodes';
 import { tropicalLongitude } from './planets';
 import { toSidereal } from './vedic';
@@ -11,10 +12,8 @@ export const TRANSIT_BODIES = ['Sun', 'Mars', 'Jupiter', 'Saturn', 'Rahu', 'Ketu
 /** A transit body. */
 export type TransitBody = (typeof TRANSIT_BODIES)[number];
 
-/** Maximum forecast length in months. */
-export const MAX_FORECAST_MONTHS = 12;
-/** Default forecast length in months. */
-export const DEFAULT_FORECAST_MONTHS = 4;
+export { DEFAULT_FORECAST_MONTHS, MAX_FORECAST_MONTHS } from './limits';
+
 /** Day of month on which the second half begins. */
 export const SECOND_HALF_START_DAY = 16;
 

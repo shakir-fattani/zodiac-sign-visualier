@@ -6,7 +6,7 @@ network call is the optional Nominatim city search, which sends just the typed p
 
 > Planetary positions are astronomical calculations; interpretations are traditional astrology, not science.
 
-**Status:** Stage 2 of 6 — the calculation core (`src/astro/`) is complete and fixture-tested. The UI is a placeholder.
+**Status:** Stage 3 of 6 — birth form, city search, and summary cards. Stages 4–6 (wheels, transits, i18n/export) are not yet built.
 See [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-26-zodiac-vedic-visualizer.md) for the stage plan and
 [`docs/superpowers/specs/`](docs/superpowers/specs/2026-11-26-zodiac-vedic-visualizer-design.md) for the design.
 
@@ -30,7 +30,9 @@ or any static host.
 ```
 src/astro/        pure, framework-free calculations (no `any`, JSDoc on every export)
   angles.ts         angle/sign helpers, bisection
+  zone.ts           IANA zone lookup + historical wall-time resolution (luxon/tz-lookup only; safe for first paint)
   time.ts           local time + IANA zone → UTC → JD(UT/TT), sidereal time
+  limits.ts         forecast length limits
   planets.ts        tropical longitudes, speed, retrograde
   ayanamsa.ts       Lahiri ayanamsa
   nodes.ts          mean / true lunar node, Ketu
@@ -39,8 +41,12 @@ src/astro/        pure, framework-free calculations (no `any`, JSDoc on every ex
   chart.ts          assembles the natal chart (both systems)
   sensitivity.ts    boundary sensitivity, time-range ascendant table
   transits.ts       half-month windows, ingresses, eclipses, Sade Sati, tone
-src/data/         interpretations.rules.json (tone rules); text + cities in later stages
-tests/astro/      Vitest suites and fixtures
+src/data/         interpretations.rules.json (tone rules), cities.json (offline city search)
+src/components/   UI only (birth-form, summary, ui); no astronomy math
+src/hooks/        containers: chart session, city search, place resolution, theme
+src/lib/          UI-side pure helpers (form parsing, formatting, Nominatim parsing, rate limiting)
+tests/astro/      Vitest suites and fixtures for the calculation core
+tests/ui/         Vitest suites for UI-side helpers
 docs/superpowers/ spec and implementation plan
 ```
 
@@ -65,7 +71,7 @@ docs/superpowers/ spec and implementation plan
 
 ## Verification
 
-`npm test` runs 97 tests. The main fixtures:
+`npm test` runs 112 tests (97 for the calculation core). The main fixtures:
 
 | Fixture | Checks |
 |---|---|
@@ -116,4 +122,6 @@ mode). It is used only as an independent oracle; it is not a dependency of the a
 - Time zones: IANA tz database via `Intl` / [luxon](https://moment.github.io/luxon/) (MIT); coordinate → zone via [tz-lookup](https://github.com/darkskyapp/tz-lookup) (CC0).
 - Mean node: J. Meeus, *Astronomical Algorithms*, 2nd ed. (1998), ch. 47.
 - Precession: IAU 2006 (Capitaine et al. 2003).
-- City search (Stage 3): OpenStreetMap Nominatim, with an offline `cities.json` fallback.
+- City search: OpenStreetMap Nominatim, with an offline [`src/data/cities.json`](src/data/cities.json) fallback (top 5,000
+  cities from [GeoNames `cities15000`](https://download.geonames.org/export/dump/cities15000.zip), CC BY 4.0). Regenerate
+  with `node scripts/build-cities.mjs`.

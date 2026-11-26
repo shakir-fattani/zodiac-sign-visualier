@@ -1,0 +1,76 @@
+@theme {
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Tight', system-ui, sans-serif;
+
+  --color-paper: oklch(0.97 0.01 85);
+  --color-ink: oklch(0.22 0.03 265);
+  --color-ink-muted: oklch(0.45 0.02 265);
+  --color-lapis: oklch(0.42 0.12 265);
+  --color-lapis-hover: oklch(0.38 0.14 265);
+  --color-brass: oklch(0.62 0.08 75);
+  --color-rule: oklch(0.88 0.01 85);
+  --color-surface: oklch(0.99 0.005 85);
+  --color-danger: oklch(0.5 0.15 25);
+  --color-focus: oklch(0.52 0.14 265);
+
+  --color-night: oklch(0.18 0.04 265);
+  --color-starlight: oklch(0.93 0.02 265);
+  --color-starlight-muted: oklch(0.72 0.03 265);
+  --color-night-surface: oklch(0.22 0.05 265);
+  --color-night-rule: oklch(0.32 0.04 265);
+
+  --text-xs: clamp(0.7rem, 0.65rem + 0.2vw, 0.75rem);
+  --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+  --text-base: clamp(0.95rem, 0.9rem + 0.3vw, 1rem);
+  --text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+  --text-xl: clamp(1.35rem, 1.2rem + 0.75vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.5rem + 1.25vw, 2.5rem);
+
+  --space-panel: 380px;
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+}
+
+:root {
+  color-scheme: light;
+  --bg: var(--color-paper);
+  --text: var(--color-ink);
+  --text-muted: var(--color-ink-muted);
+  --accent: var(--color-lapis);
+  --accent-hover: var(--color-lapis-hover);
+  --secondary: var(--color-brass);
+  --surface: var(--color-surface);
+  --rule: var(--color-rule);
+  --danger: var(--color-danger);
+  --focus-ring: var(--color-focus);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: var(--color-night);
+  --text: var(--color-starlight);
+  --text-muted: var(--color-starlight-muted);
+  --accent: oklch(0.68 0.12 265);
+  --accent-hover: oklch(0.72 0.14 265);
+  --secondary: oklch(0.58 0.08 75);
+  --surface: var(--color-night-surface);
+  --rule: var(--color-night-rule);
+  --danger: oklch(0.65 0.14 25);
+  --focus-ring: oklch(0.72 0.14 265);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: var(--color-night);
+    --text: var(--color-starlight);
+    --text-muted: var(--color-starlight-muted);
+    --accent: oklch(0.68 0.12 265);
+    --accent-hover: oklch(0.72 0.14 265);
+    --secondary: oklch(0.58 0.08 75);
+    --surface: var(--color-night-surface);
+    --rule: var(--color-night-rule);
+    --danger: oklch(0.65 0.14 25);
+    --focus-ring: oklch(0.72 0.14 265);
+  }
+}

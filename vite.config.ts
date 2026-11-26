@@ -7,7 +7,7 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   test: {
-    include: ['tests/astro/**/*.test.ts'],
+    include: ['tests/astro/**/*.test.ts', 'tests/ui/**/*.test.ts'],
     environment: 'node',
   },
 });

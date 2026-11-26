@@ -1,25 +1,15 @@
 import { DateTime } from 'luxon';
-import tzlookup from 'tz-lookup';
 import { MakeTime, SiderealTime } from 'astronomy-engine';
 import { norm360 } from './angles';
+import { resolveWallTime, type LocalDateTime, type TimeResolution } from './zone';
+
+export { zoneForLocation, type LocalDateTime, type TimeResolution } from './zone';
 
 /** Julian Day of the Unix epoch (1970-01-01T00:00Z). */
 const JD_UNIX_EPOCH = 2440587.5;
 /** Julian Day of J2000.0 (2000-01-01T12:00 TT). */
 export const JD_J2000 = 2451545.0;
 const MS_PER_DAY = 86_400_000;
-
-/** A wall-clock date and time with no zone attached. */
-export interface LocalDateTime {
-  year: number;
-  month: number;
-  day: number;
-  hour: number;
-  minute: number;
-}
-
-/** How a local time was resolved against its zone's rules. */
-export type TimeResolution = 'exact' | 'dst-gap-shifted' | 'dst-ambiguous-earlier';
 
 /** A local time resolved to an absolute instant. */
 export interface ResolvedTime {
@@ -35,14 +25,6 @@ export interface ResolvedTime {
   jdTT: number;
   /** Whether the wall time existed / was unique in that zone. */
   resolution: TimeResolution;
-}
-
-/** Returns the IANA time zone for a latitude/longitude. Throws on invalid coordinates. */
-export function zoneForLocation(lat: number, lon: number): string {
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-    throw new RangeError(`Invalid coordinates: ${lat}, ${lon}`);
-  }
-  return tzlookup(lat, lon);
 }
 
 /** Julian Day (UT) of an instant. */
@@ -65,26 +47,15 @@ export function centuriesTT(date: Date): number {
  * (DST and past offset changes). Gap times are shifted forward; ambiguous times take the earlier offset.
  */
 export function resolveLocalTime(local: LocalDateTime, zone: string): ResolvedTime {
-  const dt = DateTime.fromObject(
-    { year: local.year, month: local.month, day: local.day, hour: local.hour, minute: local.minute },
-    { zone },
-  );
-  if (!dt.isValid) {
-    throw new RangeError(`Invalid local time or zone: ${dt.invalidExplanation ?? dt.invalidReason ?? 'unknown'}`);
-  }
-  const shifted = dt.hour !== local.hour || dt.minute !== local.minute || dt.day !== local.day;
-  const offsets = dt.getPossibleOffsets();
-  const earliest = offsets.reduce((a, b) => (a.toMillis() <= b.toMillis() ? a : b), dt);
-  const chosen = offsets.length > 1 ? earliest : dt;
-  const utc = new Date(chosen.toMillis());
-  const resolution: TimeResolution = shifted ? 'dst-gap-shifted' : offsets.length > 1 ? 'dst-ambiguous-earlier' : 'exact';
+  const wall = resolveWallTime(local, zone);
+  const utc = new Date(wall.epochMs);
   return {
     utc,
     zone,
-    offsetMinutes: chosen.offset,
+    offsetMinutes: wall.offsetMinutes,
     jdUT: julianDayUT(utc),
     jdTT: julianDayTT(utc),
-    resolution,
+    resolution: wall.resolution,
   };
 }
 
