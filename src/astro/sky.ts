@@ -140,9 +140,12 @@ function eclipticToHorizon(moment: Date, place: ObserverPlace): RotationMatrix {
  * `refraction` false gives the geometric position (used to locate the ascendant exactly).
  */
 export function eclipticPointHorizontal(longitude: number, moment: Date, place: ObserverPlace, refraction = true): HorizontalPosition {
+  return eclipticPointWith(eclipticToHorizon(moment, place), longitude, moment, refraction);
+}
+
+function eclipticPointWith(rot: RotationMatrix, longitude: number, moment: Date, refraction: boolean): HorizontalPosition {
   const vec = VectorFromSphere(new Spherical(0, longitude, 1), MakeTime(moment));
-  const rotated = RotateVector(eclipticToHorizon(moment, place), vec);
-  return fromSpherical(HorizonFromVector(rotated, refraction ? REFRACTION : ''));
+  return fromSpherical(HorizonFromVector(RotateVector(rot, vec), refraction ? REFRACTION : ''));
 }
 
 /** A sign boundary marked on the ecliptic arc. */
@@ -165,14 +168,15 @@ export interface EclipticOnHorizon {
 export function eclipticOnHorizon(moment: Date, place: ObserverPlace, system: ZodiacSystem, stepDeg = 5): EclipticOnHorizon {
   if (!(stepDeg > 0 && stepDeg <= 30)) throw new RangeError('stepDeg must be in (0, 30]');
   const offset = system === 'sidereal' ? lahiriAyanamsa(moment) : 0;
+  const rot = eclipticToHorizon(moment, place); // one rotation for every point
   const count = Math.round(360 / stepDeg);
   const points = Array.from({ length: count + 1 }, (_, i) => {
     const longitude = norm360(i * stepDeg);
-    return { longitude, position: eclipticPointHorizontal(longitude, moment, place) };
+    return { longitude, position: eclipticPointWith(rot, longitude, moment, true) };
   });
   const boundaries = Array.from({ length: 12 }, (_, i) => {
     const tropicalLongitude = norm360(i * 30 + offset);
-    return { sign: signNameOf(i), signIndex: i, tropicalLongitude, position: eclipticPointHorizontal(tropicalLongitude, moment, place) };
+    return { sign: signNameOf(i), signIndex: i, tropicalLongitude, position: eclipticPointWith(rot, tropicalLongitude, moment, true) };
   });
   return { points, boundaries };
 }
@@ -189,7 +193,10 @@ export function horizontalNodes(moment: Date, place: ObserverPlace, nodeType: No
 /** Sky brightness phase from the Sun's altitude. */
 export type TwilightPhase = 'day' | 'civil' | 'nautical' | 'astronomical' | 'night';
 
-/** Classifies the Sun's (refracted) altitude: day ≥ −0.833°, civil ≥ −6°, nautical ≥ −12°, astronomical ≥ −18°. */
+/**
+ * Classifies the Sun's GEOMETRIC (unrefracted) centre altitude — see {@link sunGeometricAltitude}:
+ * day ≥ −0.833° (sunrise/sunset: semi-diameter + standard refraction), civil ≥ −6°, nautical ≥ −12°, astronomical ≥ −18°.
+ */
 export function twilightPhase(sunAltitude: number): TwilightPhase {
   if (sunAltitude >= -0.833) return 'day';
   if (sunAltitude >= -6) return 'civil';
@@ -225,4 +232,11 @@ export function eclipticLongitudesAt(moment: Date, nodeType: NodeType = 'mean'):
     { id: 'Ketu', lon: ketuFromRahu(rahu) },
   ];
   return { ayanamsa, bodies: tropical.map(({ id, lon }) => ({ id, tropical: lon, sidereal: toSidereal(lon, ayanamsa) })) };
+}
+
+/** The Sun's geometric (unrefracted) topocentric altitude, the input {@link twilightPhase} expects. */
+export function sunGeometricAltitude(moment: Date, place: ObserverPlace): number {
+  const obs = observerOf(place);
+  const eq = Equator(Body.Sun, moment, obs, true, true);
+  return Horizon(moment, obs, eq.ra, eq.dec).altitude;
 }

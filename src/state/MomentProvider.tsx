@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type Dispatch, type ReactNode } from 'react';
 import { initialMomentState, momentReducer, type MomentAction, type MomentState } from './momentReducer';
 
 interface MomentContextValue {
@@ -20,10 +20,15 @@ export interface MomentProviderProps {
 /** Owns the shared selected-moment state for one natal chart. */
 export function MomentProvider({ birthMs, zone, children }: MomentProviderProps) {
   const [state, dispatch] = useReducer(momentReducer, undefined, () => initialMomentState(birthMs, zone, Date.now()));
+  const initialised = useRef({ birthMs, zone });
   useEffect(() => {
+    // Re-initialise only when the birth changes (the reducer initialiser already covered the first mount).
+    if (initialised.current.birthMs === birthMs && initialised.current.zone === zone) return;
+    initialised.current = { birthMs, zone };
     dispatch({ type: 'init', birthMs, zone, nowMs: Date.now() });
   }, [birthMs, zone]);
-  return <MomentContext.Provider value={{ state, dispatch }}>{children}</MomentContext.Provider>;
+  const value = useMemo(() => ({ state, dispatch }), [state]);
+  return <MomentContext.Provider value={value}>{children}</MomentContext.Provider>;
 }
 
 /** Reads the shared moment state; throws when used outside a MomentProvider. */

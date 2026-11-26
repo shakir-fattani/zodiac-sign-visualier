@@ -15,7 +15,7 @@ export interface Age {
   years: number;
   months: number;
   days: number;
-  /** Whole days elapsed since the birth instant. */
+  /** Whole calendar days elapsed since birth in the birth zone (a 23 h or 25 h DST day still counts as one). */
   totalDays: number;
 }
 
@@ -34,7 +34,7 @@ export function ageAt(birth: Date, moment: Date, zone: string): Age {
     years: diff.years ?? 0,
     months: diff.months ?? 0,
     days: Math.floor(diff.days ?? 0),
-    totalDays: Math.floor((moment.getTime() - birth.getTime()) / MS_PER_DAY),
+    totalDays: Math.floor(to.diff(from, 'days').days),
   };
 }
 
@@ -163,8 +163,9 @@ export function signLanes(body: LaneBody, start: Date, end: Date, options: LaneO
     const s = signAt(t);
     if (s !== prevSign) {
       const from = prevSign;
-      const at = options.refine ? bisectTime(prevT, t, (x) => signAt(x) !== from, HOUR_MS / 2) : (prevT + t) / 2;
-      edges.push({ at, sign: s });
+      const tolerance = Math.min(HOUR_MS / 2, step / 4);
+      const at = options.refine ? bisectTime(prevT, t, (x) => signAt(x) !== from, tolerance) : (prevT + t) / 2;
+      if (at < t1) edges.push({ at, sign: s });
     }
     prevT = t;
     prevSign = s;
@@ -177,23 +178,26 @@ export function signLanes(body: LaneBody, start: Date, end: Date, options: LaneO
   }));
 }
 
-/** Typical time a body spends in one sign, in days (mean motion; used only to decide lane visibility). */
-export const MEAN_SIGN_STAY_DAYS: Record<LaneBody, number> = {
-  Sun: 30.4,
-  Moon: 2.28,
-  Mercury: 30.4,
-  Venus: 30.4,
-  Mars: 57,
-  Jupiter: 361,
-  Saturn: 897,
-  Uranus: 2557,
-  Neptune: 5014,
-  Pluto: 7530,
-  Rahu: 565,
-  Ketu: 565,
+/**
+ * Shortest typical stay of a body in one sign during direct motion, in days (used only to decide lane visibility).
+ * Brief retrograde re-entries can be shorter and may still be missed at coarse zoom.
+ */
+export const MIN_SIGN_STAY_DAYS: Record<LaneBody, number> = {
+  Sun: 29,
+  Moon: 1.9,
+  Mercury: 14,
+  Venus: 23,
+  Mars: 37,
+  Jupiter: 180,
+  Saturn: 450,
+  Uranus: 2000,
+  Neptune: 4000,
+  Pluto: 4200,
+  Rahu: 540,
+  Ketu: 540,
 };
 
-/** Whether a lane sampled every `intervalMs` can show a body's sign changes (at least two samples per typical stay). */
+/** Whether a lane sampled every `intervalMs` can show a body's sign changes (at least two samples per shortest stay). */
 export function laneResolvable(body: LaneBody, intervalMs: number): boolean {
-  return intervalMs <= (MEAN_SIGN_STAY_DAYS[body] * MS_PER_DAY) / 2;
+  return intervalMs <= (MIN_SIGN_STAY_DAYS[body] * MS_PER_DAY) / 2;
 }

@@ -98,7 +98,7 @@ describe('stars on the horizon', () => {
     expect(Math.abs((polaris?.altitude ?? 0) + 33.87)).toBeLessThan(1.5);
   });
 
-  it('agrees with Horizon() for Sirius using precessed coordinates', () => {
+  it('puts Sirius below the horizon at 16:00 local in October', () => {
     const sirius = horizontalStars(moment, place, [star('Sirius')])[0]?.position;
     expect(sirius?.altitude).toBeGreaterThan(-90);
     // At 16:00 local in October, Sirius (RA 6h45m) is below the horizon in Karachi.

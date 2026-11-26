@@ -68,10 +68,10 @@ describe('cursor resolution', () => {
   it('snaps to whole days from birth above day zoom, to minutes at day zoom and below', () => {
     const coarse = { startMs: birth, spanMs: MS.year };
     const fine = { startMs: birth, spanMs: MS.day };
-    expect(snapCursor(birth + 3.4 * MS.day, coarse, birth)).toBe(birth + 3 * MS.day);
-    expect(snapCursor(birth + 3.6 * MS.day, coarse, birth)).toBe(birth + 4 * MS.day);
+    expect(snapCursor(birth + 3.4 * MS.day, coarse, birth, zone)).toBe(birth + 3 * MS.day);
+    expect(snapCursor(birth + 3.6 * MS.day, coarse, birth, zone)).toBe(birth + 4 * MS.day);
     expect(isFineZoom(fine)).toBe(true);
-    expect(snapCursor(birth + 90_500, fine, birth) % MS.minute).toBe(0);
+    expect(snapCursor(birth + 90_500, fine, birth, zone) % MS.minute).toBe(0);
   });
 
   it('arrow step is a day, or an hour below day zoom', () => {

@@ -56,11 +56,16 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Keeps the view inside the bounds and its span between 1 h and the full lifespan. */
-export function clampView(view: ScaleView, bounds: ScaleBounds): ScaleView {
+/** Clamps a span to [1 h, lifetime]. */
+export function clampSpan(spanMs: number, bounds: ScaleBounds): number {
   const total = bounds.maxMs - bounds.minMs;
   const minSpan = ZOOM_LEVELS[ZOOM_LEVELS.length - 1]?.spanMs ?? MS.hour;
-  const spanMs = clamp(view.spanMs, Math.min(minSpan, total), total);
+  return clamp(spanMs, Math.min(minSpan, total), total);
+}
+
+/** Keeps the view inside the bounds and its span between 1 h and the full lifespan. */
+export function clampView(view: ScaleView, bounds: ScaleBounds): ScaleView {
+  const spanMs = clampSpan(view.spanMs, bounds);
   return { spanMs, startMs: clamp(view.startMs, bounds.minMs, bounds.maxMs - spanMs) };
 }
 
@@ -77,7 +82,8 @@ export function xToTime(x: number, view: ScaleView, width: number): number {
 /** Zooms to `spanMs` keeping `anchorMs` at the same screen position, then clamps. */
 export function zoomAround(view: ScaleView, spanMs: number, anchorMs: number, bounds: ScaleBounds): ScaleView {
   const fraction = (anchorMs - view.startMs) / view.spanMs;
-  return clampView({ spanMs, startMs: anchorMs - fraction * spanMs }, bounds);
+  const span = clampSpan(spanMs, bounds); // clamp first so the anchor keeps its pixel position
+  return clampView({ spanMs: span, startMs: anchorMs - fraction * span }, bounds);
 }
 
 /** Pans the view by `deltaMs`, then clamps. */
@@ -112,12 +118,14 @@ export function keyStepMs(view: ScaleView): number {
 }
 
 /**
- * Snaps a cursor time: to whole minutes at day zoom or finer, otherwise to whole days counted from the birth instant
- * (so the age readout moves in clean day steps).
+ * Snaps a cursor time: to whole minutes at day zoom or finer, otherwise to the birth's local wall-clock time on the
+ * nearest calendar day in the birth zone (so the age readout moves in clean day steps across DST changes).
  */
-export function snapCursor(t: number, view: ScaleView, birthMs: number): number {
+export function snapCursor(t: number, view: ScaleView, birthMs: number, zone: string): number {
   if (isFineZoom(view)) return Math.round(t / MS.minute) * MS.minute;
-  return birthMs + Math.round((t - birthMs) / MS.day) * MS.day;
+  const birth = DateTime.fromMillis(birthMs, { zone });
+  const days = Math.round(DateTime.fromMillis(t, { zone }).diff(birth, 'days').days);
+  return birth.plus({ days }).toMillis();
 }
 
 type TickUnit = 'years' | 'months' | 'days' | 'hours' | 'minutes';
@@ -165,24 +173,55 @@ function pickStep(view: ScaleView, width: number, minPx: number): TickStep {
   return fitting[fitting.length - 1] ?? (TICK_STEPS[0] as TickStep);
 }
 
+const UNIT_START = { years: 'year', months: 'month', days: 'day', hours: 'hour', minutes: 'minute' } as const;
+
 function alignedStart(t: number, step: TickStep, zone: string): DateTime {
-  const dt = DateTime.fromMillis(t, { zone });
-  const unitStart = dt.startOf(step.unit === 'years' ? 'year' : step.unit === 'months' ? 'month' : step.unit === 'days' ? 'day' : step.unit === 'hours' ? 'hour' : 'minute');
-  const field = { years: 'year', months: 'month', days: 'day', hours: 'hour', minutes: 'minute' } as const;
-  const current = unitStart.get(field[step.unit]);
+  const unitStart = DateTime.fromMillis(t, { zone }).startOf(UNIT_START[step.unit]);
+  const current = unitStart.get(UNIT_START[step.unit]);
   const base = step.unit === 'months' || step.unit === 'days' ? 1 : 0;
   const snapped = current - ((((current - base) % step.count) + step.count) % step.count);
-  return unitStart.set({ [field[step.unit]]: snapped });
+  return unitStart.set({ [UNIT_START[step.unit]]: snapped }).startOf(UNIT_START[step.unit]);
+}
+
+/** Calendar steps (years/months/days): each tick recomputed from the base and re-anchored to local midnight. */
+function calendarTicks(view: ScaleView, step: TickStep, zone: string, limit: number): number[] {
+  const end = view.startMs + view.spanMs;
+  const base = alignedStart(view.startMs, step, zone);
+  const out: number[] = [];
+  for (let k = 0; out.length < limit; k += 1) {
+    const plus: DurationLikeObject = { [step.unit]: k * step.count };
+    const t = base.plus(plus).startOf('day').toMillis();
+    if (t > end) break;
+    if (t >= view.startMs && out[out.length - 1] !== t) out.push(t);
+  }
+  return out;
+}
+
+/** Clock steps (hours/minutes): walk real time and keep instants on local wall-clock multiples (DST-safe). */
+function clockTicks(view: ScaleView, step: TickStep, zone: string, limit: number): number[] {
+  const unitMs = step.unit === 'hours' ? MS.hour : MS.minute;
+  const end = view.startMs + view.spanMs;
+  const out: number[] = [];
+  for (let t = Math.floor(view.startMs / unitMs) * unitMs; t <= end && out.length < limit; t += unitMs) {
+    const dt = DateTime.fromMillis(t, { zone });
+    const onMultiple = step.unit === 'hours' ? dt.minute === 0 && dt.hour % step.count === 0 : dt.minute % step.count === 0;
+    if (t >= view.startMs && onMultiple) out.push(t);
+  }
+  return out;
 }
 
 function stepTimes(view: ScaleView, step: TickStep, zone: string, limit: number): number[] {
-  const end = view.startMs + view.spanMs;
-  const out: number[] = [];
-  const plus: DurationLikeObject = { [step.unit]: step.count };
-  for (let dt = alignedStart(view.startMs, step, zone); dt.toMillis() <= end && out.length < limit; dt = dt.plus(plus)) {
-    if (dt.toMillis() >= view.startMs) out.push(dt.toMillis());
-  }
-  return out;
+  return step.unit === 'hours' || step.unit === 'minutes' ? clockTicks(view, step, zone, limit) : calendarTicks(view, step, zone, limit);
+}
+
+/** Labels ticks; a repeated label (the doubled hour when clocks fall back) gets its zone abbreviation appended. */
+function labelTicks(times: readonly number[], format: string, zone: string): MajorTick[] {
+  return times.map((t, i) => {
+    const dt = DateTime.fromMillis(t, { zone });
+    const label = dt.toFormat(format);
+    const prev = i > 0 ? DateTime.fromMillis(times[i - 1] ?? t, { zone }).toFormat(format) : null;
+    return { t, label: prev === label ? `${label} ${dt.offsetNameShort ?? ''}`.trim() : label };
+  });
 }
 
 /** Calendar-aligned ticks (in the given zone) for a view drawn `width` px wide. */
@@ -190,7 +229,7 @@ export function computeTicks(view: ScaleView, width: number, zone: string): Tick
   const majorStep = pickStep(view, width, MAJOR_TICK_MIN_PX);
   const minorStep = pickStep(view, width, MINOR_TICK_MIN_PX);
   const maxTicks = Math.ceil(width / MINOR_TICK_MIN_PX) + 2;
-  const major = stepTimes(view, majorStep, zone, maxTicks).map((t) => ({ t, label: DateTime.fromMillis(t, { zone }).toFormat(majorStep.format) }));
+  const major = labelTicks(stepTimes(view, majorStep, zone, maxTicks), majorStep.format, zone);
   const majorSet = new Set(major.map((m) => m.t));
   const minor = stepTimes(view, minorStep, zone, maxTicks).filter((t) => !majorSet.has(t));
   return { major, minor };

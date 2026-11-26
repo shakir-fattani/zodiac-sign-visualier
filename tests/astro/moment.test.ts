@@ -113,7 +113,7 @@ describe('signLanes', () => {
 });
 
 it('laneResolvable hides fast bodies at coarse sampling', () => {
-  expect(laneResolvable('Moon', DAY_MS)).toBe(true);
-  expect(laneResolvable('Moon', 3 * DAY_MS)).toBe(false);
+  expect(laneResolvable('Moon', DAY_MS / 2)).toBe(true);
+  expect(laneResolvable('Moon', DAY_MS)).toBe(false);
   expect(laneResolvable('Saturn', 120 * DAY_MS)).toBe(true);
 });

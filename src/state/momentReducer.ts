@@ -45,10 +45,13 @@ const INITIAL_SPAN = MS.year;
 
 /** Pans the view (minimally) so `t` stays visible, keeping a 5% margin. */
 export function ensureVisible(view: ScaleView, t: number, bounds: ScaleBounds): ScaleView {
-  const margin = view.spanMs * 0.05;
-  if (t < view.startMs + margin) return clampView({ ...view, startMs: t - margin }, bounds);
-  if (t > view.startMs + view.spanMs - margin) return clampView({ ...view, startMs: t + margin - view.spanMs }, bounds);
-  return view;
+  const clamped = clampView(view, bounds);
+  const margin = clamped.spanMs * 0.05;
+  let next = clamped;
+  if (t < clamped.startMs + margin) next = clampView({ ...clamped, startMs: t - margin }, bounds);
+  else if (t > clamped.startMs + clamped.spanMs - margin) next = clampView({ ...clamped, startMs: t + margin - clamped.spanMs }, bounds);
+  // Keep the same object when nothing moved, so memoised consumers (e.g. lanes) do not recompute every tick.
+  return next.startMs === view.startMs && next.spanMs === view.spanMs ? view : next;
 }
 
 /** Initial state for a birth: cursor at now (clamped to the lifetime), one-year view centred on it. */
@@ -65,7 +68,7 @@ function withCursor(state: MomentState, t: number): MomentState {
 }
 
 function advance(state: MomentState, elapsedMs: number): MomentState {
-  if (!state.playing || elapsedMs <= 0) return state;
+  if (!state.playing || !Number.isFinite(elapsedMs) || elapsedMs <= 0) return state;
   const next = state.cursorMs + state.direction * PLAYBACK_SPEEDS[state.speed] * (elapsedMs / 1000);
   const hitEdge = next <= state.bounds.minMs || next >= state.bounds.maxMs;
   return { ...withCursor(state, next), playing: !hitEdge };
@@ -77,7 +80,7 @@ export function momentReducer(state: MomentState, action: MomentAction): MomentS
     case 'init':
       return initialMomentState(action.birthMs, action.zone, action.nowMs);
     case 'setCursor':
-      return withCursor(state, action.snap === false ? action.t : snapCursor(action.t, state.view, state.birthMs));
+      return withCursor(state, action.snap === false ? action.t : snapCursor(action.t, state.view, state.birthMs, state.zone));
     case 'stepCursor':
       return withCursor(state, state.cursorMs + action.steps * keyStepMs(state.view));
     case 'setView':

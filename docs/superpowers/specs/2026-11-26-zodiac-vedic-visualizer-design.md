@@ -165,8 +165,8 @@ and can line up with the real sky on a phone.
 
 - `horizontalPlanets(moment, observer)`: azimuth and altitude for the Sun through Pluto. It uses astronomy-engine `Equator(of date)` and `Horizon(..., 'normal')`.
 - `horizontalStars(moment, observer, stars)`: J2000 vectors rotated with `Rotation_EQJ_HOR`, so precession and nutation are included, plus refraction.
-- `eclipticOnHorizon(moment, observer, system)`: altitude and azimuth points along the ecliptic, sign-boundary points, and the ASC/DSC points.
+- `eclipticOnHorizon(moment, observer, system)`: altitude and azimuth points along the ecliptic, plus the sign-boundary points. The ASC point comes from `eclipticPointHorizontal(houses.ascendant, …)`.
 - `starEclipticLongitude(star, moment, system)`: for the astrolabe rete pointers.
-- `twilightPhase(sunAltitude)` and `moonPhaseAngle(moment)`.
+- `twilightPhase(geometricSunAltitude)` (input from `sunGeometricAltitude`, so refraction isn't counted twice) and `moonPhaseAngle(moment)`.
 
 **Verification:** the Sun's azimuth and altitude at known instants are checked against astronomy-engine's own `Horizon`. The ASC point from `eclipticOnHorizon` must lie at altitude 0° (±0.1° without refraction) and match `houses.ascendant`. Star altitudes are checked for Sirius, Polaris (altitude ≈ latitude ± 1°) and Regulus at Fixture A.
