@@ -5,6 +5,7 @@ import { angleDiff } from '../../src/astro/angles';
 import { computeHouses } from '../../src/astro/houses';
 import { lahiriAyanamsa } from '../../src/astro/ayanamsa';
 import {
+  eclipticLongitudesAt,
   eclipticOnHorizon,
   eclipticPointHorizontal,
   horizontalNodes,
@@ -128,4 +129,12 @@ it('moon phase helpers', () => {
   expect(twilightPhase(-10)).toBe('nautical');
   expect(twilightPhase(-15)).toBe('astronomical');
   expect(twilightPhase(-30)).toBe('night');
+});
+
+it('eclipticLongitudesAt gives both zodiacs for planets and nodes', () => {
+  const { ayanamsa, bodies } = eclipticLongitudesAt(moment);
+  expect(bodies.map((b) => b.id)).toEqual(['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Rahu', 'Ketu']);
+  const sun = bodies.find((b) => b.id === 'Sun');
+  expect(sun?.sidereal).toBeCloseTo(((sun?.tropical ?? 0) - ayanamsa + 360) % 360, 9);
+  expect(sun?.sidereal).toBeCloseTo(168.16, 1); // Fixture A: Virgo 18.16°
 });

@@ -43,6 +43,12 @@
   --rule: var(--color-rule);
   --danger: var(--color-danger);
   --focus-ring: var(--color-focus);
+  --sky-day: oklch(0.88 0.06 250);
+  --sky-civil: oklch(0.75 0.08 265);
+  --sky-nautical: oklch(0.55 0.1 270);
+  --sky-astro: oklch(0.35 0.08 270);
+  --sky-night: oklch(0.25 0.06 270);
+  --astrolabe-bg: oklch(0.92 0.03 80);
 }
 
 :root[data-theme='dark'] {
@@ -57,6 +63,12 @@
   --rule: var(--color-night-rule);
   --danger: oklch(0.65 0.14 25);
   --focus-ring: oklch(0.72 0.14 265);
+  --sky-day: oklch(0.42 0.1 265);
+  --sky-civil: oklch(0.35 0.09 270);
+  --sky-nautical: oklch(0.28 0.07 270);
+  --sky-astro: oklch(0.22 0.06 270);
+  --sky-night: oklch(0.16 0.05 270);
+  --astrolabe-bg: oklch(0.28 0.05 75);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -72,5 +84,11 @@
     --rule: var(--color-night-rule);
     --danger: oklch(0.65 0.14 25);
     --focus-ring: oklch(0.72 0.14 265);
+    --sky-day: oklch(0.42 0.1 265);
+    --sky-civil: oklch(0.35 0.09 270);
+    --sky-nautical: oklch(0.28 0.07 270);
+    --sky-astro: oklch(0.22 0.06 270);
+    --sky-night: oklch(0.16 0.05 270);
+    --astrolabe-bg: oklch(0.28 0.05 75);
   }
 }

@@ -20,7 +20,7 @@ import {
 import { norm360, signNameOf, type SignName } from './angles';
 import { lahiriAyanamsa } from './ayanamsa';
 import { ketuFromRahu, rahuLongitude, type NodeType } from './nodes';
-import { PLANETS, type PlanetId } from './planets';
+import { PLANETS, tropicalLongitude, type PlanetId } from './planets';
 import { toSidereal } from './vedic';
 
 /** Atmospheric refraction model passed to astronomy-engine. */
@@ -206,4 +206,23 @@ export function moonPhaseAngle(moment: Date): number {
 /** Fraction of the Moon's disc lit (0–1) for a phase angle. */
 export function moonIlluminatedFraction(phaseAngle: number): number {
   return (1 - Math.cos((phaseAngle * Math.PI) / 180)) / 2;
+}
+
+/** Ecliptic longitude of a body in both zodiacs. */
+export interface BodyLongitude {
+  id: PlanetId | 'Rahu' | 'Ketu';
+  tropical: number;
+  sidereal: number;
+}
+
+/** Tropical and sidereal ecliptic longitudes of Sun–Pluto and Rahu/Ketu at a moment (one ayanamsa evaluation). */
+export function eclipticLongitudesAt(moment: Date, nodeType: NodeType = 'mean'): { ayanamsa: number; bodies: BodyLongitude[] } {
+  const ayanamsa = lahiriAyanamsa(moment);
+  const rahu = rahuLongitude(moment, nodeType);
+  const tropical: { id: BodyLongitude['id']; lon: number }[] = [
+    ...PLANETS.map((id) => ({ id, lon: tropicalLongitude(id, moment) })),
+    { id: 'Rahu', lon: rahu },
+    { id: 'Ketu', lon: ketuFromRahu(rahu) },
+  ];
+  return { ayanamsa, bodies: tropical.map(({ id, lon }) => ({ id, tropical: lon, sidereal: toSidereal(lon, ayanamsa) })) };
 }
