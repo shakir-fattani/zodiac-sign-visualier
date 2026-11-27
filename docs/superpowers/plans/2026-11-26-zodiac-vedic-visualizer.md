@@ -75,13 +75,13 @@ Commit(s): `feat: sky math and star catalogue`, `feat: rotating sky compass and 
 | Task | Files | Tests / acceptance |
 |---|---|---|
 | 4d.1 Influence engine | `src/astro/influence.ts`, `src/data/influence.rules.json` | occupants, inclusive drishti (Mars 4/8, Jupiter 5/9, Saturn 3/10, nodes 5/9, all 7), Western sign aspects, tone; Fixture A golden cases |
-| 4d.2 Moments | `src/lib/moments.ts` | next birthday, age N, this time next year, next ingress of a body into a sign, Jupiter/Saturn returns; exact birth wall-clock time in the zone |
+| 4d.2 Milestones | `src/astro/milestones.ts` | next birthday, age N, this time next year, next ingress of a body into a sign, Jupiter/Saturn returns; exact birth wall-clock time in the zone |
 | 4d.3 Timeline UI | `src/components/timeline/` | knob with momentum + day snap, zoom pills, lanes with focus marks, slider ARIA, sticky mobile bar |
 | 4d.4 Sky + astrolabe restyle | `src/components/sky/` | focus arc, rising outline, influence arrows, sign picker, "In {sign} now" badge |
 | 4d.5 Cards + page | `src/components/insight/`, `ChartPage` | "How {sign} is affected" card, future planet card, layout per Amendment 3; charts show transits for the selected moment |
 | 4d.6 E2E + visual | `tests/e2e/` | Playwright: Fixture A → summary cards; jump to Age 40 → age reads 40 y 0 m 0 d; screenshots at 375/1280 in both themes |
 
-Commit(s): `feat: influence engine`, `feat: moments`, `feat: hundred-year sky timeline and compass`.
+Commit(s): `feat: influence engine and milestones`, `feat: hundred-year sky timeline and compass`.
 
 ## Stage 5 — Transit timeline + interpretations
 

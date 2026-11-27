@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "description": "How a focused sign is affected. Natures follow the traditional benefic/malefic split; Vedic drishti is counted inclusively from the planet's sign; Western aspects are whole-sign. Tone shifts: trine/sextile soften, square/opposition sharpen.",
+  "nature": {
+    "Sun": "mixed",
+    "Moon": "mixed",
+    "Mercury": "mixed",
+    "Venus": "supportive",
+    "Mars": "challenging",
+    "Jupiter": "supportive",
+    "Saturn": "challenging",
+    "Uranus": "mixed",
+    "Neptune": "mixed",
+    "Pluto": "mixed",
+    "Rahu": "challenging",
+    "Ketu": "challenging"
+  },
+  "drishti": {
+    "default": [7],
+    "Mars": [4, 7, 8],
+    "Jupiter": [5, 7, 9],
+    "Saturn": [3, 7, 10],
+    "Rahu": [5, 7, 9],
+    "Ketu": [5, 7, 9]
+  },
+  "vedicBodies": ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Rahu", "Ketu"],
+  "westernBodies": ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"],
+  "westernAspects": { "3": "sextile", "4": "square", "5": "trine", "7": "opposition", "9": "trine", "10": "square", "11": "sextile" },
+  "soften": ["sextile", "trine"],
+  "sharpen": ["square", "opposition"],
+  "weights": { "occupies": 1.5, "aspect": 1 },
+  "thresholds": { "supportive": 1, "challenging": -1 }
+}
