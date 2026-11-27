@@ -6,7 +6,7 @@ import { flingDone, flingInterrupted, flingStep, pushSample, releaseVelocity, ty
 import { MS } from '../../lib/timeScale';
 import type { MomentAction, MomentState } from '../../state/momentReducer';
 import { drawLifeBar, LIFE_PAD, lifeTime } from './drawLifeBar';
-import { makeHatch } from './drawTrack';
+import { makeHatch, sizedContext } from './drawTrack';
 
 /** Props for {@link LifeBar}. */
 export interface LifeBarProps {
@@ -24,7 +24,8 @@ const HEIGHT = 64;
 function flingLifeBar(pxPerS: number, width: number, live: RefObject<MomentState>, raf: RefObject<number>, dispatch: Dispatch<MomentAction>): void {
   if (prefersReducedMotion()) return;
   const b = live.current.bounds;
-  let expected = live.current.cursorMs;
+  cancelAnimationFrame(raf.current);
+  let raw = live.current.cursorMs;
   let v = (pxPerS / (width - 2 * LIFE_PAD)) * (b.maxMs - b.minMs) * 0.5;
   let last = performance.now();
   const step = (now: number): void => {
@@ -32,14 +33,16 @@ function flingLifeBar(pxPerS: number, width: number, live: RefObject<MomentState
     last = now;
     v = s.velocity;
     const cur = live.current;
-    if (flingInterrupted(cur.cursorMs, expected, cur.view.spanMs)) {
+    if (flingInterrupted(cur.cursorMs, raw, cur.view.spanMs)) {
       raf.current = 0;
       return;
     }
-    const t = Math.min(cur.bounds.maxMs, Math.max(cur.bounds.minMs, cur.cursorMs + s.delta));
-    expected = t;
-    dispatch({ type: 'centerOn', t });
-    raf.current = flingDone(v, MS.month) || t <= cur.bounds.minMs || t >= cur.bounds.maxMs ? 0 : requestAnimationFrame(step);
+    raw = Math.min(cur.bounds.maxMs, Math.max(cur.bounds.minMs, raw + s.delta));
+    const done = flingDone(v, MS.month) || raw <= cur.bounds.minMs || raw >= cur.bounds.maxMs;
+    dispatch({ type: 'centerOn', t: raw });
+    // Land on the birth wall-clock time, like every other cursor move.
+    if (done) dispatch({ type: 'setCursor', t: raw });
+    raf.current = done ? 0 : requestAnimationFrame(step);
   };
   raf.current = requestAnimationFrame(step);
 }
@@ -104,12 +107,9 @@ export function LifeBar({ state, dispatch, nowMs, pins, ageZeroLabel, onInteract
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(HEIGHT * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const ctx = canvas ? sizedContext(canvas, width, HEIGHT) : null;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, HEIGHT);
     drawLifeBar(ctx, { W: width, H: HEIGHT, bounds: state.bounds, birthMs: state.birthMs, yearMs: MS.year, view: state.view, cursorMs: state.cursorMs, nowMs, colors, hatch: makeHatch(ctx, colors.accent2), pins, dragging: drag.dragging, ageZeroLabel });
   }, [width, state.bounds, state.birthMs, state.view, state.cursorMs, nowMs, colors, pins, drag.dragging, ageZeroLabel]);
 

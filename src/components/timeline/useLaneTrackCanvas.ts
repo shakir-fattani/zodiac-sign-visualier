@@ -9,7 +9,7 @@ import { nodeGlyph, planetGlyph } from '../../lib/planetGlyphs';
 import { computeTicks, xToTime } from '../../lib/timeScale';
 import type { MomentState } from '../../state/momentReducer';
 import { LANE_TOP_GAP, TICK_H, laneY } from './drawLanes';
-import { drawTrack, makeHatch } from './drawTrack';
+import { drawTrack, makeHatch, sizedContext } from './drawTrack';
 
 /** Glyph of a lane body. */
 export const laneGlyph = (b: LaneBody): string => (b === 'Rahu' || b === 'Ketu' ? nodeGlyph(b) : planetGlyph(b));
@@ -42,12 +42,9 @@ export function useLaneTrackCanvas(canvasRef: RefObject<HTMLCanvasElement | null
   const ticks = useMemo(() => computeTicks(d.state.view, d.width, d.state.zone), [d.state.view, d.width, d.state.zone]);
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(d.width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const ctx = canvas ? sizedContext(canvas, d.width, height) : null;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, d.width, height);
     drawTrack(ctx, {
       W: d.width,
       H: height,

@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { clamp, clampView, keyStepMs, lifetimeBounds, MS, panBy, snapCursor, steppedLevel, zoomAround, ZOOM_LEVELS, type ScaleBounds, type ScaleView } from '../lib/timeScale';
 
 /** Playback speeds: simulated time per real second. */
@@ -78,6 +79,13 @@ function advance(state: MomentState, elapsedMs: number): MomentState {
   return { ...withCursor(state, next), playing: !hitEdge };
 }
 
+/** The cursor moved by `steps` key steps: calendar days in the birth zone (DST-safe), or hours below day zoom. */
+export function steppedCursor(state: MomentState, steps: number): number {
+  const step = keyStepMs(state.view);
+  if (step !== MS.day) return state.cursorMs + steps * step;
+  return DateTime.fromMillis(state.cursorMs, { zone: state.zone }).plus({ days: steps }).toMillis();
+}
+
 /** Pure reducer for the shared moment state. */
 export function momentReducer(state: MomentState, action: MomentAction): MomentState {
   switch (action.type) {
@@ -95,7 +103,7 @@ export function momentReducer(state: MomentState, action: MomentAction): MomentS
       return { ...state, view: ensureVisible(view, snapped, state.bounds), cursorMs: snapped };
     }
     case 'stepCursor':
-      return withCursor(state, state.cursorMs + action.steps * keyStepMs(state.view));
+      return withCursor(state, steppedCursor(state, action.steps));
     case 'setView':
       return { ...state, view: clampView(action.view, state.bounds) };
     case 'pan':

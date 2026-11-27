@@ -1,3 +1,4 @@
+import { useEffect, useRef, type RefObject } from 'react';
 import { relativeShort, zonedDateTime } from '../../i18n/skyCopy';
 import { t } from '../../i18n/strings';
 import { NOW_TOLERANCE_MS } from '../../lib/relativeTime';
@@ -18,9 +19,11 @@ export function ObjectCard({ model, ms, nowMs, zone, onClose }: ObjectCardProps)
   const when = zonedDateTime(ms, zone);
   const rel = relativeShort(ms, nowMs, zone);
   const future = ms > nowMs + NOW_TOLERANCE_MS;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useCardFocus(closeRef, onClose);
   return (
-    <aside className="object-card" aria-labelledby="object-card-title" aria-live="polite" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <button type="button" className="object-card-close" aria-label={t('cardClose')} onClick={onClose}>
+    <aside className="object-card" aria-labelledby="object-card-title">
+      <button ref={closeRef} type="button" className="object-card-close" aria-label={t('cardClose')} onClick={onClose}>
         ×
       </button>
       <div className="object-card-head">
@@ -47,4 +50,25 @@ export function ObjectCard({ model, ms, nowMs, zone, onClose }: ObjectCardProps)
       <p className="object-card-blurb">{model.blurb}</p>
     </aside>
   );
+}
+
+/**
+ * Moves focus into the card when it opens (so Escape and screen readers reach it), closes it on Escape from anywhere,
+ * and returns focus to whatever opened it. No live region: the card's time text updates every frame during playback.
+ */
+function useCardFocus(closeRef: RefObject<HTMLButtonElement | null>, onClose: () => void): void {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onCloseRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [closeRef]);
 }

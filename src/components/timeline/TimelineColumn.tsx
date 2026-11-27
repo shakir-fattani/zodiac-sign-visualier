@@ -47,10 +47,10 @@ export function TimelineColumn(p: TimelineColumnProps) {
         {t('tlTitle')}
       </h2>
       <MomentReadout ms={state.cursorMs} nowMs={p.nowMs} zone={state.zone} age={view.age} caption={view.caption} milestoneLabel={(id) => p.life.milestones.find((m) => m.id === id)?.label ?? ''} />
-      <PlayerDock state={state} dispatch={p.dispatch} nowMs={p.nowMs} pins={view.pins} whenLine={view.whenLine} onPlay={controls.onPlay} onInteract={controls.onInteract} />
+      <PlayerDock state={state} dispatch={p.dispatch} nowMs={p.nowMs} pins={view.pins} whenLine={view.whenLine} onPlay={controls.onPlay} onInteract={controls.onScrub} />
       <JumpChips targets={view.targets} nowMs={p.nowMs} zone={state.zone} bounds={state.bounds} cursorMs={state.cursorMs} focusIdx={p.focusIdx} nextJupiter={p.life.nextJupiter} onJump={controls.onJump} />
       <ZoomPills state={state} dispatch={p.dispatch} onInteract={controls.onInteract} />
-      <LaneTrack state={state} dispatch={p.dispatch} width={width} lanes={lanes} natalSigns={p.natalSigns} focusIdx={p.focusIdx} nowMs={p.nowMs} pins={view.pins} knobLabel={view.knobLabel} valueText={view.valueText} interacted={controls.interacted} onInteract={controls.onInteract} onKeyDown={onKeyDown} canvasHostRef={hostRef} />
+      <LaneTrack state={state} dispatch={p.dispatch} width={width} lanes={lanes} natalSigns={p.natalSigns} focusIdx={p.focusIdx} nowMs={p.nowMs} pins={view.pins} knobLabel={view.knobLabel} valueText={view.valueText} interacted={controls.interacted} onInteract={controls.onScrub} onKeyDown={onKeyDown} canvasHostRef={hostRef} />
       <p className="lanes-note">{hidden.length === 0 ? t('lanesNote') : t(hidden.length === 1 ? 'lanesNoteHiddenOne' : 'lanesNoteHidden', { names: hidden.join(', ') })}</p>
       <p className="tl-keys">{t('keysHint')}</p>
       {p.children}

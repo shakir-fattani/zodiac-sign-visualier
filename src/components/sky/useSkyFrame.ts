@@ -1,11 +1,10 @@
-import { useRef, useMemo } from 'react';
+import { useMemo } from 'react';
 import starsJson from '../../data/stars.json';
 import { computeHouses } from '../../astro/houses';
 import {
   eclipticLongitudesAt,
   eclipticOnHorizon,
   eclipticPointHorizontal,
-  starEclipticLongitude,
   sunGeometricAltitude,
   horizontalNodes,
   horizontalPlanets,
@@ -23,10 +22,6 @@ import {
 import type { NodeType } from '../../astro/nodes';
 
 const CATALOGUE = parseStarCatalogue(starsJson);
-
-function brightStarLongitudes(moment: Date): ReadonlyMap<string, number> {
-  return new Map(CATALOGUE.filter((s) => s.bright).map((s) => [s.id, starEclipticLongitude(s, moment, 'tropical')]));
-}
 
 /** Longitude of a frame body in the chosen zodiac (0 if absent). */
 export function frameLongitude(frame: SkyFrame, id: BodyLongitude['id'], zodiac: ZodiacSystem): number {
@@ -62,8 +57,6 @@ export interface SkyFrame {
   ascendantPosition: HorizontalPosition;
   /** Ecliptic longitudes of planets and nodes in both zodiacs. */
   bodyLongitudes: BodyLongitude[];
-  /** Tropical ecliptic longitudes of the bright stars, by star id. */
-  starTropicalLongitudes: ReadonlyMap<string, number>;
   ayanamsa: number;
   midheavenDeg: number;
   computeMs: number;
@@ -108,7 +101,6 @@ export function buildFrame(
     ascendantPosition: eclipticPointHorizontal(houses.ascendant, moment, place),
     midheavenDeg: houses.midheaven,
     bodyLongitudes: longitudes.bodies,
-    starTropicalLongitudes: brightStarLongitudes(moment),
     ayanamsa: longitudes.ayanamsa,
     computeMs: 0,
   };
@@ -127,14 +119,6 @@ export function useSkyFrame(
   nodeType: NodeType,
 ): SkyFrame {
   const stepDeg = playing ? 10 : 5;
-  const cache = useRef<{ frameMs: number; frame: SkyFrame } | null>(null);
-
-  return useMemo(() => {
-    if (playing && cache.current && cache.current.frameMs === cursorMs) {
-      return cache.current.frame;
-    }
-    const frame = buildFrame(cursorMs, place, zodiac, nodeType, stepDeg);
-    cache.current = { frameMs: cursorMs, frame };
-    return frame;
-  }, [cursorMs, playing, place, zodiac, nodeType, stepDeg]);
+  // One computation per distinct input set; the cursor changes at most once per animation frame.
+  return useMemo(() => buildFrame(cursorMs, place, zodiac, nodeType, stepDeg), [cursorMs, place, zodiac, nodeType, stepDeg]);
 }

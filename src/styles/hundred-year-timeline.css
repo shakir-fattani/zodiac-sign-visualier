@@ -137,7 +137,7 @@
 
 /* phones */
 @media (max-width: 720px) {
-  body { padding-bottom: 104px; }
+  body { padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
   .timeline { padding: 0.75rem; border-radius: var(--radius-md); }
   .player { display: block; }
   .dock { display: flex; align-items: center; gap: 0.75rem; position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 25; padding: 8px 10px; border-radius: var(--radius-lg); background: color-mix(in oklab, var(--surface) 92%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--rule); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55); }

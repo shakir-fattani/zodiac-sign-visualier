@@ -35,6 +35,12 @@ function useNow(): number {
   return now;
 }
 
+/** Closes the permission dialog and starts the (real or simulated) phone compass. */
+function allowCompass(setDialog: (open: boolean) => void, start: () => void): void {
+  setDialog(false);
+  start();
+}
+
 /** The Hundred-Year Sky hero: compass + astrolabe on the left, lifetime timeline and insight on the right. */
 export function HundredYearSky({ natal }: HundredYearSkyProps) {
   const { state, dispatch } = useMoment();
@@ -73,14 +79,7 @@ export function HundredYearSky({ natal }: HundredYearSkyProps) {
           {affect}
         </TimelineColumn>
       </div>
-      <CompassPermissionDialog
-        open={stage.dialog}
-        onCancel={() => stage.setDialog(false)}
-        onAllow={() => {
-          stage.setDialog(false);
-          heading.start();
-        }}
-      />
+      <CompassPermissionDialog open={stage.dialog} onCancel={() => stage.setDialog(false)} onAllow={() => allowCompass(stage.setDialog, heading.start)} />
       <p className="sr-only" aria-live="polite">
         {controls.announce}
       </p>

@@ -20,45 +20,66 @@ function majorTickStep(state: MomentState, width: number, dir: 1 | -1): number |
   return next ?? null;
 }
 
-/** Runs the action for a slider key; returns false when the key isn't a timeline key. */
-function runKey(e: KeyboardEvent, o: TimelineKeyOptions): boolean {
+/** Keys handled by the timeline slider. */
+export const TIMELINE_KEYS: ReadonlySet<string> = new Set(['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', '+', '=', '-', '_', 't', 'T', ' ']);
+/** Keys that move the cursor by hand, and therefore pause playback. */
+export const CURSOR_KEYS: ReadonlySet<string> = new Set(['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
+
+/** Runs the action for a slider key (the caller has already checked {@link TIMELINE_KEYS}). */
+function runKey(e: TimelineKeyEvent, o: TimelineKeyOptions): void {
   const { state, dispatch } = o;
   const steps = e.shiftKey ? 10 : 1;
+  if (CURSOR_KEYS.has(e.key)) dispatch({ type: 'pause' });
   switch (e.key) {
     case 'ArrowRight':
     case 'ArrowUp':
       dispatch({ type: 'stepCursor', steps });
-      return true;
+      return;
     case 'ArrowLeft':
     case 'ArrowDown':
       dispatch({ type: 'stepCursor', steps: -steps });
-      return true;
+      return;
     case 'PageUp':
     case 'PageDown': {
       const t = majorTickStep(state, o.width, e.key === 'PageUp' ? 1 : -1);
       if (t !== null) dispatch({ type: 'setCursor', t, snap: false });
-      return true;
+      return;
     }
     case 'Home':
     case 'End':
       dispatch({ type: 'centerOn', t: e.key === 'Home' ? state.bounds.minMs : state.bounds.maxMs });
-      return true;
+      return;
     case '+':
     case '=':
     case '-':
     case '_':
       dispatch({ type: 'zoom', direction: e.key === '+' || e.key === '=' ? 1 : -1 });
-      return true;
+      return;
     case 't':
     case 'T':
       o.onToday();
-      return true;
+      return;
     case ' ':
       o.onTogglePlay();
-      return true;
+      return;
     default:
-      return false;
+      return;
   }
+}
+
+/** The minimal key-event surface the handler needs (lets tests pass plain objects). */
+export type TimelineKeyEvent = Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'ctrlKey' | 'metaKey' | 'preventDefault'>;
+
+/**
+ * Handles one slider key. Interaction is signalled BEFORE the key runs: interaction cancels any running tween, so it
+ * must not cancel the jump the key itself starts (e.g. T → Today).
+ */
+export function handleTimelineKey(e: TimelineKeyEvent, o: TimelineKeyOptions): void {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!TIMELINE_KEYS.has(e.key)) return;
+  e.preventDefault();
+  o.onInteract();
+  runKey(e, o);
 }
 
 /**
@@ -66,13 +87,5 @@ function runKey(e: KeyboardEvent, o: TimelineKeyOptions): boolean {
  * tick, Home/End birth / +100 y, +/− zoom, T today, Space play/pause.
  */
 export function useTimelineKeys(o: TimelineKeyOptions): (e: KeyboardEvent) => void {
-  return useCallback(
-    (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (!runKey(e, o)) return;
-      e.preventDefault();
-      o.onInteract();
-    },
-    [o],
-  );
+  return useCallback((e: KeyboardEvent) => handleTimelineKey(e, o), [o]);
 }

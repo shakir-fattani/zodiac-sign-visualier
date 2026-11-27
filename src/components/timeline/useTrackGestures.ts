@@ -77,18 +77,19 @@ function useTrackLoops(live: RefObject<TrackGestureOptions>, lastX: () => number
       if (prefersReducedMotion()) return;
       let v = velocityMsPerS;
       let last = performance.now();
-      let expected = live.current.state.cursorMs;
+      // Integrate an unsnapped position: adding small deltas to the day-snapped cursor would snap back every frame.
+      let raw = live.current.state.cursorMs;
       const step = (now: number): void => {
         const { state } = live.current;
-        if (flingInterrupted(state.cursorMs, expected, state.view.spanMs)) {
+        if (flingInterrupted(state.cursorMs, raw, state.view.spanMs)) {
           loop.current = 0;
           return;
         }
         const s = flingStep(v, (now - last) / 1000);
         last = now;
         v = s.velocity;
-        const t = state.cursorMs + s.delta;
-        expected = t;
+        raw += s.delta;
+        const t = raw;
         queue(tape ? { type: 'moveTape', t, view: clampView({ startMs: state.view.startMs + s.delta, spanMs: state.view.spanMs }, state.bounds) } : { type: 'setCursor', t });
         const atEdge = t <= state.bounds.minMs || t >= state.bounds.maxMs;
         loop.current = flingDone(v, state.view.spanMs * 0.04) || atEdge ? 0 : requestAnimationFrame(step);

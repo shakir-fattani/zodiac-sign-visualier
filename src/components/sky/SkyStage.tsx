@@ -16,6 +16,7 @@ import { StageBar } from './StageBar';
 import { selectionFromId, selectionId, type SkySelection, type SkyView } from './types';
 import type { NatalSkyData, SkyModel } from './useSkyModel';
 import type { SkyFrame } from './useSkyFrame';
+import { frameZodiacLongitude } from './useSkyFrame';
 
 /** UI state of the compass column, owned by the container. */
 export interface StageState {
@@ -53,7 +54,7 @@ function StageDial(p: SkyStageProps & { viewRotation: number; selectedId: string
     const natal = p.natalData.longitudes[ui.zodiac];
     return <AstrolabeDial {...common} natal={natal} natalAsc={natal.ASC ?? 0} />;
   }
-  const asc = ui.zodiac === 'sidereal' ? frame.ascendantDeg - frame.ayanamsa : frame.ascendantDeg;
+  const asc = frameZodiacLongitude(frame, frame.ascendantDeg, ui.zodiac);
   return (
     <SkyCompass
       {...common}

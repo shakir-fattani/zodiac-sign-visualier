@@ -37,8 +37,9 @@ export function momentCaption(
   const near = milestones.find((m) => Math.abs(m.ms - ms) < MILESTONE_TOLERANCE_MS);
   if (near) return { kind: 'milestone', id: near.id };
   const birth = DateTime.fromMillis(birthMs, { zone });
-  if (at.month === birth.month && at.day === birth.day) return { kind: 'birthday', age: ageYears };
   if (ms < birthMs + DAY) return { kind: 'firstDay' };
+  // The whole birthday counts, including the morning before the birth time (age would still read N−1 then).
+  if (at.year > birth.year && at.month === birth.month && at.day === birth.day) return { kind: 'birthday', age: at.year - birth.year };
   return ms > nowMs ? { kind: 'future', yearOfLife: ageYears + 1 } : { kind: 'past', yearOfLife: ageYears + 1 };
 }
 

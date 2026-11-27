@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState } from 'react';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { useChartSession, type ChartSession } from '../hooks/useChartSession';
 import { useTheme } from '../hooks/useTheme';
 import { t } from '../i18n/strings';
-import type { BirthFormFields, SystemMode } from '../lib/birthInput';
+import { type BirthFormFields, type SystemMode, hasErrors, validateBirthForm } from '../lib/birthInput';
 import { BirthForm } from './birth-form/BirthForm';
 import { ThemeToggle } from './ui/ThemeToggle';
 
@@ -31,17 +32,19 @@ function AppHeader({ showEdit, formOpen, onToggleForm }: { showEdit: boolean; fo
 function Results({ session, systemMode }: { session: ChartSession; systemMode: SystemMode }) {
   if (!session.chart) return <p className="text-[var(--text-muted)]">{t('noResultsYet')}</p>;
   return (
-    <Suspense fallback={<p className="text-[var(--text-muted)]">{t('loadingSky')}</p>}>
-      <ResultsView
-        chart={session.chart}
-        placeLabel={session.lastFields?.placeLabel ?? ''}
-        systemMode={systemMode}
-        boundaryNotes={session.boundaryNotes}
-        rangeRows={session.rangeRows}
-        lagnaChanges={session.lagnaChangeList}
-        usedRangeMidpoint={session.usedRangeMidpoint}
-      />
-    </Suspense>
+    <ErrorBoundary resetKey={session.chart}>
+      <Suspense fallback={<p className="text-[var(--text-muted)]">{t('loadingSky')}</p>}>
+        <ResultsView
+          chart={session.chart}
+          placeLabel={session.lastFields?.placeLabel ?? ''}
+          systemMode={systemMode}
+          boundaryNotes={session.boundaryNotes}
+          rangeRows={session.rangeRows}
+          lagnaChanges={session.lagnaChangeList}
+          usedRangeMidpoint={session.usedRangeMidpoint}
+        />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 
@@ -55,7 +58,8 @@ export function ChartPage() {
 
   const handleSubmit = (fields: BirthFormFields) => {
     setSystemMode(fields.systemMode);
-    setEditing(false);
+    // Close the edit panel only for a valid form, so validation errors stay visible.
+    if (!hasErrors(validateBirthForm(fields))) setEditing(false);
     session.submit(fields);
   };
 

@@ -56,3 +56,28 @@ test.describe('The Hundred-Year Sky', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('Review fixes', () => {
+  test('pressing T on the timeline jumps back to today after another jump', async ({ page }) => {
+    const errors = await loadFixtureA(page);
+    const slider = page.getByRole('slider', { name: /Your lifetime/ });
+    await page.getByRole('button', { name: /^Age 40:/ }).click();
+    await expect(slider).toHaveAttribute('aria-valuetext', /2038/);
+    await slider.focus();
+    await page.keyboard.press('t');
+    await expect(slider).not.toHaveAttribute('aria-valuetext', /2038/, { timeout: 5000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('a planet card takes focus and closes with Escape', async ({ page }) => {
+    const errors = await loadFixtureA(page);
+    const planet = page.locator('.obj').first();
+    await planet.click();
+    const card = page.locator('.object-card');
+    await expect(card).toBeVisible();
+    await expect(page.locator('.object-card-close')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(card).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+});

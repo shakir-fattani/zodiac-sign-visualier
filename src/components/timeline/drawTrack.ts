@@ -220,7 +220,37 @@ export function drawTrack(ctx: CanvasRenderingContext2D, s: TrackScene): void {
 }
 
 /** A diagonal hatch pattern for the future. */
+const hatchCache = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | null>>();
+
+/** A diagonal hatch pattern, memoised per context and colour (no offscreen canvas per frame). */
 export function makeHatch(ctx: CanvasRenderingContext2D, color: string): CanvasPattern | null {
+  const byColor = hatchCache.get(ctx) ?? new Map<string, CanvasPattern | null>();
+  if (!hatchCache.has(ctx)) hatchCache.set(ctx, byColor);
+  if (byColor.has(color)) return byColor.get(color) ?? null;
+  const pattern = buildHatch(ctx, color);
+  byColor.set(color, pattern);
+  return pattern;
+}
+
+/**
+ * Sizes a canvas for its CSS box at the device pixel ratio (capped at 2), only reallocating the backing store when the
+ * size actually changes, and returns its 2D context with the DPR transform applied.
+ */
+export function sizedContext(canvas: HTMLCanvasElement, cssW: number, cssH: number): CanvasRenderingContext2D | null {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(cssW * dpr);
+  const h = Math.round(cssH * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function buildHatch(ctx: CanvasRenderingContext2D, color: string): CanvasPattern | null {
   const c = document.createElement('canvas');
   c.width = 8;
   c.height = 8;

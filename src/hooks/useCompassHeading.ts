@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from './usePlayback';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDeviceHeading } from './useDeviceHeading';
 
@@ -65,6 +66,11 @@ export function useCompassHeading(baseDeg: number): CompassHeading {
     if (mode !== 'sim') return undefined;
     const t0 = performance.now();
     const base = baseRef.current;
+    if (prefersReducedMotion()) {
+      setSimDeg(simulatedHeading(base, 0));
+      const id = window.setInterval(() => setSimDeg(simulatedHeading(base, (performance.now() - t0) / 1000)), 1000);
+      return () => window.clearInterval(id);
+    }
     let frame = 0;
     const loop = (now: number): void => {
       setSimDeg(simulatedHeading(base, (now - t0) / 1000));

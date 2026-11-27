@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { laneResolvable, signLanes, type LaneBody, type LaneSegment, type LaneSystem } from '../astro/moment';
 import type { NodeType } from '../astro/nodes';
 import { laneCovers, laneInterval, laneRequest, type LaneCoverage } from '../lib/laneWindow';
@@ -10,6 +10,8 @@ export const LANE_BODIES: readonly LaneBody[] = ['Sun', 'Moon', 'Mercury', 'Venu
 /** A computed lane: what it covers and its sign segments. */
 export interface LaneEntry extends LaneCoverage {
   system: LaneSystem;
+  /** Node model the Rahu/Ketu segments were computed with. */
+  nodeType: NodeType;
   segments: LaneSegment[];
 }
 
@@ -45,11 +47,11 @@ export function useLaneCache(view: ScaleView, widthPx: number, bounds: ScaleBoun
       for (const body of LANE_BODIES) {
         if (!laneResolvable(body, interval)) continue;
         const cached = entries.current.get(body);
-        if (cached && cached.system === system && laneCovers(cached, view, widthPx, bounds)) continue;
+        if (cached && cached.system === system && cached.nodeType === nodeType && laneCovers(cached, view, widthPx, bounds)) continue;
         const req = laneRequest(view, widthPx, bounds);
         if (!req) return;
         const segments = signLanes(body, new Date(req.startMs), new Date(req.endMs), { samples: req.samples, system, nodeType, refine: req.refine });
-        entries.current = new Map(entries.current).set(body, { ...req, system, segments });
+        entries.current = new Map(entries.current).set(body, { ...req, system, nodeType, segments });
         changed = true;
         if (performance.now() - t0 > SLICE_BUDGET_MS) break;
       }
@@ -64,12 +66,16 @@ export function useLaneCache(view: ScaleView, widthPx: number, bounds: ScaleBoun
     };
   }, [view, widthPx, bounds, system, nodeType, interval]);
 
-  return {
-    get: (body) => {
-      const e = entries.current.get(body);
-      return e && e.system === system ? e : undefined;
-    },
-    resolvable: (body) => laneResolvable(body, interval),
-    version,
-  };
+  // A stable handle per (system, node model, zoom, version), so canvases only redraw when lanes actually change.
+  return useMemo(
+    () => ({
+      get: (body: LaneBody) => {
+        const e = entries.current.get(body);
+        return e && e.system === system && e.nodeType === nodeType ? e : undefined;
+      },
+      resolvable: (body: LaneBody) => laneResolvable(body, interval),
+      version,
+    }),
+    [system, nodeType, interval, version],
+  );
 }

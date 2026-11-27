@@ -18,6 +18,8 @@ export interface MomentControls {
   setAnnounce: (s: string) => void;
   dismissHint: () => void;
   onInteract: () => void;
+  /** Interact and pause playback: for drags and scrubs that move the cursor by hand. */
+  onScrub: () => void;
   onJump: (ms: number, label: string) => void;
   onPlay: (direction: 1 | -1) => void;
 }
@@ -30,6 +32,10 @@ export function useMomentControls(state: MomentState, dispatch: Dispatch<MomentA
     setInteracted(true);
     tween.cancel();
   }, [tween]);
+  const onScrub = useCallback(() => {
+    onInteract();
+    dispatch({ type: 'pause' });
+  }, [onInteract, dispatch]);
   const onJump = useCallback(
     (ms: number, label: string) => {
       onInteract();
@@ -51,7 +57,7 @@ export function useMomentControls(state: MomentState, dispatch: Dispatch<MomentA
     },
     [onInteract, dispatch, state.playing, state.direction],
   );
-  return { interacted, announce, setAnnounce, dismissHint: () => setInteracted(true), onInteract, onJump, onPlay };
+  return { interacted, announce, setAnnounce, dismissHint: () => setInteracted(true), onInteract, onScrub, onJump, onPlay };
 }
 
 /** Compass-column UI state: view, zodiac, below-horizon, focus pick, aspect method, selection, highlight, dialog. */
