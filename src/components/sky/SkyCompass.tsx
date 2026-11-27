@@ -1,83 +1,102 @@
-import type { PointerEvent, WheelEvent } from 'react';
-import { CompassBodies } from './compassBodies';
-import { CompassEcliptic } from './compassEcliptic';
-import { CompassRose, SKY_VIEW } from './compassRose';
-import { skyInkStyle, twilightFill } from './skyTwilight';
-import type { SkyFrame } from './useSkyFrame';
+import { useMemo, useRef, type PointerEvent, type WheelEvent } from 'react';
+import type { SignInfluence } from '../../astro/influence';
 import type { ZodiacSystem } from '../../astro/sky';
-import { formatAzimuth } from '../../lib/skyProjection';
 import { t } from '../../i18n/strings';
+import { useElementWidth } from '../../hooks/useElementWidth';
+import { useRovingFocus } from '../../hooks/useRovingFocus';
+import { compassScene, RIM_FACTOR } from '../../lib/compassScene';
+import { skyGradient } from '../../lib/skyPalette';
+import { CompassBackdrop } from './compass/CompassBackdrop';
+import { CompassEcliptic } from './compass/CompassEcliptic';
+import { CompassObjects, type BodySign } from './compass/CompassObjects';
+import { SkyObjectTable } from './compass/SkyObjectTable';
+import { InfluenceArrows, InfluenceMarkers, type InfluenceLine } from './InfluenceArrows';
+import type { SkyFrame } from './useSkyFrame';
 
-interface SkyCompassProps {
-  frame: SkyFrame;
-  rotationDeg: number;
-  showBelowHorizon: boolean;
-  zodiac: ZodiacSystem;
-  bindRotate: {
-    onPointerDown: (e: PointerEvent) => void;
-    onPointerMove: (e: PointerEvent) => void;
-    onPointerUp: (e: PointerEvent) => void;
-    onPointerCancel: (e: PointerEvent) => void;
-    onWheel: (e: WheelEvent) => void;
-  };
+/** Horizon radius in user units. */
+const R = 220;
+const HALF = Math.ceil(R * RIM_FACTOR) + 8;
+
+/** Pointer handlers from {@link useDragRotate}. */
+export interface RotateBindings {
+  onPointerDown: (e: PointerEvent) => void;
+  onPointerMove: (e: PointerEvent) => void;
+  onPointerUp: (e: PointerEvent) => void;
+  onPointerCancel: (e: PointerEvent) => void;
+  onWheel: (e: WheelEvent) => void;
 }
 
-export function SkyCompass({ frame, rotationDeg, showBelowHorizon, zodiac, bindRotate }: SkyCompassProps) {
-  const { cx, cy, R, size } = SKY_VIEW;
-  const rows = tableRows(frame);
+/** Props for {@link SkyCompass}. */
+export interface SkyCompassProps {
+  frame: SkyFrame;
+  zodiac: ZodiacSystem;
+  rotationDeg: number;
+  showBelow: boolean;
+  focusIdx: number;
+  risingIdx: number;
+  influence: SignInfluence;
+  natalTropical: Readonly<Record<'Sun' | 'Moon' | 'ASC', number>>;
+  natalTitles: Readonly<Record<'Sun' | 'Moon' | 'ASC', string>>;
+  bodySigns: ReadonlyMap<string, BodySign>;
+  ascSignIndex: number;
+  selectedId: string | null;
+  highlight: readonly string[];
+  onSelect: (id: string | null) => void;
+  bindRotate: RotateBindings;
+}
+
+/** Scene layout, influence lines and the keyboard order for the compass (memoised per frame and view). */
+function useCompassScene(props: SkyCompassProps, k: number) {
+  const { frame, influence } = props;
+  const scene = useMemo(
+    () => compassScene(frame, { R, rotationDeg: props.rotationDeg, showBelow: props.showBelow, zodiac: props.zodiac, focusIdx: props.focusIdx, risingIdx: props.risingIdx, natal: props.natalTropical, k, selectedId: props.selectedId }),
+    [frame, props.rotationDeg, props.showBelow, props.zodiac, props.focusIdx, props.risingIdx, props.natalTropical, k, props.selectedId],
+  );
+  const order = useMemo(() => [...scene.bodies.map((b) => b.id), 'ASC', ...[...scene.stars].sort((a, b) => b.r - a.r).map((s) => s.id)], [scene]);
+  const target = scene.focusArc.target;
+  const lines: InfluenceLine[] = influence.influences.flatMap((inf) => {
+    const b = scene.bodies.find((x) => x.id === inf.body);
+    return b ? [{ id: inf.body, x1: b.x, y1: b.y, x2: target.x, y2: target.y, kind: inf.kind, tone: inf.tone }] : [];
+  });
+  return { scene, lines, order };
+}
+
+/** The horizon view at the birth place: zenith in the centre, east on the left when north is up. */
+export function SkyCompass(props: SkyCompassProps) {
+  const { frame } = props;
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const width = useElementWidth(svgRef);
+  const k = Math.min(2.4, Math.max(0.9, (2 * HALF) / width));
+  const { scene, lines, order } = useCompassScene(props, k);
+  const sky = skyGradient(frame.sunAltitude);
+  const roving = useRovingFocus<SVGGElement>(order, (id) => props.onSelect(id), () => props.onSelect(null));
 
   return (
-    <div className="w-full max-w-[560px]">
-      <svg
-        viewBox={`0 0 ${size} ${size}`}
-        className="mx-auto w-full max-h-[560px] touch-none"
-        role="img"
-        {...bindRotate}
-      >
-        <title>{t('skyCompassTitle')}</title>
-        <desc>{t('skyCompassDesc')}</desc>
-        <circle cx={cx} cy={cy} r={R * 1.18} fill={twilightFill(frame.twilight)} opacity={0.7} />
-        <circle cx={cx} cy={cy} r={R} fill={twilightFill(frame.twilight)} />
-        <g style={skyInkStyle(frame.twilight)}>
-          <CompassRose cx={cx} cy={cy} R={R} rotationDeg={rotationDeg} />
-          <CompassEcliptic cx={cx} cy={cy} R={R} rotationDeg={rotationDeg} showBelow={showBelowHorizon} ecliptic={frame.ecliptic} ascendant={frame.ascendantPosition} />
-          <CompassBodies cx={cx} cy={cy} R={R} rotationDeg={rotationDeg} showBelow={showBelowHorizon} frame={frame} zodiac={zodiac} />
+    <div className="dial-svg-wrap">
+      <svg ref={svgRef} viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`} className="dial-svg" role="group" aria-label={t('skyCompassTitle')} {...props.bindRotate}>
+        <defs>
+          <InfluenceMarkers prefix="sky" />
+        </defs>
+        <CompassBackdrop R={R} rotationDeg={props.rotationDeg} zenith={sky.zenith} horizon={sky.horizon} sunGlow={scene.sunGlow} showBelow={props.showBelow} k={k} />
+        <CompassEcliptic scene={scene} focusIdx={props.focusIdx} risingIdx={props.risingIdx} natalTitles={props.natalTitles} k={k} />
+        <InfluenceArrows lines={lines} prefix="sky" k={k} />
+        <g ref={roving.containerRef} role="group" aria-label={t('skyObjectsLabel')} onKeyDown={roving.onKeyDown}>
+          <CompassObjects
+            scene={scene}
+            moonPhaseDeg={frame.moonPhaseDeg}
+            ascSignIndex={props.ascSignIndex}
+            ascAzimuth={frame.ascendantPosition.azimuth}
+            bodySigns={props.bodySigns}
+            k={k}
+            selectedId={props.selectedId}
+            highlight={props.highlight}
+            tabIndexFor={roving.tabIndexFor}
+            focusedOn={roving.focusedOn}
+            onSelect={(id) => props.onSelect(id)}
+          />
         </g>
       </svg>
-      <p className="mt-2 text-center text-[length:var(--text-xs)] text-[var(--text-muted)]">{t('skyCompassCaption')}</p>
-      <table className="sr-only">
-        <caption>{t('skyObjectTable')}</caption>
-        <thead>
-          <tr>
-            <th>{t('skyTableName')}</th>
-            <th>{t('skyTableAz')}</th>
-            <th>{t('skyTableAlt')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.name}>
-              <td>{row.name}</td>
-              <td>{row.az}</td>
-              <td>{row.alt}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <SkyObjectTable frame={frame} />
     </div>
   );
-}
-
-function tableRows(frame: SkyFrame): { name: string; az: string; alt: string }[] {
-  const out: { name: string; az: string; alt: string }[] = [];
-  for (const { id, position } of frame.planets) {
-    out.push({ name: id, az: formatAzimuth(position.azimuth), alt: `${position.altitude.toFixed(1)}°` });
-  }
-  for (const { id, position } of frame.nodes) {
-    out.push({ name: id, az: formatAzimuth(position.azimuth), alt: `${position.altitude.toFixed(1)}°` });
-  }
-  for (const { star, position } of frame.stars) {
-    out.push({ name: star.name, az: formatAzimuth(position.azimuth), alt: `${position.altitude.toFixed(1)}°` });
-  }
-  return out;
 }

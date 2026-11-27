@@ -6,7 +6,8 @@ const REDUCED_MOTION_STEP_MS = 1000;
 /** Longest frame delta fed to the reducer, so a backgrounded tab cannot jump years in one frame. */
 export const MAX_FRAME_DELTA_MS = 100;
 
-function prefersReducedMotion(): boolean {
+/** Whether the user asked for reduced motion. */
+export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 

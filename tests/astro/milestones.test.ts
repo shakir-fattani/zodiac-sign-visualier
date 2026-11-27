@@ -62,3 +62,11 @@ it('Jupiter sign returns to natal sidereal Aquarius ≈ every 12 years (2009, 20
   const returns = signReturns('Jupiter', 10, birthMs, Date.parse('2040-01-01T00:00:00Z'), { system: 'sidereal' });
   expect(returns.map((t) => new Date(t).getUTCFullYear())).toEqual([2009, 2021, 2033]);
 });
+
+describe('firstOfCycles', () => {
+  it('keeps the first instant of each cycle', async () => {
+    const { firstOfCycles } = await import('../../src/astro/milestones');
+    expect(firstOfCycles([0, 5, 100, 104, 300], 50)).toEqual([0, 100, 300]);
+    expect(firstOfCycles([], 50)).toEqual([]);
+  });
+});

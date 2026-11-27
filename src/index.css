@@ -8,8 +8,32 @@
     font-size: var(--text-base);
     line-height: 1.5;
     color: var(--text);
-    background-color: var(--bg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background:
+      radial-gradient(120% 60% at 10% -10%, color-mix(in oklab, var(--accent-soft) 35%, transparent), transparent 60%),
+      radial-gradient(90% 50% at 100% 0%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%),
+      var(--bg);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -28,7 +52,7 @@
 }
 /* Zodiac glyphs: prefer monochrome symbol fonts over colour-emoji fallbacks. */
 .glyph {
-  font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols', 'Noto Sans Symbols 2', var(--font-sans);
+  font-family: var(--font-glyph);
   font-variant-emoji: text;
 }
 
@@ -48,4 +72,104 @@
 .chart-tip {
   opacity: 1;
   transition: opacity var(--duration-fast) ease;
+}
+
+/* ── page shell (main chunk) ─────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 50;
+  background: var(--text);
+  color: var(--bg);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0.75rem clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  border-bottom: 1px solid var(--rule);
+}
+.app-header-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.form-panel {
+  max-width: 760px;
+  margin: 1rem auto 0;
+  padding: 0 clamp(1rem, 0.5rem + 2vw, 2.5rem);
+}
+.app-main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 0.5rem + 2vw, 2.5rem) 2.25rem;
+  min-width: 0;
+}
+.app-footer {
+  border-top: 1px solid var(--rule);
+  padding: 1rem;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.icon-btn,
+.chip-btn {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color var(--duration-fast), transform var(--duration-fast), background var(--duration-fast);
+}
+.icon-btn {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 1.05rem;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.icon-btn:hover,
+.chip-btn:hover {
+  border-color: var(--secondary);
+}
+.icon-btn:active,
+.chip-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+.chip-btn--accent {
+  color: var(--secondary);
+}
+.chip-btn--accent[aria-pressed='true'] {
+  background: var(--secondary);
+  color: var(--surface);
+  border-color: var(--secondary);
+}
+.chip-btn--solid {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
 }

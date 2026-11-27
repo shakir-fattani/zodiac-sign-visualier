@@ -34,7 +34,7 @@ export function SegmentedControl<T extends string>({
             <label
               key={opt.value}
               className={`cursor-pointer rounded-sm px-3 py-1.5 text-sm transition-colors focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[var(--focus-ring)] ${
-                checked ? 'bg-[var(--accent)] text-white' : 'text-[var(--text)] hover:bg-[var(--bg)]'
+                checked ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'text-[var(--text)] hover:bg-[var(--bg)]'
               }`}
             >
               <input

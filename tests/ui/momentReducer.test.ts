@@ -83,3 +83,19 @@ describe('playback', () => {
 it('ensureVisible leaves an already-visible time alone', () => {
   expect(ensureVisible(s0.view, now, s0.bounds)).toBe(s0.view);
 });
+
+describe('jumps and tape drags', () => {
+  it('centres the view on an exact jump target without snapping', () => {
+    const target = now + 3 * MS.year + 123_456;
+    const s = momentReducer(s0, { type: 'centerOn', t: target });
+    expect(s.cursorMs).toBe(target);
+    expect(s.view.startMs + s.view.spanMs / 2).toBeCloseTo(target, -1);
+  });
+
+  it('moves view and cursor together on a tape drag, snapping the cursor to birth wall-clock days', () => {
+    const view = { startMs: s0.view.startMs + 40 * MS.day, spanMs: s0.view.spanMs };
+    const s = momentReducer(s0, { type: 'moveTape', t: now + 40.3 * MS.day, view });
+    expect(s.view.startMs).toBe(view.startMs);
+    expect((s.cursorMs - birth) % MS.day).toBe(0);
+  });
+});

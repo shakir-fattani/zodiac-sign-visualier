@@ -72,9 +72,18 @@ export const RETURN_MIN_GAP_YEARS: Partial<Record<LaneBody, number>> = { Jupiter
  * the minimum gap are merged into the first).
  */
 export function signReturns(body: LaneBody, natalSignIndex: number, birthMs: number, untilMs: number, options: IngressOptions): number[] {
-  const gap = (RETURN_MIN_GAP_YEARS[body] ?? 0) * YEAR_MS;
-  return ingressesInto(body, natalSignIndex, birthMs, untilMs, options).reduce<number[]>((kept, t) => {
+  return firstOfCycles(ingressesInto(body, natalSignIndex, birthMs, untilMs, options), returnGapMs(body));
+}
+
+/** Minimum spacing between counted returns of `body`, in ms. */
+export function returnGapMs(body: LaneBody): number {
+  return (RETURN_MIN_GAP_YEARS[body] ?? 0) * YEAR_MS;
+}
+
+/** Keeps the first instant of each cycle: drops instants closer than `gapMs` to the previously kept one. */
+export function firstOfCycles(times: readonly number[], gapMs: number): number[] {
+  return times.reduce<number[]>((kept, t) => {
     const last = kept[kept.length - 1];
-    return last === undefined || t - last >= gap ? [...kept, t] : kept;
+    return last === undefined || t - last >= gapMs ? [...kept, t] : kept;
   }, []);
 }

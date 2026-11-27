@@ -1,5 +1,4 @@
 import { useId, useState } from 'react';
-import { degreeInSign, norm360, signIndex } from '../../astro/angles';
 import type { NatalChart } from '../../astro/chart';
 import { t } from '../../i18n/strings';
 import type { SystemMode } from '../../lib/birthInput';
@@ -12,15 +11,18 @@ import { WesternWheel } from './WesternWheel';
 interface ChartsSectionProps {
   chart: NatalChart;
   systemMode: SystemMode;
+  /** Transits at the selected moment (outer ring on the wheel, t· marks on the Vedic charts). */
+  transits?: { western: readonly WesternTransit[]; vedic: readonly VedicTransit[] };
+  /** Shown under the heading, e.g. "The outer ring and t· marks show transits for …". */
+  note?: string;
 }
 
 type VedicStyle = 'north' | 'south';
 
 /** Western wheel and Vedic chart, following the systems toggle. */
-export function ChartsSection({ chart, systemMode }: ChartsSectionProps) {
+export function ChartsSection({ chart, systemMode, transits, note }: ChartsSectionProps) {
   const uid = useId();
   const [style, setStyle] = useState<VedicStyle>('north');
-  const demo = demoTransits(chart);
   const showWestern = systemMode === 'western' || systemMode === 'both';
   const showVedic = systemMode === 'vedic' || systemMode === 'both';
   const sideBySide = showWestern && showVedic;
@@ -28,8 +30,9 @@ export function ChartsSection({ chart, systemMode }: ChartsSectionProps) {
   return (
     <section className="space-y-3" aria-label={t('chartsHeading')}>
       <h3 className="font-[family-name:var(--font-display)] text-[length:var(--text-lg)]">{t('chartsHeading')}</h3>
+      {note ? <p className="text-sm text-[var(--text-muted)]">{note}</p> : null}
       <div className={sideBySide ? 'grid min-w-0 items-start gap-8 lg:grid-cols-2' : 'grid min-w-0 gap-8'}>
-        {showWestern ? <WesternWheel chart={chart.western} transits={demo.western} /> : null}
+        {showWestern ? <WesternWheel chart={chart.western} transits={transits?.western} /> : null}
         {showVedic ? (
           <div className="min-w-0 space-y-3">
             <SegmentedControl
@@ -43,35 +46,13 @@ export function ChartsSection({ chart, systemMode }: ChartsSectionProps) {
               ]}
             />
             {style === 'north' ? (
-              <NorthIndianChart chart={chart.vedic} transits={demo.vedic} />
+              <NorthIndianChart chart={chart.vedic} transits={transits?.vedic} />
             ) : (
-              <SouthIndianChart chart={chart.vedic} transits={demo.vedic} />
+              <SouthIndianChart chart={chart.vedic} transits={transits?.vedic} />
             )}
           </div>
         ) : null}
       </div>
     </section>
   );
-}
-
-function demoTransits(chart: NatalChart): { western?: WesternTransit[]; vedic?: VedicTransit[] } {
-  if (!import.meta.env.DEV) return {};
-  if (typeof window === 'undefined') return {};
-  if (new URLSearchParams(window.location.search).get('demoTransits') !== '1') return {};
-  return {
-    western: chart.western.planets.map((planet) => ({
-      id: planet.id,
-      longitude: norm360(planet.longitude + 40),
-      label: planet.id,
-    })),
-    vedic: chart.vedic.planets.map((planet) => {
-      const longitude = norm360(planet.longitude + 40);
-      return {
-        id: planet.id,
-        signIndex: signIndex(longitude),
-        degree: degreeInSign(longitude),
-        retrograde: planet.retrograde,
-      };
-    }),
-  };
 }

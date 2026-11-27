@@ -35,6 +35,11 @@ export function frameLongitude(frame: SkyFrame, id: BodyLongitude['id'], zodiac:
   return zodiac === 'sidereal' ? body.sidereal : body.tropical;
 }
 
+/** Sign index of every body in a frame, in the chosen zodiac. */
+export function frameSignIndices(frame: SkyFrame, zodiac: ZodiacSystem): { id: BodyLongitude['id']; signIndex: number }[] {
+  return frame.bodyLongitudes.map((b) => ({ id: b.id, signIndex: Math.floor((((zodiac === 'sidereal' ? b.sidereal : b.tropical) % 360) + 360) % 360 / 30) }));
+}
+
 /** Converts a tropical longitude to the chosen zodiac using the frame's ayanamsa. */
 export function frameZodiacLongitude(frame: SkyFrame, tropical: number, zodiac: ZodiacSystem): number {
   const lon = zodiac === 'sidereal' ? tropical - frame.ayanamsa : tropical;
@@ -71,7 +76,8 @@ export function lastSkyFrameComputeMs(): number | null {
   return lastDevTiming;
 }
 
-function buildFrame(
+/** Computes one sky frame (exported for tests; components use {@link useSkyFrame}). */
+export function buildFrame(
   cursorMs: number,
   place: ObserverPlace,
   zodiac: ZodiacSystem,

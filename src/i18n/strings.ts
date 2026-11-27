@@ -1,4 +1,8 @@
-const strings = {
+import { insightStrings } from './insightStrings';
+import { skyStrings } from './skyStrings';
+import { timelineStrings } from './timelineStrings';
+
+const baseStrings = {
   appTitle: 'Zodiac & Vedic Chart Visualizer',
   disclaimer: 'Planetary positions are astronomical calculations; interpretations are traditional astrology, not science.',
   birthDetails: 'Birth details',
@@ -166,6 +170,8 @@ const strings = {
   planetRahu: 'Rahu',
   planetKetu: 'Ketu',
 } as const;
+
+const strings = { ...baseStrings, ...skyStrings, ...timelineStrings, ...insightStrings } as const;
 
 export type StringKey = keyof typeof strings;
 

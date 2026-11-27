@@ -1,35 +1,43 @@
+/* "Night almanac": paper and ink by day, ink and brass by night (Hundred-Year Sky). */
 @theme {
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter Tight', system-ui, sans-serif;
+  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Instrument Sans', 'Avenir Next', system-ui, sans-serif;
+  --font-glyph: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', sans-serif;
 
-  --color-paper: oklch(0.97 0.01 85);
-  --color-ink: oklch(0.22 0.03 265);
-  --color-ink-muted: oklch(0.45 0.02 265);
-  --color-lapis: oklch(0.42 0.12 265);
-  --color-lapis-hover: oklch(0.38 0.14 265);
-  --color-brass: oklch(0.62 0.08 75);
-  --color-rule: oklch(0.88 0.01 85);
-  --color-surface: oklch(0.99 0.005 85);
-  --color-danger: oklch(0.5 0.15 25);
-  --color-focus: oklch(0.52 0.14 265);
-  --color-verdigris: oklch(0.46 0.07 175);
+  --color-paper: #f3ede1;
+  --color-ink: #1a1d30;
+  --color-ink-muted: #5a5d70;
+  --color-lapis: #3b4aa0;
+  --color-lapis-hover: #2f3d8c;
+  --color-brass: #8a5a12;
+  --color-rule: rgba(26, 29, 48, 0.16);
+  --color-surface: #fbf8f1;
+  --color-danger: #b4361a;
+  --color-focus: #2f55d4;
+  --color-verdigris: #23784b;
 
-  --color-night: oklch(0.18 0.04 265);
-  --color-starlight: oklch(0.93 0.02 265);
-  --color-starlight-muted: oklch(0.72 0.03 265);
-  --color-night-surface: oklch(0.22 0.05 265);
-  --color-night-rule: oklch(0.32 0.04 265);
+  --color-night: #0a0d19;
+  --color-starlight: #efe8d8;
+  --color-starlight-muted: #a3a7bd;
+  --color-night-surface: #121729;
+  --color-night-rule: rgba(239, 232, 216, 0.14);
 
-  --text-xs: clamp(0.7rem, 0.65rem + 0.2vw, 0.75rem);
-  --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
-  --text-base: clamp(0.95rem, 0.9rem + 0.3vw, 1rem);
-  --text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+  --text-xs: clamp(0.72rem, 0.68rem + 0.15vw, 0.78rem);
+  --text-sm: clamp(0.8rem, 0.76rem + 0.2vw, 0.875rem);
+  --text-base: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  --text-lg: clamp(1.1rem, 1rem + 0.45vw, 1.3rem);
   --text-xl: clamp(1.35rem, 1.2rem + 0.75vw, 1.75rem);
-  --text-2xl: clamp(1.75rem, 1.5rem + 1.25vw, 2.5rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.6rem);
+  --text-hero: clamp(2.1rem, 1.5rem + 2.2vw, 3.6rem);
+  --text-readout: clamp(1.7rem, 1.2rem + 1.3vw, 2.3rem);
 
   --space-panel: 380px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 22px;
   --duration-fast: 150ms;
   --duration-normal: 250ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
@@ -39,18 +47,36 @@
   --text-muted: var(--color-ink-muted);
   --accent: var(--color-lapis);
   --accent-hover: var(--color-lapis-hover);
+  --accent-ink: #ffffff;
   --secondary: var(--color-brass);
   --surface: var(--color-surface);
+  --surface-2: #ebe4d4;
   --rule: var(--color-rule);
   --danger: var(--color-danger);
   --focus-ring: var(--color-focus);
   --transit: var(--color-verdigris);
-  --sky-day: oklch(0.88 0.06 250);
-  --sky-civil: oklch(0.75 0.08 265);
-  --sky-nautical: oklch(0.55 0.1 270);
-  --sky-astro: oklch(0.35 0.08 270);
-  --sky-night: oklch(0.25 0.06 270);
-  --astrolabe-bg: oklch(0.92 0.03 80);
+  --accent-soft: #e2c48d;
+  --today: #b8452c;
+  --knob: #c98a1b;
+  --knob-ink: #2a1a00;
+  --lived: rgba(138, 90, 18, 0.1);
+  --future: rgba(59, 74, 160, 0.1);
+  --out-of-life: rgba(26, 29, 48, 0.06);
+  --rim: #e7dfcd;
+  --rim-ink: #4a4c5e;
+  --earth: #c9bea6;
+  --earth-ink: #5c5340;
+  --tone-sup: #23784b;
+  --tone-ch: #b4361a;
+  --tone-mix: #5c6078;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 40px -24px rgba(26, 29, 48, 0.45);
+  --grain-opacity: 0.35;
+  --sky-day: #3f7fd3;
+  --sky-civil: #27367a;
+  --sky-nautical: #141d4e;
+  --sky-astro: #0a1030;
+  --sky-night: #050817;
+  --astrolabe-bg: #e7dfcd;
 }
 
 :root[data-theme='dark'] {
@@ -58,20 +84,33 @@
   --bg: var(--color-night);
   --text: var(--color-starlight);
   --text-muted: var(--color-starlight-muted);
-  --accent: oklch(0.68 0.12 265);
-  --accent-hover: oklch(0.72 0.14 265);
-  --secondary: oklch(0.58 0.08 75);
+  --accent: #9fb2ff;
+  --accent-hover: #b6c4ff;
+  --accent-ink: #0a0d19;
+  --secondary: #e5b863;
   --surface: var(--color-night-surface);
+  --surface-2: #1b2138;
   --rule: var(--color-night-rule);
-  --danger: oklch(0.65 0.14 25);
-  --focus-ring: oklch(0.72 0.14 265);
-  --transit: oklch(0.74 0.07 175);
-  --sky-day: oklch(0.42 0.1 265);
-  --sky-civil: oklch(0.35 0.09 270);
-  --sky-nautical: oklch(0.28 0.07 270);
-  --sky-astro: oklch(0.22 0.06 270);
-  --sky-night: oklch(0.16 0.05 270);
-  --astrolabe-bg: oklch(0.28 0.05 75);
+  --danger: #ff8f6b;
+  --focus-ring: #9fb8ff;
+  --transit: #6fd49b;
+  --accent-soft: #6b5426;
+  --today: #ff8a6b;
+  --knob: #f0bf5a;
+  --knob-ink: #2a1a00;
+  --lived: rgba(229, 184, 99, 0.12);
+  --future: rgba(159, 178, 255, 0.1);
+  --out-of-life: rgba(0, 0, 0, 0.35);
+  --rim: #161c31;
+  --rim-ink: #c9c3b2;
+  --earth: #1e1a14;
+  --earth-ink: #b4a688;
+  --tone-sup: #6fd49b;
+  --tone-ch: #ff8f6b;
+  --tone-mix: #b3b6cc;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+  --grain-opacity: 0.18;
+  --astrolabe-bg: #161c31;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -80,19 +119,32 @@
     --bg: var(--color-night);
     --text: var(--color-starlight);
     --text-muted: var(--color-starlight-muted);
-    --accent: oklch(0.68 0.12 265);
-    --accent-hover: oklch(0.72 0.14 265);
-    --secondary: oklch(0.58 0.08 75);
+    --accent: #9fb2ff;
+    --accent-hover: #b6c4ff;
+    --accent-ink: #0a0d19;
+    --secondary: #e5b863;
     --surface: var(--color-night-surface);
+    --surface-2: #1b2138;
     --rule: var(--color-night-rule);
-    --danger: oklch(0.65 0.14 25);
-    --focus-ring: oklch(0.72 0.14 265);
-    --transit: oklch(0.74 0.07 175);
-    --sky-day: oklch(0.42 0.1 265);
-    --sky-civil: oklch(0.35 0.09 270);
-    --sky-nautical: oklch(0.28 0.07 270);
-    --sky-astro: oklch(0.22 0.06 270);
-    --sky-night: oklch(0.16 0.05 270);
-    --astrolabe-bg: oklch(0.28 0.05 75);
+    --danger: #ff8f6b;
+    --focus-ring: #9fb8ff;
+    --transit: #6fd49b;
+    --accent-soft: #6b5426;
+    --today: #ff8a6b;
+    --knob: #f0bf5a;
+    --knob-ink: #2a1a00;
+    --lived: rgba(229, 184, 99, 0.12);
+    --future: rgba(159, 178, 255, 0.1);
+    --out-of-life: rgba(0, 0, 0, 0.35);
+    --rim: #161c31;
+    --rim-ink: #c9c3b2;
+    --earth: #1e1a14;
+    --earth-ink: #b4a688;
+    --tone-sup: #6fd49b;
+    --tone-ch: #ff8f6b;
+    --tone-mix: #b3b6cc;
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+    --grain-opacity: 0.18;
+    --astrolabe-bg: #161c31;
   }
 }

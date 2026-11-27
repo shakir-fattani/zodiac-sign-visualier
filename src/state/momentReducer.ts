@@ -29,6 +29,10 @@ export interface MomentState {
 export type MomentAction =
   | { type: 'init'; birthMs: number; zone: string; nowMs: number }
   | { type: 'setCursor'; t: number; snap?: boolean }
+  /** Jump: place the cursor exactly at `t` and centre the view on it. */
+  | { type: 'centerOn'; t: number }
+  /** Tape drag: move the view and the cursor together (cursor snapped for the new view). */
+  | { type: 'moveTape'; t: number; view: ScaleView }
   | { type: 'stepCursor'; steps: number }
   | { type: 'setView'; view: ScaleView }
   | { type: 'pan'; deltaMs: number }
@@ -81,6 +85,15 @@ export function momentReducer(state: MomentState, action: MomentAction): MomentS
       return initialMomentState(action.birthMs, action.zone, action.nowMs);
     case 'setCursor':
       return withCursor(state, action.snap === false ? action.t : snapCursor(action.t, state.view, state.birthMs, state.zone));
+    case 'centerOn': {
+      const cursorMs = clamp(action.t, state.bounds.minMs, state.bounds.maxMs);
+      return { ...state, cursorMs, view: clampView({ startMs: cursorMs - state.view.spanMs / 2, spanMs: state.view.spanMs }, state.bounds) };
+    }
+    case 'moveTape': {
+      const view = clampView(action.view, state.bounds);
+      const snapped = clamp(snapCursor(action.t, view, state.birthMs, state.zone), state.bounds.minMs, state.bounds.maxMs);
+      return { ...state, view: ensureVisible(view, snapped, state.bounds), cursorMs: snapped };
+    }
     case 'stepCursor':
       return withCursor(state, state.cursorMs + action.steps * keyStepMs(state.view));
     case 'setView':
