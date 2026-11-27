@@ -1,6 +1,5 @@
 node_modules
 .tmp-geonames
-dist
 coverage
 test-results
 playwright-report
