@@ -170,3 +170,22 @@ and can line up with the real sky on a phone.
 - `twilightPhase(geometricSunAltitude)` (input from `sunGeometricAltitude`, so refraction isn't counted twice) and `moonPhaseAngle(moment)`.
 
 **Verification:** the Sun's azimuth and altitude at known instants are checked against astronomy-engine's own `Horizon`. The ASC point from `eclipticOnHorizon` must lie at altitude 0° (±0.1° without refraction) and match `houses.ascendant`. Star altitudes are checked for Sirius, Polaris (altitude ≈ latitude ± 1°) and Regulus at Fixture A.
+
+## Amendment 3 (2026-11-27): production UI follows the hackathon winner
+
+The compass + lifetime timeline experience adopts **Team Claude's "The Hundred-Year Sky"**
+(`docs/design/hackathon/claude/`, results in `docs/design/hackathon/RESULTS.md`). It replaces the Stage 4c sky panel's
+layout and the planned Stage 4b time-scale component.
+
+- **Layout:** a three-step hint, then a sign-in-focus picker and the compass on the left, and the "you are here" readout,
+  the big Play + 100-year life bar, jump chips, zoom pills and the lane timeline on the right. On phones, the Play + life bar is pinned to the bottom.
+- **Behaviour:** must-haves 1–8 in `HACKATHON.md`. These include one-tap jumps, a momentum knob with day snapping, the
+  focused sign (Pisces with sidereal, Libra with tropical, rising outlined), influence arrows, the "How {sign} is affected"
+  card, next-ingress jumps, and Jupiter/Saturn return milestones.
+- **Engineering:** the prototype is vanilla JS on `sky-engine.js`. Production ports it to the React + TypeScript app:
+  - It uses the existing `src/astro` (moment, sky, transits), `src/state/momentReducer`, `src/lib/timeScale` and the
+    `MomentProvider`. No prototype engine.
+  - The influence logic (occupants, drishti, Western sign aspects, tone) becomes a pure, unit-tested module,
+    `src/astro/influence.ts`. Its rules are data in `src/data/influence.rules.json`.
+  - The natal charts (Stage 4) render transits for the selected moment through their existing `transits` props.
+- **Fix from judging:** age jumps must land exactly on the birth wall-clock time in the birth zone.
