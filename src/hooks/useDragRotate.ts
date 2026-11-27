@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from 'react';
+import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 export interface DragRotateResult {
   rotationDeg: number;
@@ -10,7 +10,8 @@ export interface DragRotateResult {
     onPointerMove: (e: ReactPointerEvent) => void;
     onPointerUp: (e: ReactPointerEvent) => void;
     onPointerCancel: (e: ReactPointerEvent) => void;
-    onWheel: (e: ReactWheelEvent) => void;
+    /** Native wheel handler: attach with {@link useNonPassiveWheel}, NOT as a React `onWheel` prop (passive). */
+    onWheel: (e: WheelEvent) => void;
   };
 }
 
@@ -52,7 +53,7 @@ export function useDragRotate(initialDeg = 0): DragRotateResult {
     }
   }, []);
 
-  const onWheel = useCallback((e: ReactWheelEvent) => {
+  const onWheel = useCallback((e: WheelEvent) => {
     if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
     const step = e.deltaY > 0 ? -5 : 5;

@@ -9,7 +9,8 @@ import { skyGradient } from '../../lib/skyPalette';
 import { AstrolabeBodies } from './astrolabe/AstrolabeBodies';
 import { AstrolabeRing } from './astrolabe/AstrolabeRing';
 import { InfluenceArrows, InfluenceMarkers, type InfluenceLine } from './InfluenceArrows';
-import type { RotateBindings } from './SkyCompass';
+import { pointerBindings, type RotateBindings } from './SkyCompass';
+import { useNonPassiveWheel } from '../../hooks/useNonPassiveWheel';
 import type { SkyFrame } from './useSkyFrame';
 
 const HALF = ASTRO_R.rim + 30;
@@ -35,6 +36,7 @@ export interface AstrolabeDialProps {
 /** Zodiac ring turned so the ASC sits at 9 o'clock; today's planets ride it, your birth chart sits inside as ghosts. */
 export function AstrolabeDial(props: AstrolabeDialProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  useNonPassiveWheel(svgRef, props.bindRotate.onWheel);
   const width = useElementWidth(svgRef);
   const k = Math.min(2.4, Math.max(0.9, (2 * HALF) / width));
   const discR = Math.min(22, Math.max(12, 11 * k));
@@ -51,7 +53,7 @@ export function AstrolabeDial(props: AstrolabeDialProps) {
 
   return (
     <div className="dial-svg-wrap">
-      <svg ref={svgRef} viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`} className="dial-svg astro" role="group" aria-label={t('skyAstrolabeTitle')} {...props.bindRotate}>
+      <svg ref={svgRef} viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`} className="dial-svg astro" role="group" aria-label={t('skyAstrolabeTitle')} {...pointerBindings(props.bindRotate)}>
         <defs>
           <InfluenceMarkers prefix="astro" />
         </defs>

@@ -1,4 +1,5 @@
-import { useMemo, useRef, type PointerEvent, type WheelEvent } from 'react';
+import { useNonPassiveWheel } from '../../hooks/useNonPassiveWheel';
+import { useMemo, useRef, type PointerEvent } from 'react';
 import type { SignInfluence } from '../../astro/influence';
 import type { ZodiacSystem } from '../../astro/sky';
 import { t } from '../../i18n/strings';
@@ -23,7 +24,13 @@ export interface RotateBindings {
   onPointerMove: (e: PointerEvent) => void;
   onPointerUp: (e: PointerEvent) => void;
   onPointerCancel: (e: PointerEvent) => void;
+  /** Native wheel handler, attached non-passively by the dial (see useNonPassiveWheel). */
   onWheel: (e: WheelEvent) => void;
+}
+
+/** The pointer handlers only: the wheel is attached natively (React's onWheel is passive and cannot preventDefault). */
+export function pointerBindings({ onWheel: _wheel, ...pointer }: RotateBindings): Omit<RotateBindings, 'onWheel'> {
+  return pointer;
 }
 
 /** Props for {@link SkyCompass}. */
@@ -66,6 +73,7 @@ export function SkyCompass(props: SkyCompassProps) {
   const { frame } = props;
   const svgRef = useRef<SVGSVGElement | null>(null);
   const width = useElementWidth(svgRef);
+  useNonPassiveWheel(svgRef, props.bindRotate.onWheel);
   const k = Math.min(2.4, Math.max(0.9, (2 * HALF) / width));
   const { scene, lines, order } = useCompassScene(props, k);
   const sky = skyGradient(frame.sunAltitude);
@@ -73,7 +81,7 @@ export function SkyCompass(props: SkyCompassProps) {
 
   return (
     <div className="dial-svg-wrap">
-      <svg ref={svgRef} viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`} className="dial-svg" role="group" aria-label={t('skyCompassTitle')} {...props.bindRotate}>
+      <svg ref={svgRef} viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`} className="dial-svg" role="group" aria-label={t('skyCompassTitle')} {...pointerBindings(props.bindRotate)}>
         <defs>
           <InfluenceMarkers prefix="sky" />
         </defs>
