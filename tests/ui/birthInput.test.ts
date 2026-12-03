@@ -1,11 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FIXTURE_A,
+  type BirthFormFields,
   formToBirthInput,
   midpointTime,
   validateBirthForm,
   hasErrors,
 } from '../../src/lib/birthInput';
+
+const FIXTURE_A: BirthFormFields = {
+  date: '1998-10-05',
+  timeMode: 'exact',
+  time: '16:00',
+  timeFrom: '10:00',
+  timeTo: '13:00',
+  latitude: '24.8607',
+  longitude: '67.0011',
+  zone: 'Asia/Karachi',
+  placeLabel: 'Karachi, Sindh, PK',
+  forecastMonths: 4,
+  systemMode: 'both',
+  nodeType: 'mean',
+};
 
 describe('birthInput', () => {
   it('maps a valid form to BirthInput', () => {

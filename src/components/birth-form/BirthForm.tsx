@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 import { DEFAULT_FORECAST_MONTHS, MAX_FORECAST_MONTHS } from '../../astro/limits';
+import { randomExampleFields } from '../../lib/exampleBirth';
 import { zoneForLocation } from '../../astro/zone';
 import { t } from '../../i18n/strings';
 import {
-  FIXTURE_A,
   type BirthFormFields,
   type BirthFormErrors,
   type SystemMode,
@@ -272,8 +272,9 @@ export function BirthForm({ errors, submitError, computing, onSubmit, systemMode
           type="button"
           variant="secondary"
           onClick={() => {
-            setFields({ ...FIXTURE_A });
-            onSystemModeChange(FIXTURE_A.systemMode);
+            const example = randomExampleFields();
+            setFields(example);
+            onSystemModeChange(example.systemMode);
           }}
         >
           {t('loadExample')}

@@ -1,14 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Loads Fixture A (1998-10-05 16:00 Karachi) and calculates; returns console errors seen on the page. */
+/** Types Fixture A into the form and calculates; returns console errors seen on the page. */
 async function loadFixtureA(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text());
   });
   page.on('pageerror', (err) => errors.push(err.message));
+  // Sky positions depend on "now"; pin it so object layout (and click targets) never drift with the calendar.
+  await page.clock.setFixedTime(new Date('2026-11-27T12:00:00Z'));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.locator('#birth-date').fill('1998-10-05');
+  await page.locator('#birth-time').fill('16:00');
+  await page.locator('summary').filter({ hasText: 'Enter coordinates' }).click();
+  await page.locator('#lat').fill('24.8607');
+  await page.locator('#lon').fill('67.0011');
   await page.getByRole('button', { name: 'Calculate chart' }).click();
   await expect(page.getByRole('slider', { name: /Your lifetime/ })).toBeVisible();
   return errors;
@@ -17,6 +23,14 @@ async function loadFixtureA(page: Page): Promise<string[]> {
 function placementCard(page: Page, label: string) {
   return page.locator('article').filter({ has: page.locator('p', { hasText: new RegExp(`^${label}$`) }) });
 }
+
+test('Load example fills a random birth and calculates', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await expect(page.locator('#birth-date')).not.toHaveValue('');
+  await page.getByRole('button', { name: 'Calculate chart' }).click();
+  await expect(page.getByRole('slider', { name: /Your lifetime/ })).toBeVisible();
+});
 
 test.describe('The Hundred-Year Sky', () => {
   test('Fixture A: summary cards show Libra / Aries / Aquarius and Vedic Lagna Aquarius', async ({ page }) => {
@@ -71,7 +85,7 @@ test.describe('Review fixes', () => {
 
   test('a planet card takes focus and closes with Escape', async ({ page }) => {
     const errors = await loadFixtureA(page);
-    const planet = page.locator('.obj').first();
+    const planet = page.locator('.obj--body').first();
     await planet.click();
     const card = page.locator('.object-card');
     await expect(card).toBeVisible();
